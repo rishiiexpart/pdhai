@@ -3,7 +3,7 @@ import { convertToModelMessages, type UIMessage } from "ai";
 import { createResponsesCall } from "@/lib/ai/responses";
 
 const INSTRUCTIONS =
-  "You are Muse, a friendly, concise AI assistant embedded in a website. Answer clearly, use short paragraphs and markdown lists when helpful.";
+  "You are Mimi, a friendly, concise AI assistant embedded in a website. Answer clearly, use short paragraphs and markdown lists when helpful.";
 
 export const Route = createFileRoute("/api/chat")({
   server: {

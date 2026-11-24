@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Muse — AI Assistant" },
+      { title: "Mimi — AI Assistant" },
       { name: "description", content: "An AI chat assistant for your website or app." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Muse — AI Assistant" },
+      { property: "og:title", content: "Mimi — AI Assistant" },
       { property: "og:description", content: "An AI chat assistant for your website or app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

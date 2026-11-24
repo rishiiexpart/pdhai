@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Muse — AI Assistant for your site" },
-      { name: "description", content: "Chat with Muse, an AI assistant you can fit into any website or app." },
-      { property: "og:title", content: "Muse — AI Assistant for your site" },
-      { property: "og:description", content: "Chat with Muse, an AI assistant you can fit into any website or app." },
+      { title: "Mimi — AI Assistant for your site" },
+      { name: "description", content: "Chat with Mimi, an AI assistant you can fit into any website or app." },
+      { property: "og:title", content: "Mimi — AI Assistant for your site" },
+      { property: "og:description", content: "Chat with Mimi, an AI assistant you can fit into any website or app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,7 +42,7 @@ function Index() {
           M
         </span>
         <div>
-          <h1 className="font-display text-xl font-semibold leading-tight">Muse</h1>
+          <h1 className="font-display text-xl font-semibold leading-tight">Mimi</h1>
           <p className="text-xs text-muted-foreground">AI assistant · powered by Lovable AI</p>
         </div>
       </header>
@@ -112,7 +112,7 @@ function Index() {
               }
             }}
             rows={1}
-            placeholder="Message Muse…"
+            placeholder="Message Mimi…"
             aria-label="Message"
             className="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
           />
