@@ -43,6 +43,7 @@
     .controls { display:flex; gap:6px; flex-wrap:wrap; }
     .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:600; }
     .pill.on { background:var(--fg); color:var(--bg); }
+    .pill-mimi { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700; }
 
     h1 { font-family:var(--display); font-size:1.85rem; margin:14px 0 6px; line-height:1.15; }
     .eyebrow { font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin:12px 0 0; }
@@ -94,7 +95,7 @@
     .hw-box mark { background:var(--mark); color:#13201B; padding:0 4px; border-radius:4px; }
 
     .fab {
-      position:fixed; right:16px; bottom:18px; z-index:20;
+      position:fixed; right:16px; bottom:calc(28px + env(safe-area-inset-bottom,0px)); z-index:20;
       border:0; border-radius:999px; padding:12px 18px; font-weight:700;
       background:var(--accent); color:var(--on-accent); box-shadow:0 8px 20px rgba(0,0,0,.35);
     }
@@ -375,6 +376,11 @@
       tBtn.type = 'button';
       tBtn.onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); render(); };
 
+      const mBtn = el('button', 'pill pill-mimi', 'Ask Mimi');
+      mBtn.type = 'button';
+      mBtn.onclick = openMimi;
+
+      right.appendChild(mBtn);
       right.appendChild(lBtn);
       right.appendChild(tBtn);
       hd.appendChild(left);
@@ -759,7 +765,7 @@
     }
     const readFileAsDataUrl = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(f); });
 
-    $('#fab').onclick = () => {
+    function openMimi() {
       const d = $('#drawer');
       if (!d) return;
       d.hidden = false;
@@ -770,7 +776,8 @@
       }
       const inp = $('#askInput');
       if (inp) inp.focus();
-    };
+    }
+    $('#fab').onclick = openMimi;
     $('#closeDrawer').onclick = () => {
       const d = $('#drawer');
       if (d) d.hidden = true;
