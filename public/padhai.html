@@ -140,7 +140,7 @@
   <section class="drawer" id="drawer" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <strong>Personal AI Teacher</strong>
-      <button class="pill" id="closeDrawer" type="button">Close</button>
+      <button class="pill" id="closeDrawer" type="button" aria-label="Close" style="min-width:72px;min-height:40px;font-size:1rem;position:relative;z-index:2;touch-action:manipulation">✕ Close</button>
     </div>
     <div class="chat" id="chat"></div>
     <form class="ask-row" id="askForm">
@@ -774,14 +774,16 @@
           ? 'Namaste! Main Mimi hoon. Apna chapter ya sawal pucho, main step-by-step samjhaungi.'
           : 'Hello! I am Mimi. Ask your doubt and I will explain it step by step.'));
       }
-      const inp = $('#askInput');
-      if (inp) inp.focus();
     }
     $('#fab').onclick = openMimi;
-    $('#closeDrawer').onclick = () => {
-      const d = $('#drawer');
-      if (d) d.hidden = true;
-    };
+    function closeMimi(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const inp = $('#askInput'); if (inp) inp.blur();
+      const d = $('#drawer'); if (d) d.hidden = true;
+    }
+    $('#closeDrawer').addEventListener('pointerup', closeMimi);
+    $('#closeDrawer').addEventListener('click', closeMimi);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMimi(); });
     $('#askForm').onsubmit = e => {
       e.preventDefault();
       const inp = $('#askInput');
