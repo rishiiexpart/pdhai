@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - AI calls go through Lovable AI Gateway via server-only helpers in `src/lib/ai/` and the streaming route `src/routes/api/chat.ts`; why: keeps the API key and prompts off the client.
+- The student app PadhAI is the user's own single-file HTML at `public/padhai.html`, shown full-screen at `/`; it asks Mimi through the plain-text streaming route `src/routes/api/ask.ts`. The standalone Mimi chat lives at `/mimi`. Why: keeps the user's HTML intact so they can keep requesting changes to it.

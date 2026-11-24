@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PadhAI — Boards, JEE & NEET</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+  <style>
+    :root {
+      --bg:#0A101C; --surface:#131D31; --surface2:#1B2842; --line:#24324D;
+      --fg:#EAF0FB; --muted:#8FA1BF;
+      --neet:#34D3A8; --jee:#7C9BFF; --board:#F59E0B; --on-accent:#06121A; --mark:#FFD84D;
+      --good:#3DDC97; --bad:#FF6B6B; --accent:var(--neet);
+      --display:'Space Grotesk',system-ui,sans-serif;
+      --body:'Inter',system-ui,sans-serif;
+      --hand:'Caveat',cursive;
+      color-scheme:dark;
+    }
+    :root[data-theme="light"] {
+      --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#EEF2FA; --line:#DCE2EF;
+      --fg:#0E1628; --muted:#5A6A86; --neet:#0B8F73; --jee:#3550E0; --board:#C26D00; --on-accent:#FFFFFF;
+      --good:#12845A; --bad:#D13B3B; color-scheme:light;
+    }
+    [data-exam="jee"] { --accent:var(--jee); }
+    [data-exam="board"] { --accent:var(--board); }
+
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.5;
+      padding:14px max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px));
+    }
+    button, select, textarea, input { font:inherit; color:inherit; }
+    button { cursor:pointer; touch-action:manipulation; }
+    .col { max-width:760px; margin:0 auto; position:relative; z-index:1; }
+
+    .hd {
+      position:sticky; top:0; z-index:10; background:var(--bg);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+      padding:10px 0; border-bottom:1px solid var(--line);
+    }
+    .brand { font-family:var(--display); font-weight:700; font-size:1.2rem; border:0; background:none; padding:4px 8px; border-radius:10px; }
+    .back { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:6px 12px; font-weight:600; color:var(--accent); }
+    .controls { display:flex; gap:6px; flex-wrap:wrap; }
+    .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:600; }
+    .pill.on { background:var(--fg); color:var(--bg); }
+
+    h1 { font-family:var(--display); font-size:1.85rem; margin:14px 0 6px; line-height:1.15; }
+    .eyebrow { font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin:12px 0 0; }
+    .lead { color:var(--muted); margin:0 0 18px; }
+
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    @media (max-width:540px) { .grid { grid-template-columns:1fr; } }
+    .card {
+      text-align:left; width:100%; background:var(--surface); border:1px solid var(--line);
+      border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:6px;
+    }
+    .card:hover { border-color:var(--accent); }
+    .card-t { font-family:var(--display); font-weight:700; font-size:1.12rem; color:var(--accent); }
+    .card-d { font-size:.86rem; color:var(--muted); margin:0; }
+
+    .row {
+      display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;
+      text-align:left; background:var(--surface); border:1px solid var(--line);
+      border-radius:14px; padding:14px 16px; margin-bottom:10px;
+    }
+    .row:hover { border-color:var(--accent); }
+    .row-title { font-weight:600; font-size:1.02rem; }
+    .row-sub { font-size:.84rem; color:var(--muted); }
+
+    .bar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px; }
+    .tab-btn {
+      border:1px solid var(--line); background:var(--surface); border-radius:12px;
+      padding:10px 14px; font-weight:600; font-size:.9rem;
+    }
+    .tab-btn.on { background:var(--accent); color:var(--on-accent); border-color:transparent; }
+
+    .hw-box {
+      border-radius:16px; padding:22px 20px 26px 46px;
+      background:#FFFDF7; color:#182032; border:1px solid #DFD4BE;
+      background-image:
+        linear-gradient(90deg, transparent 34px, #F27D7D 34px, #F27D7D 36px, transparent 36px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 30px, rgba(66,115,196,.16) 30px, rgba(66,115,196,.16) 31px);
+      font-family:var(--hand); font-size:1.38rem; line-height:1.95rem;
+    }
+    :root:not([data-theme="light"]) .hw-box {
+      background:#172033; color:#EEF3FC; border-color:#2D3E5E;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(255,107,107,.45) 34px, rgba(255,107,107,.45) 36px, transparent 36px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 30px, rgba(124,155,255,.11) 30px, rgba(124,155,255,.11) 31px);
+    }
+    .hw-box h2 { font-family:var(--hand); font-size:1.75rem; margin:14px 0 6px; color:var(--accent); }
+    .hw-box h2:first-child { margin-top:0; }
+    .hw-box ul { margin:4px 0 12px; padding-left:20px; }
+    .hw-box mark { background:var(--mark); color:#13201B; padding:0 4px; border-radius:4px; }
+
+    .fab {
+      position:fixed; right:16px; bottom:18px; z-index:20;
+      border:0; border-radius:999px; padding:12px 18px; font-weight:700;
+      background:var(--accent); color:var(--on-accent); box-shadow:0 8px 20px rgba(0,0,0,.35);
+    }
+    .drawer {
+      position:fixed; left:0; right:0; bottom:0; z-index:30; max-height:72vh;
+      background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0;
+      padding:14px 16px 20px; display:flex; flex-direction:column; gap:10px;
+    }
+    .chat { overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:42vh; }
+    .msg { padding:10px 12px; border-radius:12px; max-width:90%; font-size:.94rem; }
+    .msg.u { align-self:flex-end; background:var(--accent); color:var(--on-accent); }
+    .msg.a { align-self:flex-start; background:var(--surface2); }
+    .ask-row { display:flex; gap:8px; }
+    .ask-row textarea { flex:1; resize:none; border-radius:10px; border:1px solid var(--line); background:var(--bg); padding:8px 10px; }
+    .send-btn { border:0; border-radius:10px; padding:0 16px; font-weight:700; background:var(--accent); color:var(--on-accent); }
+
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 18px; }
+    .stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px; }
+    .stat-n { font-family:var(--display); font-weight:700; font-size:1.4rem; color:var(--accent); }
+    .stat-l { font-size:.78rem; color:var(--muted); }
+    .q-box { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .opt-btn { display:block; width:100%; text-align:left; margin-top:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface2); }
+    .opt-btn.ok { border-color:var(--good); background:color-mix(in srgb,var(--good) 18%,var(--surface)); }
+    .opt-btn.bad { border-color:var(--bad); background:color-mix(in srgb,var(--bad) 18%,var(--surface)); }
+    .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--surface2); color:var(--accent); margin-bottom:6px; }
+
+    @media print {
+      .hd, .bar, .fab, .drawer, .back { display:none !important; }
+      .hw-box { background:#fff !important; color:#111 !important; background-image:none !important; border:1px solid #ccc; }
+    }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="col">
+    <header class="hd" id="hd"></header>
+    <main id="main"></main>
+  </div>
+
+  <button class="fab" id="fab" type="button">Ask Mimi</button>
+
+  <section class="drawer" id="drawer" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Personal AI Teacher</strong>
+      <button class="pill" id="closeDrawer" type="button">Close</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <form class="ask-row" id="askForm">
+      <textarea id="askInput" rows="2" placeholder="Apna doubt likho (English ya Hinglish)..."></textarea>
+      <button class="send-btn" type="submit">Send</button>
+    </form>
+  </section>
+
+  <script>
+    const DB = {
+      boards: {
+        asseb: {
+          name: 'Assam State Board (ASSEB)',
+          classes: {
+            11: {
+              Science: [
+                { name: 'Physics', chapters: ['Units and Measurements', 'Laws of Motion', 'Work, Energy and Power'] },
+                { name: 'Chemistry', chapters: ['Some Basic Concepts of Chemistry', 'Chemical Bonding'] },
+                { name: 'Mathematics', chapters: ['Sets, Relations and Functions', 'Trigonometric Functions'] },
+                { name: 'Biology', chapters: ['Cell: The Unit of Life', 'Photosynthesis in Higher Plants'] },
+                { name: 'English', chapters: ['Reading & Note Making', 'Hornbill Core'] }
+              ],
+              Commerce: [
+                { name: 'Accountancy', chapters: ['Introduction to Accounting', 'Journal, Ledger & Trial Balance'] },
+                { name: 'Business Studies', chapters: ['Nature & Purpose of Business', 'Forms of Business Organisation'] },
+                { name: 'Economics', chapters: ['Micro Economics Basics', 'Statistics for Economics'] },
+                { name: 'English', chapters: ['Business Correspondence & Grammar'] }
+              ],
+              Arts: [
+                { name: 'History', chapters: ['Writing and City Life', 'An Empire Across Three Continents'] },
+                { name: 'Political Science', chapters: ['Constitution: Why and How?', 'Rights in the Indian Constitution'] },
+                { name: 'Geography', chapters: ['Geography as a Discipline', 'Climate and Drainage'] },
+                { name: 'Sociology', chapters: ['Introducing Sociology'] },
+                { name: 'Economics', chapters: ['Indian Economic Development Overview'] },
+                { name: 'English', chapters: ['Prose, Poetry & Grammar'] }
+              ]
+            },
+            12: {
+              Science: [
+                { name: 'Physics', chapters: ['Current Electricity', 'Electrostatic Potential & Capacitance'] },
+                { name: 'Chemistry', chapters: ['Solutions', 'Electrochemistry'] },
+                { name: 'Mathematics', chapters: ['Matrices and Determinants', 'Integrals'] },
+                { name: 'Biology', chapters: ['Molecular Basis of Inheritance', 'Biotechnology Principles'] },
+                { name: 'English', chapters: ['Flamingo & Vistas Core'] }
+              ],
+              Commerce: [
+                { name: 'Accountancy', chapters: ['Partnership Firms', 'Share Capital'] },
+                { name: 'Business Studies', chapters: ['Principles & Functions of Management', 'Financial Management & Marketing'] },
+                { name: 'Economics', chapters: ['National Income Accounting', 'Money, Banking & Income Determination'] },
+                { name: 'English', chapters: ['Composition & Literature'] }
+              ],
+              Arts: [
+                { name: 'History', chapters: ['Themes in Indian History I', 'Colonialism & Countryside'] },
+                { name: 'Political Science', chapters: ['Challenges of Nation Building', 'Contemporary World Politics'] },
+                { name: 'Geography', chapters: ['Human Geography', 'India: People and Economy'] },
+                { name: 'Sociology', chapters: ['Social Institutions'] },
+                { name: 'Economics', chapters: ['Introductory Macroeconomics'] },
+                { name: 'English', chapters: ['Literature & Writing Skills'] }
+              ]
+            }
+          }
+        },
+        cbse: {
+          name: 'CBSE Board',
+          classes: {
+            11: {
+              Science: [
+                { name: 'Physics', chapters: ['Units and Measurements', 'Laws of Motion', 'Gravitation'] },
+                { name: 'Chemistry', chapters: ['Some Basic Concepts of Chemistry', 'Chemical Bonding'] },
+                { name: 'Mathematics', chapters: ['Sets, Relations and Functions', 'Sequences and Series'] },
+                { name: 'Biology', chapters: ['Cell: The Unit of Life', 'Photosynthesis in Higher Plants'] },
+                { name: 'English', chapters: ['Hornbill & Snapshots'] }
+              ],
+              Commerce: [
+                { name: 'Accountancy', chapters: ['Introduction to Accounting', 'Theory Base of Accounting'] },
+                { name: 'Business Studies', chapters: ['Nature & Purpose of Business', 'Forms of Business Organisation'] },
+                { name: 'Economics', chapters: ['Statistics for Economics', 'Microeconomics Basics'] },
+                { name: 'English', chapters: ['Hornbill, Snapshots & Writing'] }
+              ],
+              Arts: [
+                { name: 'History', chapters: ['Writing and City Life', 'An Empire Across Three Continents'] },
+                { name: 'Political Science', chapters: ['Indian Constitution at Work', 'Political Theory'] },
+                { name: 'Geography', chapters: ['Fundamentals of Physical Geography', 'India: Physical Environment'] },
+                { name: 'Sociology', chapters: ['Introducing Sociology'] },
+                { name: 'Economics', chapters: ['Statistics & Introductory Economics'] },
+                { name: 'English', chapters: ['Core Literature & Composition'] }
+              ]
+            },
+            12: {
+              Science: [
+                { name: 'Physics', chapters: ['Current Electricity', 'Electrostatic Potential & Capacitance'] },
+                { name: 'Chemistry', chapters: ['Solutions', 'Chemical Kinetics'] },
+                { name: 'Mathematics', chapters: ['Matrices', 'Continuity and Differentiability'] },
+                { name: 'Biology', chapters: ['Molecular Basis of Inheritance', 'Human Reproduction'] },
+                { name: 'English', chapters: ['Flamingo & Vistas'] }
+              ],
+              Commerce: [
+                { name: 'Accountancy', chapters: ['Partnership Firms', 'Company Accounts & Ratios'] },
+                { name: 'Business Studies', chapters: ['Principles & Functions of Management', 'Organising, Staffing, Directing & Controlling'] },
+                { name: 'Economics', chapters: ['Introductory Macroeconomics', 'Indian Economic Development'] },
+                { name: 'English', chapters: ['Flamingo, Vistas & Writing Skills'] }
+              ],
+              Arts: [
+                { name: 'History', chapters: ['Themes in Indian History I-III'] },
+                { name: 'Political Science', chapters: ['Politics in India Since Independence', 'Contemporary World Politics'] },
+                { name: 'Geography', chapters: ['Fundamentals of Human Geography', 'India: People and Economy'] },
+                { name: 'Sociology', chapters: ['Indian Society & Social Change'] },
+                { name: 'Economics', chapters: ['Macroeconomics & Indian Economy'] },
+                { name: 'English', chapters: ['Flamingo & Vistas'] }
+              ]
+            }
+          }
+        }
+      },
+      exams: {
+        neet: {
+          name: 'NEET Preparation',
+          subjects: [
+            { name: 'Physics', chapters: ['Units and Measurements', 'Laws of Motion', 'Current Electricity'] },
+            { name: 'Chemistry', chapters: ['Some Basic Concepts of Chemistry', 'Chemical Bonding', 'Solutions'] },
+            { name: 'Biology', chapters: ['Cell: The Unit of Life', 'Photosynthesis in Higher Plants', 'Molecular Basis of Inheritance'] }
+          ]
+        },
+        jee: {
+          name: 'JEE Preparation',
+          subjects: [
+            { name: 'Physics', chapters: ['Laws of Motion', 'Rotational Motion', 'Current Electricity'] },
+            { name: 'Chemistry', chapters: ['Some Basic Concepts of Chemistry', 'Chemical Bonding', 'Chemical Equilibrium'] },
+            { name: 'Mathematics', chapters: ['Quadratic Equations', 'Sequences and Series', 'Limits, Continuity & Differentiability'] }
+          ]
+        }
+      }
+    };
+
+    const S = {
+      view: 'home',
+      exam: null,
+      board: null,
+      cls: null,
+      stream: null,
+      sub: null,
+      ch: null,
+      chTab: 'notes',
+      lang: 'english',
+      theme: 'dark',
+      prog: JSON.parse(localStorage.getItem('padhai-prog-v1') || '{"tests":0,"correct":0,"totalQ":0,"doneCh":[]}')
+    };
+
+    const PYQ_BANK = [
+      { tag: 'JEE Main · 2024', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
+      { tag: 'CBSE / ASSEB PYQ', sub: 'Physics', ch: 'Current Electricity', q: 'SI unit of electrical resistivity is:', opts: ['Ohm (Ω)', 'Ohm-metre (Ω·m)', 'Siemens (S)', 'Volt (V)'], ans: 1, exp: 'ρ = R·A/L, so unit is Ω·m.' },
+      { tag: 'NEET PYQ', sub: 'Biology', ch: 'Cell: The Unit of Life', q: 'Which organelle is called the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP via oxidative phosphorylation.' },
+      { tag: 'Board PYQ', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
+    ];
+
+    function saveProg() {
+      try { localStorage.setItem('padhai-prog-v1', JSON.stringify(S.prog)); } catch (_) {}
+    }
+
+    function getChapterQuestions(chName, subName) {
+      const bank = PYQ_BANK.filter(x => x.ch.toLowerCase() === chName.toLowerCase() || x.sub.toLowerCase() === subName.toLowerCase());
+      if (bank.length >= 2) return bank;
+      return [
+        {
+          tag: 'Chapter Test',
+          sub: subName,
+          ch: chName,
+          q: `${chName} (${subName}) mein exam ke liye sabse zaroori step kya hai?`,
+          opts: ['Concepts & formulas samajh kar practice karna', 'Bina samjhe ratta marna', 'Numericals chhod dena', 'Revision skip karna'],
+          ans: 0,
+          exp: 'Concepts, formulas aur regular practice se accuracy aur marks dono badhte hain.'
+        },
+        {
+          tag: 'Chapter Test',
+          sub: subName,
+          ch: chName,
+          q: `Test ke dauran kisi tough question ko solve karne ka best tarika kya hai?`,
+          opts: ['Given data aur rule/formula likhna', 'Random tukka lagana', 'Question poora na padhna', 'Time waste karna'],
+          ans: 0,
+          exp: 'Given values aur relevant concept/formula likhne se solution clear aur fast hota hai.'
+        }
+      ];
+    }
+
+    const $ = s => document.querySelector(s);
+    const main = $('#main');
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', S.theme);
+      document.documentElement.setAttribute('data-exam', S.exam || 'neet');
+    }
+
+    function goBack() {
+      if (S.view === 'chapter') S.view = 'chapters';
+      else if (S.view === 'chapters') S.view = 'subjects';
+      else if (S.view === 'subjects') S.view = S.exam === 'board' ? 'stream' : 'home';
+      else if (S.view === 'stream') S.view = 'class';
+      else if (S.view === 'class') S.view = 'home';
+      else S.view = 'home';
+      render();
+    }
+
+    function renderHeader() {
+      const hd = $('#hd');
+      hd.textContent = '';
+
+      const left = el('div');
+      if (S.view === 'home') {
+        const b = el('button', 'brand', 'PadhAI');
+        b.type = 'button';
+        b.onclick = () => { S.view = 'home'; render(); };
+        left.appendChild(b);
+      } else {
+        const b = el('button', 'back', '← Back');
+        b.type = 'button';
+        b.onclick = goBack;
+        left.appendChild(b);
+      }
+
+      const right = el('div', 'controls');
+      const lBtn = el('button', 'pill' + (S.lang === 'hinglish' ? ' on' : ''), S.lang === 'hinglish' ? 'Hinglish' : 'English');
+      lBtn.type = 'button';
+      lBtn.onclick = () => { S.lang = S.lang === 'english' ? 'hinglish' : 'english'; render(); };
+
+      const tBtn = el('button', 'pill', S.theme === 'dark' ? 'Light Mode' : 'Dark Mode');
+      tBtn.type = 'button';
+      tBtn.onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); render(); };
+
+      right.appendChild(lBtn);
+      right.appendChild(tBtn);
+      hd.appendChild(left);
+      hd.appendChild(right);
+    }
+
+    function buildNotesHtml(chName, subName) {
+      const h = S.lang === 'hinglish';
+      if (chName.toLowerCase().includes('laws of motion')) {
+        return `
+          <h2>${h ? '1. Core Concept & Newton ke Niyam' : '1. Core Concept & Newton’s Laws'}</h2>
+          <ul>
+            <li><mark>Inertia</mark>: ${h ? 'Body ki woh property jisse woh apni state badalne ka virodh karti hai.' : 'Resistance of a body to change in its state of rest or uniform motion.'}</li>
+            <li><mark>Newton 2nd Law</mark>: <strong>F_net = m × a</strong> ${h ? '(constant mass ke liye)' : '(for constant mass)'}.</li>
+            <li><mark>Newton 3rd Law</mark>: ${h ? 'Action aur reaction equal & opposite hote hain aur alag-alag bodies par lagte hain.' : 'Action and reaction are equal, opposite, and act on two different bodies.'}</li>
+          </ul>
+          <h2>${h ? '2. Important Formulas' : '2. Important Formulas'}</h2>
+          <ul>
+            <li><strong>Momentum:</strong> p = m × v</li>
+            <li><strong>Impulse:</strong> J = F × Δt = Δp</li>
+            <li><strong>Friction:</strong> f_s(max) = μ_s × N , f_k = μ_k × N</li>
+          </ul>
+        `;
+      }
+      return `
+        <h2>${h ? chName + ' — Main Points' : chName + ' — Key Points'}</h2>
+        <ul>
+          <li><mark>${subName}</mark>: ${h ? 'Is chapter ke basic rules, definitions aur examples ko achhe se samjhein.' : 'Understand core definitions, governing principles, and standard examples.'}</li>
+          <li>${h ? 'Exam mein units, diagrams aur step-by-step points likhne par achhe marks milte hain.' : 'Write clear definitions, units, and step-by-step points for full marks.'}</li>
+        </ul>
+        <h2>${h ? 'Quick Revision Tip' : 'Quick Revision Tip'}</h2>
+        <ul>
+          <li>${h ? 'Notes padhne ke baad PYQ aur MCQ practice zaroor karein.' : 'Revise these handwritten notes and practice MCQs & PYQs right after.'}</li>
+        </ul>
+      `;
+    }
+
+    function downloadNotes(chName, subName) {
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${chName} Notes</title><style>body{font-family:'Caveat',cursive;font-size:26px;background:#fffdf7;color:#182032;padding:30px;max-width:720px;margin:auto}h2{color:#0b5ed7}</style></head><body><h1>${chName} (${subName})</h1>${buildNotesHtml(chName, subName)}</body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${chName.replace(/[^a-z0-9]+/gi, '-')}-Notes.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      applyTheme();
+      renderHeader();
+      main.textContent = '';
+
+      if (S.view === 'home') {
+        main.appendChild(el('p', 'eyebrow', 'Student Dashboard · Class 11 & 12'));
+        main.appendChild(el('h1', null, 'PadhAI Learning Hub'));
+        main.appendChild(el('p', 'lead', 'Board Education (ASSEB & CBSE), NEET, JEE, Chapter Notes, PYQs aur Chapter-wise Tests.'));
+
+        const acc = S.prog.totalQ ? Math.round((S.prog.correct / S.prog.totalQ) * 100) : 0;
+        const stGrid = el('div', 'stats');
+        stGrid.innerHTML = `
+          <div class="stat"><div class="stat-n">${S.prog.doneCh.length}</div><div class="stat-l">Chapters Studied</div></div>
+          <div class="stat"><div class="stat-n">${S.prog.tests}</div><div class="stat-l">Tests Taken</div></div>
+          <div class="stat"><div class="stat-n">${acc}%</div><div class="stat-l">Quiz Accuracy</div></div>
+        `;
+        main.appendChild(stGrid);
+
+        const g = el('div', 'grid');
+        const cards = [
+          { t: 'Board Education', d: 'ASSEB & CBSE • Class 11 & 12 • Science, Commerce, Arts', fn: () => { S.exam = 'board'; S.view = 'class'; render(); } },
+          { t: 'NEET Preparation', d: 'Physics, Chemistry, Biology chapters, notes & tests', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
+          { t: 'JEE Preparation', d: 'Physics, Chemistry, Mathematics chapters, notes & PYQs', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } },
+          { t: 'Chapter-wise Tests', d: 'Topic & chapter tests with instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
+          { t: 'PYQ Library', d: 'Previous Year Questions with solutions & tags', fn: () => { S.view = 'pyqs'; render(); } },
+          { t: 'Notes Library', d: 'Handwritten chapter notes & downloadable sheets', fn: () => { S.view = 'noteslib'; render(); } },
+          { t: 'Personal AI Teacher', d: 'PDF notes upload, question image upload & Hinglish/English doubt help', fn: () => { S.view = 'aitutor'; render(); } },
+          { t: 'Admin CMS', d: 'Add new PYQ questions to the library', fn: () => { S.view = 'admin'; render(); } }
+        ];
+        cards.forEach(c => {
+          const b = el('button', 'card');
+          b.type = 'button';
+          b.appendChild(el('span', 'card-t', c.t));
+          b.appendChild(el('p', 'card-d', c.d));
+          b.onclick = c.fn;
+          g.appendChild(b);
+        });
+        main.appendChild(g);
+      } else if (S.view === 'class') {
+        main.appendChild(el('p', 'eyebrow', 'Board Education'));
+        main.appendChild(el('h1', null, 'Select Board & Class'));
+        ['asseb', 'cbse'].forEach(bId => {
+          [11, 12].forEach(cNum => {
+            const r = el('button', 'row');
+            r.type = 'button';
+            r.innerHTML = `<div><div class="row-title">${DB.boards[bId].name} — Class ${cNum}</div><div class="row-sub">Science · Commerce · Arts</div></div><span>→</span>`;
+            r.onclick = () => { S.board = bId; S.cls = cNum; S.view = 'stream'; render(); };
+            main.appendChild(r);
+          });
+        });
+      } else if (S.view === 'stream') {
+        const stList = Object.keys(DB.boards[S.board].classes[S.cls]);
+        main.appendChild(el('p', 'eyebrow', `${DB.boards[S.board].name} · Class ${S.cls}`));
+        main.appendChild(el('h1', null, 'Select Stream'));
+        stList.forEach(st => {
+          const r = el('button', 'row');
+          r.type = 'button';
+          r.innerHTML = `<div><div class="row-title">${st === 'Arts' ? 'Arts / Humanities' : st}</div><div class="row-sub">${DB.boards[S.board].classes[S.cls][st].length} subjects</div></div><span>→</span>`;
+          r.onclick = () => { S.stream = st; S.view = 'subjects'; render(); };
+          main.appendChild(r);
+        });
+      } else if (S.view === 'subjects') {
+        const subs = S.exam === 'board' ? DB.boards[S.board].classes[S.cls][S.stream] : DB.exams[S.exam].subjects;
+        main.appendChild(el('h1', null, 'Choose Subject'));
+        subs.forEach(s => {
+          const r = el('button', 'row');
+          r.type = 'button';
+          r.innerHTML = `<div><div class="row-title">${s.name}</div><div class="row-sub">${s.chapters.length} chapters</div></div><span>→</span>`;
+          r.onclick = () => { S.sub = s; S.view = 'chapters'; render(); };
+          main.appendChild(r);
+        });
+      } else if (S.view === 'chapters') {
+        main.appendChild(el('p', 'eyebrow', S.sub.name));
+        main.appendChild(el('h1', null, 'Choose Chapter'));
+        S.sub.chapters.forEach(ch => {
+          const r = el('button', 'row');
+          r.type = 'button';
+          const isDone = S.prog.doneCh.includes(ch);
+          r.innerHTML = `<div><div class="row-title">${ch}</div><div class="row-sub">${isDone ? '✓ Studied · ' : ''}Chapter Notes · PYQs · Chapter Test</div></div><span>→</span>`;
+          r.onclick = () => {
+            S.ch = ch;
+            S.chTab = 'notes';
+            S.view = 'chapter';
+            if (!S.prog.doneCh.includes(ch)) { S.prog.doneCh.push(ch); saveProg(); }
+            render();
+          };
+          main.appendChild(r);
+        });
+      } else if (S.view === 'chapter') {
+        main.appendChild(el('p', 'eyebrow', S.sub.name));
+        main.appendChild(el('h1', null, S.ch));
+
+        const bar = el('div', 'bar');
+        const tabs = [
+          ['notes', '✎ Chapter Notes'],
+          ['pyqs', 'PYQs'],
+          ['test', 'Chapter Test'],
+          ['overview', 'Short Notes']
+        ];
+        tabs.forEach(([id, lbl]) => {
+          const b = el('button', 'tab-btn' + (S.chTab === id ? ' on' : ''), lbl);
+          b.type = 'button';
+          b.onclick = () => { S.chTab = id; render(); };
+          bar.appendChild(b);
+        });
+
+        const dlBtn = el('button', 'tab-btn', '⬇ Download Notes');
+        dlBtn.type = 'button';
+        dlBtn.onclick = () => downloadNotes(S.ch, S.sub.name);
+
+        const prBtn = el('button', 'tab-btn', '🖨 Print / PDF');
+        prBtn.type = 'button';
+        prBtn.onclick = () => window.print();
+
+        bar.appendChild(dlBtn);
+        bar.appendChild(prBtn);
+        main.appendChild(bar);
+
+        if (S.chTab === 'notes') {
+          const hw = el('article', 'hw-box');
+          hw.innerHTML = buildNotesHtml(S.ch, S.sub.name);
+          main.appendChild(hw);
+        } else if (S.chTab === 'pyqs') {
+          const qs = getChapterQuestions(S.ch, S.sub.name);
+          qs.forEach(item => {
+            const qb = el('div', 'q-box');
+            qb.innerHTML = `<span class="badge">${item.tag}</span><div style="font-weight:600;margin-bottom:8px">${item.q}</div>`;
+            const ansDiv = el('div', 'row-sub');
+            ansDiv.hidden = true;
+            ansDiv.style.marginTop = '8px';
+            ansDiv.textContent = `Answer: ${item.opts[item.ans]} — ${item.exp}`;
+            const btn = el('button', 'pill', 'Show Solution');
+            btn.type = 'button';
+            btn.onclick = () => { ansDiv.hidden = !ansDiv.hidden; };
+            qb.appendChild(btn);
+            qb.appendChild(ansDiv);
+            main.appendChild(qb);
+          });
+        } else if (S.chTab === 'test') {
+          const qs = getChapterQuestions(S.ch, S.sub.name);
+          let score = 0, answered = 0;
+          const resEl = el('div', 'q-box');
+          resEl.innerHTML = `<strong>${S.ch} — Chapter Test</strong><div class="row-sub">Har option click karke instant answer & score dekho.</div>`;
+          main.appendChild(resEl);
+
+          qs.forEach(item => {
+            const qb = el('div', 'q-box');
+            qb.innerHTML = `<div style="font-weight:600">${item.q}</div>`;
+            let locked = false;
+            item.opts.forEach((op, idx) => {
+              const ob = el('button', 'opt-btn', `${String.fromCharCode(65 + idx)}. ${op}`);
+              ob.type = 'button';
+              ob.onclick = () => {
+                if (locked) return;
+                locked = true;
+                answered++;
+                S.prog.totalQ++;
+                if (idx === item.ans) {
+                  score++;
+                  S.prog.correct++;
+                  ob.classList.add('ok');
+                } else {
+                  ob.classList.add('bad');
+                }
+                if (answered === qs.length) S.prog.tests++;
+                saveProg();
+                const ex = el('div', 'row-sub');
+                ex.style.marginTop = '8px';
+                ex.textContent = `Explanation: ${item.exp}`;
+                qb.appendChild(ex);
+                resEl.innerHTML = `<strong>Score: ${score} / ${qs.length}</strong><div class="row-sub">Progress automatically save ho gayi hai.</div>`;
+              };
+              qb.appendChild(ob);
+            });
+            main.appendChild(qb);
+          });
+        } else {
+          const box = el('div', 'card');
+          box.innerHTML = `<div class="card-t">Short Revision — ${S.ch}</div><p class="card-d">${S.ch} (${S.sub.name}) ke key points revise karein, PYQs solve karein aur Chapter Test dein.</p>`;
+          main.appendChild(box);
+        }
+      } else if (S.view === 'pyqs') {
+        main.appendChild(el('p', 'eyebrow', 'Previous Year Questions'));
+        main.appendChild(el('h1', null, 'PYQ Library'));
+        PYQ_BANK.forEach(item => {
+          const qb = el('div', 'q-box');
+          qb.innerHTML = `<span class="badge">${item.tag} · ${item.sub} · ${item.ch}</span><div style="font-weight:600;margin-bottom:8px">${item.q}</div>`;
+          const sol = el('div', 'row-sub');
+          sol.hidden = true;
+          sol.style.marginTop = '8px';
+          sol.textContent = `Correct: ${item.opts[item.ans]} — ${item.exp}`;
+          const b = el('button', 'pill', 'View Answer');
+          b.type = 'button';
+          b.onclick = () => { sol.hidden = !sol.hidden; };
+          qb.appendChild(b);
+          qb.appendChild(sol);
+          main.appendChild(qb);
+        });
+      } else if (S.view === 'tests') {
+        main.appendChild(el('p', 'eyebrow', 'Practice & Assessment'));
+        main.appendChild(el('h1', null, 'Chapter-wise Tests'));
+        const sampleChapters = [
+          { ch: 'Laws of Motion', sub: 'Physics' },
+          { ch: 'Current Electricity', sub: 'Physics' },
+          { ch: 'Cell: The Unit of Life', sub: 'Biology' },
+          { ch: 'Solutions', sub: 'Chemistry' }
+        ];
+        sampleChapters.forEach(x => {
+          const r = el('button', 'row');
+          r.type = 'button';
+          r.innerHTML = `<div><div class="row-title">${x.ch} Test</div><div class="row-sub">${x.sub} · Instant Score & Explanation</div></div><span>Start →</span>`;
+          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.chTab = 'test'; S.view = 'chapter'; render(); };
+          main.appendChild(r);
+        });
+      } else if (S.view === 'noteslib') {
+        main.appendChild(el('p', 'eyebrow', 'Handwritten Notes'));
+        main.appendChild(el('h1', null, 'Notes Library'));
+        const sampleNotes = [
+          { ch: 'Laws of Motion', sub: 'Physics' },
+          { ch: 'Current Electricity', sub: 'Physics' },
+          { ch: 'Cell: The Unit of Life', sub: 'Biology' },
+          { ch: 'Solutions', sub: 'Chemistry' }
+        ];
+        sampleNotes.forEach(x => {
+          const r = el('button', 'row');
+          r.type = 'button';
+          r.innerHTML = `<div><div class="row-title">✎ ${x.ch}</div><div class="row-sub">${x.sub} · Handwritten Notes & Download</div></div><span>Open →</span>`;
+          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.chTab = 'notes'; S.view = 'chapter'; render(); };
+          main.appendChild(r);
+        });
+      } else if (S.view === 'aitutor') {
+        main.appendChild(el('p', 'eyebrow', 'Multimodal Doubt Solver'));
+        main.appendChild(el('h1', null, 'Personal AI Teacher'));
+        main.appendChild(el('p', 'lead', 'Apni PDF notes ya question ki photo upload karein aur step-by-step samjhein.'));
+
+        const box = el('div', 'q-box');
+        box.innerHTML = `
+          <div style="margin-bottom:10px">
+            <label style="display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px">Upload PDF Notes or Question Image</label>
+            <input id="aiFileInput" type="file" accept=".pdf,image/*" style="width:100%">
+          </div>
+          <div id="aiFilePreview" class="row-sub" style="margin-bottom:10px">Koi file select nahi ki gayi hai.</div>
+          <textarea id="aiPagePrompt" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;margin-bottom:10px" placeholder="Apna sawal ya concept likho..."></textarea>
+          <button id="aiPageSolveBtn" class="tab-btn on" type="button">Get Step-by-Step Answer</button>
+          <div id="aiPageReply" class="q-box" style="margin-top:12px;background:var(--surface2)">Yahan aapka step-by-step jawab aayega.</div>
+        `;
+        main.appendChild(box);
+
+        let attachedFileName = '';
+        let attachedFile = null;
+        $('#aiFileInput').onchange = e => {
+          const file = e.target.files && e.target.files[0];
+          attachedFile = file || null;
+          if (file && file.size > 8 * 1024 * 1024) { attachedFile = null; e.target.value = ''; $('#aiFilePreview').textContent = 'File 8MB se chhoti honi chahiye.'; return; }
+          attachedFileName = file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : '';
+          $('#aiFilePreview').textContent = attachedFileName ? `Attached: ${attachedFileName}` : 'Koi file select nahi ki gayi hai.';
+        };
+        $('#aiPageSolveBtn').onclick = async () => {
+          const qText = ($('#aiPagePrompt').value || '').trim();
+          if (!qText && !attachedFile) { $('#aiPageReply').textContent = 'Pehle apna sawal likho ya file upload karo.'; return; }
+          const btn = $('#aiPageSolveBtn'); const out = $('#aiPageReply');
+          const baseQ = qText || (attachedFile && attachedFile.type === 'application/pdf' ? 'Is PDF ke main points step-by-step samjhao.' : 'Is question ko step-by-step solve karo.');
+          out.innerHTML = '';
+          const badge = el('span', 'badge', S.lang === 'hinglish' ? 'Mimi · Hinglish' : 'Mimi · English');
+          const head = el('div', null, baseQ + (attachedFileName ? ` [File: ${attachedFileName}]` : ''));
+          head.style.cssText = 'font-weight:600;margin-bottom:6px';
+          const body = el('div', null, 'Mimi soch rahi hai…'); body.style.whiteSpace = 'pre-wrap';
+          out.append(badge, head, body);
+          btn.disabled = true;
+          try {
+            const file = attachedFile ? { dataUrl: await readFileAsDataUrl(attachedFile), mediaType: attachedFile.type, name: attachedFile.name } : null;
+            await askMimi([{ role: 'user', content: baseQ }], t => { body.textContent = t; }, file);
+          } catch (err) { body.textContent = '⚠ ' + err.message; }
+          finally { btn.disabled = false; }
+        };
+      } else if (S.view === 'admin') {
+        main.appendChild(el('p', 'eyebrow', 'Content Management'));
+        main.appendChild(el('h1', null, 'Admin CMS'));
+        main.appendChild(el('p', 'lead', 'Naye PYQ questions add karein.'));
+
+        const pyqBox = el('div', 'q-box');
+        pyqBox.innerHTML = `
+          <div style="font-weight:700;margin-bottom:8px">Add New PYQ Question</div>
+          <input id="admSub" placeholder="Subject (e.g. Physics)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
+          <input id="admCh" placeholder="Chapter (e.g. Laws of Motion)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
+          <input id="admQ" placeholder="Question text" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
+          <input id="admOpts" placeholder="4 options separated by | (e.g. 10 N|20 N|30 N|40 N)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
+          <button id="admSavePyq" class="tab-btn on" type="button">Save PYQ to Library</button>
+          <div id="admMsg" class="row-sub" style="margin-top:8px"></div>
+        `;
+        main.appendChild(pyqBox);
+
+        $('#admSavePyq').onclick = () => {
+          const sub = ($('#admSub').value || 'Physics').trim();
+          const ch = ($('#admCh').value || 'General').trim();
+          const q = ($('#admQ').value || '').trim();
+          const optsRaw = ($('#admOpts').value || 'Option A|Option B|Option C|Option D').split('|').map(s => s.trim()).filter(Boolean);
+          if (!q) { $('#admMsg').textContent = 'Please question text likho.'; return; }
+          PYQ_BANK.unshift({
+            tag: 'Custom PYQ',
+            sub,
+            ch,
+            q,
+            opts: optsRaw.length >= 2 ? optsRaw : ['Option A', 'Option B', 'Option C', 'Option D'],
+            ans: 0,
+            exp: 'Added via Admin CMS.'
+          });
+          $('#admQ').value = '';
+          $('#admMsg').textContent = '✓ PYQ Library mein save ho gaya!';
+        };
+      }
+    }
+
+    // ---- Mimi AI teacher ----
+    const mimiHistory = [];
+    async function askMimi(messages, onText, file) {
+      const res = await fetch('/api/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, lang: S.lang, chapter: S.ch || '', file: file || null })
+      });
+      if (!res.ok || !res.body) {
+        const t = await res.text().catch(() => '');
+        if (res.status === 402) throw new Error('AI credits khatam ho gaye hain. Thodi der baad try karein.');
+        if (res.status === 429) throw new Error('Bahut saare sawal ek saath. 1 minute baad try karein.');
+        throw new Error(t || 'Mimi abhi jawab nahi de pa rahi. Dobara try karein.');
+      }
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let full = '';
+      while (true) { const { done, value } = await reader.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); }
+      if (!full.trim()) throw new Error('Mimi ka jawab khali aaya. Dobara try karein.');
+      return full;
+    }
+    const readFileAsDataUrl = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(f); });
+
+    $('#fab').onclick = () => {
+      const d = $('#drawer');
+      if (!d) return;
+      d.hidden = false;
+      if (!$('#chat').children.length) {
+        $('#chat').appendChild(el('div', 'msg a', S.lang === 'hinglish'
+          ? 'Namaste! Main Mimi hoon. Apna chapter ya sawal pucho, main step-by-step samjhaungi.'
+          : 'Hello! I am Mimi. Ask your doubt and I will explain it step by step.'));
+      }
+      const inp = $('#askInput');
+      if (inp) inp.focus();
+    };
+    $('#closeDrawer').onclick = () => {
+      const d = $('#drawer');
+      if (d) d.hidden = true;
+    };
+    $('#askForm').onsubmit = e => {
+      e.preventDefault();
+      const inp = $('#askInput');
+      if (!inp) return;
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      const chat = $('#chat');
+      const ctx = S.ch ? ` (${S.ch})` : '';
+      const u = el('div', 'msg u', v);
+      const a = el('div', 'msg a', 'Mimi soch rahi hai…');
+      a.style.whiteSpace = 'pre-wrap';
+      chat.appendChild(u);
+      chat.appendChild(a);
+      chat.scrollTop = chat.scrollHeight;
+      mimiHistory.push({ role: 'user', content: v });
+      inp.disabled = true;
+      askMimi(mimiHistory, t => { a.textContent = t; chat.scrollTop = chat.scrollHeight; })
+        .then(full => mimiHistory.push({ role: 'assistant', content: full }))
+        .catch(err => { mimiHistory.pop(); a.textContent = '⚠ ' + err.message; })
+        .finally(() => { inp.disabled = false; inp.focus(); });
+    };
+
+    render();
+  </script>
+</body>
+</html>
