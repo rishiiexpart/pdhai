@@ -65,6 +65,11 @@
       border-radius:14px; padding:14px 16px; margin-bottom:10px;
     }
     .row:hover { border-color:var(--accent); }
+    .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; margin-bottom:14px; }
+    .tile { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 8px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:84px; }
+    .tile:hover, .tile.on { border-color:var(--accent); }
+    .tile b { font-size:.95rem; color:var(--accent); }
+    .tile small { font-size:.72rem; color:var(--muted); }
     .row-title { font-weight:600; font-size:1.02rem; }
     .row-sub { font-size:.84rem; color:var(--muted); }
 
@@ -345,7 +350,7 @@
       else if (S.view === 'chapters') S.view = 'subjects';
       else if (S.view === 'subjects') S.view = S.exam === 'board' ? 'stream' : 'home';
       else if (S.view === 'stream') S.view = 'class';
-      else if (S.view === 'class') S.view = 'home';
+      else if (S.view === 'class') S.view = 'board';
       else S.view = 'home';
       render();
     }
@@ -431,6 +436,24 @@
       document.body.removeChild(a);
     }
 
+    function tiles(items) {
+      const g = el('div', 'tiles');
+      items.forEach(it => {
+        const b = el('button', 'tile');
+        b.type = 'button';
+        b.innerHTML = `<b>${it.t}</b>${it.d ? `<small>${it.d}</small>` : ''}`;
+        b.onclick = it.fn;
+        g.appendChild(b);
+      });
+      main.appendChild(g);
+    }
+    function teachChapter() {
+      openMimi();
+      const inp = $('#askInput');
+      inp.value = `Mujhe ${S.sub.name} ka chapter "${S.ch}" shuru se step-by-step padhao, simple examples ke saath.`;
+      $('#askForm').requestSubmit();
+    }
+
     function render() {
       applyTheme();
       renderHeader();
@@ -452,7 +475,7 @@
 
         const g = el('div', 'grid');
         const cards = [
-          { t: 'Board Education', d: 'ASSEB & CBSE • Class 11 & 12 • Science, Commerce, Arts', fn: () => { S.exam = 'board'; S.view = 'class'; render(); } },
+          { t: 'Board Education', d: 'ASSEB & CBSE • Class 11 & 12 • Science, Commerce, Arts', fn: () => { S.exam = 'board'; S.view = 'board'; render(); } },
           { t: 'NEET Preparation', d: 'Physics, Chemistry, Biology chapters, notes & tests', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
           { t: 'JEE Preparation', d: 'Physics, Chemistry, Mathematics chapters, notes & PYQs', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } },
           { t: 'Chapter-wise Tests', d: 'Topic & chapter tests with instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
@@ -470,66 +493,45 @@
           g.appendChild(b);
         });
         main.appendChild(g);
+      } else if (S.view === 'board') {
+        main.appendChild(el('p', 'eyebrow', 'Step 1'));
+        main.appendChild(el('h1', null, 'Board chuno'));
+        tiles(['asseb', 'cbse'].map(bId => ({ t: bId.toUpperCase(), d: DB.boards[bId].name, fn: () => { S.board = bId; S.view = 'class'; render(); } })));
       } else if (S.view === 'class') {
-        main.appendChild(el('p', 'eyebrow', 'Board Education'));
-        main.appendChild(el('h1', null, 'Select Board & Class'));
-        ['asseb', 'cbse'].forEach(bId => {
-          [11, 12].forEach(cNum => {
-            const r = el('button', 'row');
-            r.type = 'button';
-            r.innerHTML = `<div><div class="row-title">${DB.boards[bId].name} — Class ${cNum}</div><div class="row-sub">Science · Commerce · Arts</div></div><span>→</span>`;
-            r.onclick = () => { S.board = bId; S.cls = cNum; S.view = 'stream'; render(); };
-            main.appendChild(r);
-          });
-        });
+        main.appendChild(el('p', 'eyebrow', 'Step 2 · ' + DB.boards[S.board].name));
+        main.appendChild(el('h1', null, 'Class chuno'));
+        tiles([11, 12].map(c => ({ t: 'Class ' + c, d: 'Science · Commerce · Arts', fn: () => { S.cls = c; S.view = 'stream'; render(); } })));
       } else if (S.view === 'stream') {
         const stList = Object.keys(DB.boards[S.board].classes[S.cls]);
-        main.appendChild(el('p', 'eyebrow', `${DB.boards[S.board].name} · Class ${S.cls}`));
-        main.appendChild(el('h1', null, 'Select Stream'));
-        stList.forEach(st => {
-          const r = el('button', 'row');
-          r.type = 'button';
-          r.innerHTML = `<div><div class="row-title">${st === 'Arts' ? 'Arts / Humanities' : st}</div><div class="row-sub">${DB.boards[S.board].classes[S.cls][st].length} subjects</div></div><span>→</span>`;
-          r.onclick = () => { S.stream = st; S.view = 'subjects'; render(); };
-          main.appendChild(r);
-        });
+        main.appendChild(el('p', 'eyebrow', `Step 3 · ${S.board.toUpperCase()} · Class ${S.cls}`));
+        main.appendChild(el('h1', null, 'Stream chuno'));
+        tiles(stList.map(st => ({ t: st === 'Arts' ? 'Arts' : st, d: DB.boards[S.board].classes[S.cls][st].length + ' subjects', fn: () => { S.stream = st; S.view = 'subjects'; render(); } })));
       } else if (S.view === 'subjects') {
         const subs = S.exam === 'board' ? DB.boards[S.board].classes[S.cls][S.stream] : DB.exams[S.exam].subjects;
-        main.appendChild(el('h1', null, 'Choose Subject'));
-        subs.forEach(s => {
-          const r = el('button', 'row');
-          r.type = 'button';
-          r.innerHTML = `<div><div class="row-title">${s.name}</div><div class="row-sub">${s.chapters.length} chapters</div></div><span>→</span>`;
-          r.onclick = () => { S.sub = s; S.view = 'chapters'; render(); };
-          main.appendChild(r);
-        });
+        main.appendChild(el('p', 'eyebrow', S.exam === 'board' ? `Step 4 · ${S.board.toUpperCase()} · Class ${S.cls} · ${S.stream}` : S.exam.toUpperCase()));
+        main.appendChild(el('h1', null, 'Subject chuno'));
+        tiles(subs.map(s => ({ t: s.name, d: s.chapters.length + ' chapters', fn: () => { S.sub = s; S.view = 'chapters'; render(); } })));
       } else if (S.view === 'chapters') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
-        main.appendChild(el('h1', null, 'Choose Chapter'));
-        S.sub.chapters.forEach(ch => {
-          const r = el('button', 'row');
-          r.type = 'button';
-          const isDone = S.prog.doneCh.includes(ch);
-          r.innerHTML = `<div><div class="row-title">${ch}</div><div class="row-sub">${isDone ? '✓ Studied · ' : ''}Chapter Notes · PYQs · Chapter Test</div></div><span>→</span>`;
-          r.onclick = () => {
-            S.ch = ch;
-            S.chTab = 'notes';
-            S.view = 'chapter';
-            if (!S.prog.doneCh.includes(ch)) { S.prog.doneCh.push(ch); saveProg(); }
-            render();
-          };
-          main.appendChild(r);
-        });
+        main.appendChild(el('h1', null, 'Chapter chuno'));
+        tiles(S.sub.chapters.map(ch => ({ t: ch, d: S.prog.doneCh.includes(ch) ? '✓ Studied' : '', fn: () => {
+          S.ch = ch;
+          S.chTab = 'teach';
+          S.view = 'chapter';
+          if (!S.prog.doneCh.includes(ch)) { S.prog.doneCh.push(ch); saveProg(); }
+          render();
+        } })));
       } else if (S.view === 'chapter') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch));
 
         const bar = el('div', 'bar');
         const tabs = [
-          ['notes', '✎ Chapter Notes'],
-          ['pyqs', 'PYQs'],
-          ['test', 'Chapter Test'],
-          ['overview', 'Short Notes']
+          ['teach', '👩‍🏫 Teach'],
+          ['notes', '✎ Notes'],
+          ['test', 'Practice Sheet'],
+          ['overview', 'Formula'],
+          ['pyqs', 'PYQs']
         ];
         tabs.forEach(([id, lbl]) => {
           const b = el('button', 'tab-btn' + (S.chTab === id ? ' on' : ''), lbl);
@@ -550,7 +552,15 @@
         bar.appendChild(prBtn);
         main.appendChild(bar);
 
-        if (S.chTab === 'notes') {
+        if (S.chTab === 'teach') {
+          const box = el('div', 'card');
+          box.innerHTML = `<div class="card-t">Mimi se padho — ${S.ch}</div><p class="card-d">Mimi aapko ye chapter shuru se step-by-step padhayegi. Beech mein kuch samajh na aaye toh wahin pooch lo.</p>`;
+          const go = el('button', 'send-btn', '▶ Padhai shuru karo');
+          go.type = 'button'; go.style.padding = '12px 16px'; go.style.marginTop = '8px';
+          go.onclick = teachChapter;
+          box.appendChild(go);
+          main.appendChild(box);
+        } else if (S.chTab === 'notes') {
           const hw = el('article', 'hw-box');
           hw.innerHTML = buildNotesHtml(S.ch, S.sub.name);
           main.appendChild(hw);
@@ -610,7 +620,11 @@
           });
         } else {
           const box = el('div', 'card');
-          box.innerHTML = `<div class="card-t">Short Revision — ${S.ch}</div><p class="card-d">${S.ch} (${S.sub.name}) ke key points revise karein, PYQs solve karein aur Chapter Test dein.</p>`;
+          box.innerHTML = `<div class="card-t">Formula & Key Points — ${S.ch}</div><p class="card-d">Is chapter ke saare formulas aur key points PDF notes mein hain. Mimi se formula samajhne ke liye neeche dabao.</p>`;
+          const fb = el('button', 'send-btn', 'Mimi se formulas samjho');
+          fb.type = 'button'; fb.style.padding = '12px 16px'; fb.style.marginTop = '8px';
+          fb.onclick = () => { openMimi(); $('#askInput').value = `${S.sub.name} ke chapter "${S.ch}" ke saare important formulas aur key points list karke samjhao.`; $('#askForm').requestSubmit(); };
+          box.appendChild(fb);
           main.appendChild(box);
         }
       } else if (S.view === 'pyqs') {
