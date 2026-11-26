@@ -418,17 +418,17 @@
       `;
     }
 
+    function notesSlug(chName, subName) {
+      return (subName + '-' + chName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
     function downloadNotes(chName, subName) {
-      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${chName} Notes</title><style>body{font-family:'Caveat',cursive;font-size:26px;background:#fffdf7;color:#182032;padding:30px;max-width:720px;margin:auto}h2{color:#0b5ed7}</style></head><body><h1>${chName} (${subName})</h1>${buildNotesHtml(chName, subName)}</body></html>`;
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `${chName.replace(/[^a-z0-9]+/gi, '-')}-Notes.html`;
+      a.href = '/downloads/notes/' + notesSlug(chName, subName) + '.pdf';
+      a.download = chName.replace(/[^a-z0-9]+/gi, '-') + '-Notes.pdf';
+      a.target = '_blank';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
     }
 
     function render() {
@@ -658,8 +658,8 @@
         sampleNotes.forEach(x => {
           const r = el('button', 'row');
           r.type = 'button';
-          r.innerHTML = `<div><div class="row-title">✎ ${x.ch}</div><div class="row-sub">${x.sub} · Handwritten Notes & Download</div></div><span>Open →</span>`;
-          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.chTab = 'notes'; S.view = 'chapter'; render(); };
+          r.innerHTML = `<div><div class="row-title">✎ ${x.ch}</div><div class="row-sub">${x.sub} · PDF Notes · Download</div></div><span>⬇ PDF</span>`;
+          r.onclick = () => downloadNotes(x.ch, x.sub);
           main.appendChild(r);
         });
       } else if (S.view === 'aitutor') {
