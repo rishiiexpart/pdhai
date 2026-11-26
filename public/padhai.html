@@ -65,7 +65,7 @@
       border-radius:14px; padding:14px 16px; margin-bottom:10px;
     }
     .row:hover { border-color:var(--accent); }
-    .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; margin-bottom:14px; }
+    .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
     .tile { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 8px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:84px; }
     .tile:hover, .tile.on { border-color:var(--accent); }
     .tile b { font-size:.95rem; color:var(--accent); }
@@ -131,6 +131,19 @@
       .hd, .bar, .fab, .drawer, .back { display:none !important; }
       .hw-box { background:#fff !important; color:#111 !important; background-image:none !important; border:1px solid #ccc; }
     }
+    #stage { position:fixed; inset:0; z-index:40; background:var(--bg); display:flex; flex-direction:column; gap:12px; padding:16px; user-select:none; -webkit-user-select:none; }
+    .st-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .st-badge { display:flex; align-items:center; gap:8px; font-size:.82rem; font-weight:700; color:var(--accent); }
+    .st-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); animation:stp 1.2s infinite; }
+    @keyframes stp { 50% { transform:scale(1.4); opacity:.5; } }
+    .st-slide { flex:1; position:relative; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:center; text-align:center; gap:12px; }
+    .st-slide h2 { font-family:var(--display); color:var(--accent); margin:0; }
+    .st-slide p { white-space:pre-wrap; margin:0; line-height:1.5; }
+    .st-hold { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:color-mix(in srgb,var(--bg) 85%,transparent); }
+    .st-circle { width:86px; height:86px; border-radius:50%; border:4px solid var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent); margin-bottom:10px; }
+    .st-sub { background:var(--surface2); border-left:4px solid var(--accent); border-radius:12px; padding:12px; font-size:.92rem; max-height:22vh; overflow:auto; white-space:pre-wrap; }
+    .st-nav { display:flex; gap:8px; } .st-nav button { flex:1; }
+    .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -152,6 +165,30 @@
       <textarea id="askInput" rows="2" placeholder="Apna doubt likho (English ya Hinglish)..."></textarea>
       <button class="send-btn" type="submit">Send</button>
     </form>
+  </section>
+
+  <section id="stage" hidden>
+    <div class="st-hd">
+      <div class="st-badge"><span class="st-dot"></span><span>Mimi · Live Slide Teacher</span></div>
+      <button class="pill" id="stExit" type="button" style="min-height:40px">✕ Exit</button>
+    </div>
+    <div class="st-slide" id="stSlide">
+      <span class="badge" id="stCount"></span>
+      <h2 id="stTitle">Mimi lesson bana rahi hai…</h2>
+      <p id="stBody"></p>
+      <div class="st-hold" id="stHold" hidden><div class="st-circle" id="stTimer">2.0s</div><p>Pakde rakho, Mimi ruk jayegi…</p></div>
+    </div>
+    <div class="st-sub" id="stSpeech">Mimi: "Ek second, lesson taiyaar kar rahi hoon…"</div>
+    <form class="ask-row" id="stDoubt" hidden>
+      <textarea id="stDoubtIn" rows="2" placeholder="Kya samajh nahi aaya? Likho…"></textarea>
+      <button class="send-btn" type="submit">Ask</button>
+    </form>
+    <div class="st-nav">
+      <button class="pill" id="stPrev" type="button">← Pichla</button>
+      <button class="pill" id="stVoice" type="button">🔊 Awaaz</button>
+      <button class="send-btn" id="stNext" type="button" style="padding:10px">Agla →</button>
+    </div>
+    <div class="st-hint">Doubt ho toh slide ko 2 second dabake rakho</div>
   </section>
 
   <script>
@@ -447,12 +484,44 @@
       });
       main.appendChild(g);
     }
-    function teachChapter() {
-      openMimi();
-      const inp = $('#askInput');
-      inp.value = `Mujhe ${S.sub.name} ka chapter "${S.ch}" shuru se step-by-step padhao, simple examples ke saath.`;
-      $('#askForm').requestSubmit();
+    const ST = { slides: [], i: 0, voice: true };
+    function stSpeak(text) {
+      $('#stSpeech').textContent = 'Mimi: "' + text + '"';
+      if (!ST.voice || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ''));
+      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98; u.pitch = 1.1;
+      speechSynthesis.speak(u);
     }
+    function stShow() {
+      const sl = ST.slides[ST.i]; if (!sl) return;
+      $('#stCount').textContent = `Slide ${ST.i + 1} / ${ST.slides.length}`;
+      $('#stTitle').textContent = sl.title;
+      $('#stBody').textContent = sl.points;
+      $('#stDoubt').hidden = true;
+      stSpeak(sl.say);
+    }
+    function parseSlides(txt) {
+      return txt.split(/^##\s*/m).map(x => x.trim()).filter(Boolean).map(blk => {
+        const lines = blk.split('\n'); const title = lines.shift().trim();
+        const body = lines.join('\n'); const m = body.split(/^SAY:\s*/mi);
+        return { title, points: m[0].trim(), say: (m[1] || m[0]).trim() };
+      }).filter(x => x.title);
+    }
+    async function teachChapter() {
+      ST.slides = []; ST.i = 0;
+      $('#stage').hidden = false;
+      $('#stCount').textContent = ''; $('#stTitle').textContent = S.ch; $('#stBody').textContent = 'Mimi lesson bana rahi hai…';
+      $('#stSpeech').textContent = 'Mimi: "Ek second, lesson taiyaar kar rahi hoon…"';
+      const prompt = `${S.sub.name} ka chapter "${S.ch}" mujhe 5 slides mein padhao. Har slide EXACTLY is format mein likho, aur kuch nahi:\n## <slide title>\n<2-4 short bullet points ya formula>\nSAY: <2-3 line friendly spoken explanation, simple example ke saath>`;
+      try {
+        const full = await askMimi([{ role: 'user', content: prompt }], () => {});
+        ST.slides = parseSlides(full);
+        if (!ST.slides.length) ST.slides = [{ title: S.ch, points: full, say: full.slice(0, 300) }];
+        stShow();
+      } catch (e) { $('#stBody').textContent = e.message; $('#stSpeech').textContent = 'Mimi: "Sorry, abhi lesson nahi bana paayi."'; }
+    }
+    function stClose() { if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#stage').hidden = true; }
 
     function render() {
       applyTheme();
@@ -790,6 +859,39 @@
       }
     }
     $('#fab').onclick = openMimi;
+    $('#stExit').onclick = stClose;
+    $('#stNext').onclick = () => { if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } };
+    $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
+    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Awaaz' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+    (() => {
+      const area = $('#stSlide'); let to = null, iv = null;
+      const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };
+      const start = () => {
+        if (!ST.slides.length) return;
+        let r = 2.0; $('#stHold').hidden = false; $('#stTimer').textContent = '2.0s';
+        iv = setInterval(() => { r = Math.max(0, r - 0.1); $('#stTimer').textContent = r.toFixed(1) + 's'; }, 100);
+        to = setTimeout(() => {
+          cancel();
+          if ('speechSynthesis' in window) speechSynthesis.cancel();
+          $('#stDoubt').hidden = false;
+          stSpeak('Haan batao! Kaunsa part samajh nahi aaya?');
+        }, 2000);
+      };
+      area.addEventListener('pointerdown', start);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => area.addEventListener(ev, cancel));
+      area.addEventListener('contextmenu', e => e.preventDefault());
+    })();
+    $('#stDoubt').onsubmit = async e => {
+      e.preventDefault();
+      const q = $('#stDoubtIn').value.trim(); if (!q) return;
+      $('#stDoubtIn').value = ''; $('#stDoubt').hidden = true;
+      const sl = ST.slides[ST.i];
+      $('#stSpeech').textContent = 'Mimi soch rahi hai…';
+      try {
+        const ans = await askMimi([{ role: 'user', content: `Main "${S.ch}" ki slide "${sl.title}" padh raha hoon. Doubt: ${q}. 3-4 line mein bahut aasaan bhasha mein samjhao.` }], t => { $('#stSpeech').textContent = 'Mimi: "' + t + '"'; });
+        stSpeak(ans);
+      } catch (err) { $('#stSpeech').textContent = err.message; }
+    };
     function closeMimi(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       const inp = $('#askInput'); if (inp) inp.blur();
