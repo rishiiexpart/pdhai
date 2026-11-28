@@ -29,5 +29,5 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- AI calls go through Lovable AI Gateway via server-only helpers in `src/lib/ai/` and the streaming route `src/routes/api/chat.ts`; why: keeps the API key and prompts off the client.
+- Both Mimi streaming endpoints use the server-only OpenRouter helper and a secret read inside the handler, with the free router and zero-price provider ceiling; why: keeps credentials private and prevents paid or Lovable Gateway fallback for this integration.
 - The student app PadhAI is the user's own single-file HTML at `public/padhai.html`, shown full-screen at `/`; it asks Mimi through the plain-text streaming route `src/routes/api/ask.ts`. The standalone Mimi chat lives at `/mimi`. Why: keeps the user's HTML intact so they can keep requesting changes to it.

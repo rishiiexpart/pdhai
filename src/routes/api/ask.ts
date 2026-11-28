@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
-import { createResponsesCall } from "@/lib/ai/responses";
+import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
 
 type AskBody = {
   messages?: { role: "user" | "assistant"; content: string }[];
@@ -15,8 +15,6 @@ export const Route = createFileRoute("/api/ask")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env["LOVABLE_API_KEY"];
-        if (!apiKey) return new Response("AI is not configured.", { status: 500 });
         let body: AskBody;
         try {
           body = await request.json();
@@ -38,7 +36,9 @@ export const Route = createFileRoute("/api/ask")({
         const messages: ModelMessage[] = history.slice(0, -1).map((m) =>
           m.role === "user" ? { role: "user", content: m.content } : { role: "assistant", content: m.content },
         );
-        const last = history.at(-1)!.content;
+        const lastMessage = history.at(-1);
+        if (!lastMessage) return new Response("Missing question.", { status: 400 });
+        const last = lastMessage.content;
         const content: UserContent = [{ type: "text", text: last }];
         if (file) {
           const data = file.dataUrl.split(",")[1] ?? "";
@@ -58,13 +58,9 @@ Reply in ${hinglish ? "Hinglish (Hindi written in Roman script mixed with Englis
 Write plain text only: no markdown symbols like ** or #. Use "Step 1:", "Step 2:" lines. Write formulas in plain text (e.g. F = m x a, v^2 = u^2 + 2as).
 If a question is not about studies, gently bring the student back to studying.`;
 
-        const call = createResponsesCall(
-          request,
-          { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, model: "openai/gpt-6.1-sol" },
-          messages,
-          instructions,
-        );
-        return call.result.toTextStreamResponse({ headers: { "Cache-Control": "no-cache, no-transform" } });
+        const call = await createOpenRouterCall(request, messages, instructions);
+        if (call instanceof Response) return call;
+        return call.toTextStreamResponse({ headers: { "Cache-Control": "no-cache, no-transform" } });
       },
     },
   },

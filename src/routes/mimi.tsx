@@ -45,7 +45,7 @@ function Index() {
         </span>
         <div>
           <h1 className="font-display text-xl font-semibold leading-tight">Mimi</h1>
-          <p className="text-xs text-muted-foreground">AI assistant · powered by Lovable AI</p>
+          <p className="text-xs text-muted-foreground">AI assistant · powered by OpenRouter</p>
         </div>
       </header>
 

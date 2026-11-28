@@ -837,7 +837,7 @@
       });
       if (!res.ok || !res.body) {
         const t = await res.text().catch(() => '');
-        if (res.status === 402) throw new Error('AI credits khatam ho gaye hain. Thodi der baad try karein.');
+        if (res.status === 402) throw new Error(t || 'OpenRouter free quota abhi available nahi hai. Paid model use nahi hua.');
         if (res.status === 429) throw new Error('Bahut saare sawal ek saath. 1 minute baad try karein.');
         throw new Error(t || 'Mimi abhi jawab nahi de pa rahi. Dobara try karein.');
       }
