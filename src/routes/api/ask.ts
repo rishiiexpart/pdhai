@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
 
 type AskBody = {
   messages?: { role: "user" | "assistant"; content: string }[];
   lang?: string;
   chapter?: string;
+  mode?: string;
   file?: { dataUrl: string; mediaType: string; name: string } | null;
 };
 
@@ -51,12 +53,10 @@ export const Route = createFileRoute("/api/ask")({
         messages.push({ role: "user", content });
 
         const hinglish = body.lang === "hinglish";
-        const chapter = typeof body.chapter === "string" && body.chapter ? ` The student is studying the chapter "${body.chapter.slice(0, 100)}".` : "";
-        const instructions = `You are Mimi, a warm, patient AI teacher inside PadhAI, an app for Indian students preparing for Class 10/12 Boards, JEE and NEET.${chapter}
-Solve doubts step by step: state the concept/formula, list the given data, solve, then give the final answer with units. Keep it short and exam-focused.
-Reply in ${hinglish ? "Hinglish (Hindi written in Roman script mixed with English)" : "simple English"}.
-Write plain text only: no markdown symbols like ** or #. Use "Step 1:", "Step 2:" lines. Write formulas in plain text (e.g. F = m x a, v^2 = u^2 + 2as).
-If a question is not about studies, gently bring the student back to studying.`;
+        if (history.some((m) => m.role === "user" && isBlockedRequest(m.content)) || isBlockedRequest(last)) {
+          return new Response(refusalMessage(hinglish), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform" } });
+        }
+        const instructions = buildSystemPrompt({ mode: parseMode(body.mode), hinglish, chapter: sanitizeChapter(body.chapter) });
 
         const call = await createOpenRouterCall(request, messages, instructions);
         if (call instanceof Response) return call;
