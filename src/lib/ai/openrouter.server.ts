@@ -20,7 +20,9 @@ async function producesText(result: ReturnType<typeof streamText>) {
   }
 }
 
-export async function createOpenRouterCall(request: Request, messages: ModelMessage[], system: string) {
+type CallOptions = { maxOutputTokens?: number; timeoutMs?: number };
+
+export async function createOpenRouterCall(request: Request, messages: ModelMessage[], system: string, options: CallOptions = {}) {
   const apiKey = process.env["OPENROUTER_API_KEY"];
   if (!apiKey) return new Response("OpenRouter key abhi configured nahi hai.", { status: 503 });
 
@@ -49,9 +51,9 @@ export async function createOpenRouterCall(request: Request, messages: ModelMess
       model: provider.chat(OPENROUTER_MODEL),
       messages,
       system,
-      maxOutputTokens: 4000,
+      maxOutputTokens: options.maxOutputTokens ?? 4000,
       maxRetries: 0,
-      abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]),
+      abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(options.timeoutMs ?? 90_000)]),
       onError: () => { resolveStatus(503); },
     });
     lastStatus = await upstreamStatus;

@@ -1074,7 +1074,8 @@
           { t: 'NEET Preparation', d: 'Physics, Chemistry, Biology', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
           { t: 'JEE Preparation', d: 'Physics, Chemistry, Mathematics', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } },
           { t: 'Chapter-wise Tests', d: 'Topic & chapter tests with instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: 'Personal AI Teacher', d: 'PDF notes, question images & doubt help', fn: () => { S.view = 'aitutor'; render(); } }
+          { t: 'Personal AI Teacher', d: 'PDF notes, question images & doubt help', fn: () => { S.view = 'aitutor'; render(); } },
+          { t: 'Create Custom DPP', d: 'Upload a PDF or photos and Mimi builds a timed practice DPP', fn: () => { window.location.href = '/create-dpp'; } }
         ];
         cards.forEach(c => {
           const b = el('button', 'card');
