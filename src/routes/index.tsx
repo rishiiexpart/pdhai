@@ -4,9 +4,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "PadhAI — Boards, JEE & NEET with Mimi AI Teacher" },
-      { name: "description", content: "Practice PYQs, read notes and ask Mimi, your AI teacher, any doubt in Hinglish or English." },
+      { name: "description", content: "Study Boards, JEE and NEET chapter topics with Mimi’s focused lessons, voice explanations and doubt help in English or Hinglish." },
       { property: "og:title", content: "PadhAI — Boards, JEE & NEET with Mimi AI Teacher" },
-      { property: "og:description", content: "Practice PYQs, read notes and ask Mimi, your AI teacher, any doubt in Hinglish or English." },
+      { property: "og:description", content: "Study Boards, JEE and NEET chapter topics with Mimi’s focused lessons, voice explanations and doubt help in English or Hinglish." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

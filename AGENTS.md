@@ -31,3 +31,4 @@ use the editor.
 
 - Both Mimi streaming endpoints use the server-only OpenRouter helper and a secret read inside the handler, with the free router and zero-price provider ceiling; why: keeps credentials private and prevents paid or Lovable Gateway fallback for this integration.
 - The student app PadhAI is the user's own single-file HTML at `public/padhai.html`, shown full-screen at `/`; it asks Mimi through the plain-text streaming route `src/routes/api/ask.ts`. The standalone Mimi chat lives at `/mimi`. Why: keeps the user's HTML intact so they can keep requesting changes to it.
+- Keep the chapter topic catalogue and plain-text lesson parser in the student HTML; test every catalogue chapter and reject incomplete lesson responses, so topic navigation never falls back to generic chapter slides.

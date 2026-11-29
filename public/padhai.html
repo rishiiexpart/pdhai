@@ -70,6 +70,10 @@
     .tile:hover, .tile.on { border-color:var(--accent); }
     .tile b { font-size:.95rem; color:var(--accent); }
     .tile small { font-size:.72rem; color:var(--muted); }
+    .row-title { min-width:0; overflow-wrap:anywhere; }
+    .topic-arrow { flex-shrink:0; color:var(--accent); }
+    button:disabled { opacity:.45; cursor:default; }
+    #stage .ask-row textarea { min-width:0; }
     .row-title { font-weight:600; font-size:1.02rem; }
     .row-sub { font-size:.84rem; color:var(--muted); }
 
@@ -134,10 +138,9 @@
     #stage { position:fixed; inset:0; z-index:40; background:var(--bg); display:flex; flex-direction:column; gap:12px; padding:16px; user-select:none; -webkit-user-select:none; }
     .st-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .st-badge { display:flex; align-items:center; gap:8px; font-size:.82rem; font-weight:700; color:var(--accent); }
-    .st-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); animation:stp 1.2s infinite; }
-    @keyframes stp { 50% { transform:scale(1.4); opacity:.5; } }
-    .st-slide { flex:1; position:relative; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:center; text-align:center; gap:12px; }
-    .st-slide h2 { font-family:var(--display); color:var(--accent); margin:0; }
+    .st-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); }
+    .st-slide { flex:1; position:relative; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; display:flex; flex-direction:column; text-align:left; gap:12px; min-height:0; }
+    .st-slide h2 { overflow-wrap:anywhere; font-family:var(--display); color:var(--accent); margin:0; }
     .st-slide p { white-space:pre-wrap; margin:0; line-height:1.5; }
     .st-hold { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:color-mix(in srgb,var(--bg) 85%,transparent); }
     .st-circle { width:86px; height:86px; border-radius:50%; border:4px solid var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent); margin-bottom:10px; }
@@ -169,7 +172,7 @@
 
   <section id="stage" hidden>
     <div class="st-hd">
-      <div class="st-badge"><span class="st-dot"></span><span>Mimi · Live Slide Teacher</span></div>
+      <div class="st-badge"><span class="st-dot"></span><span>Mimi · Topic Teacher</span></div>
       <button class="pill" id="stExit" type="button" style="min-height:40px">✕ Exit</button>
     </div>
     <div class="st-slide" id="stSlide">
@@ -180,7 +183,7 @@
     </div>
     <div class="st-sub" id="stSpeech">Mimi: "Ek second, lesson taiyaar kar rahi hoon…"</div>
     <form class="ask-row" id="stDoubt" hidden>
-      <textarea id="stDoubtIn" rows="2" placeholder="Kya samajh nahi aaya? Likho…"></textarea>
+      <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="Kya samajh nahi aaya? Likho…"></textarea>
       <button class="send-btn" type="submit">Ask</button>
     </form>
     <div class="st-nav">
@@ -188,7 +191,8 @@
       <button class="pill" id="stVoice" type="button">🔊 Awaaz</button>
       <button class="send-btn" id="stNext" type="button" style="padding:10px">Agla →</button>
     </div>
-    <div class="st-hint">Doubt ho toh slide ko 2 second dabake rakho</div>
+    <button class="pill" id="stAsk" type="button">💬 Doubt</button>
+    <button class="tab-btn" id="stRetry" type="button" hidden>↻ Dobara try karo</button>
   </section>
 
   <script>
@@ -325,11 +329,516 @@
       stream: null,
       sub: null,
       ch: null,
-      chTab: 'notes',
+      topic: null,
       lang: 'english',
       theme: 'dark',
       prog: JSON.parse(localStorage.getItem('padhai-prog-v1') || '{"tests":0,"correct":0,"totalQ":0,"doneCh":[]}')
     };
+
+    const TOPICS = {
+  "Units and Measurements": [
+    "SI units and physical quantities",
+    "Dimensional analysis",
+    "Significant figures",
+    "Errors in measurement"
+  ],
+  "Laws of Motion": [
+    "Inertia and Newton’s first law",
+    "Newton’s second law: F = ma",
+    "Action and reaction",
+    "Momentum and impulse",
+    "Friction",
+    "Free-body diagrams"
+  ],
+  "Work, Energy and Power": [
+    "Work by a force",
+    "Kinetic energy and work-energy theorem",
+    "Potential energy",
+    "Conservation of energy and power"
+  ],
+  "Gravitation": [
+    "Universal law of gravitation",
+    "Acceleration due to gravity",
+    "Gravitational potential and energy",
+    "Satellites and escape speed"
+  ],
+  "Rotational Motion": [
+    "Centre of mass",
+    "Torque and angular momentum",
+    "Moment of inertia",
+    "Rolling motion"
+  ],
+  "Current Electricity": [
+    "Current and drift velocity",
+    "Ohm’s law and resistivity",
+    "Series and parallel circuits",
+    "Kirchhoff’s laws",
+    "Cells and internal resistance",
+    "Electrical power"
+  ],
+  "Electrostatic Potential & Capacitance": [
+    "Electric potential",
+    "Potential energy of charges",
+    "Capacitance and dielectrics",
+    "Capacitor combinations and stored energy"
+  ],
+  "Some Basic Concepts of Chemistry": [
+    "Mole concept and molar mass",
+    "Percentage composition",
+    "Empirical and molecular formulae",
+    "Stoichiometry and limiting reagent"
+  ],
+  "Chemical Bonding": [
+    "Ionic and covalent bonds",
+    "Lewis structures and formal charge",
+    "VSEPR and molecular shapes",
+    "Hybridisation",
+    "Molecular orbital theory",
+    "Hydrogen bonding"
+  ],
+  "Solutions": [
+    "Concentration of solutions",
+    "Solubility and Henry’s law",
+    "Raoult’s law",
+    "Colligative properties"
+  ],
+  "Electrochemistry": [
+    "Galvanic cells",
+    "Electrode potential and Nernst equation",
+    "Conductivity",
+    "Electrolysis and Faraday’s laws"
+  ],
+  "Chemical Kinetics": [
+    "Rate of reaction",
+    "Rate law and reaction order",
+    "Integrated rate equations",
+    "Arrhenius equation and activation energy"
+  ],
+  "Chemical Equilibrium": [
+    "Dynamic equilibrium",
+    "Equilibrium constant",
+    "Reaction quotient",
+    "Le Chatelier’s principle"
+  ],
+  "Sets, Relations and Functions": [
+    "Sets and set operations",
+    "Cartesian products",
+    "Relations and their types",
+    "Functions, domain and range"
+  ],
+  "Trigonometric Functions": [
+    "Angles and radian measure",
+    "Trigonometric ratios and graphs",
+    "Trigonometric identities",
+    "Trigonometric equations"
+  ],
+  "Sequences and Series": [
+    "Arithmetic progressions",
+    "Geometric progressions",
+    "Arithmetic and geometric means",
+    "Special series and sums"
+  ],
+  "Matrices and Determinants": [
+    "Types of matrices",
+    "Matrix operations",
+    "Determinants and their properties",
+    "Inverse matrices and linear equations"
+  ],
+  "Matrices": [
+    "Types of matrices",
+    "Matrix operations",
+    "Transpose and symmetric matrices",
+    "Inverse of a matrix"
+  ],
+  "Integrals": [
+    "Antiderivatives and standard integrals",
+    "Substitution",
+    "Integration by parts and partial fractions",
+    "Definite integrals and their properties"
+  ],
+  "Continuity and Differentiability": [
+    "Continuity at a point",
+    "Differentiability",
+    "Chain rule and implicit differentiation",
+    "Logarithmic derivatives and second derivatives"
+  ],
+  "Limits, Continuity & Differentiability": [
+    "Limits and standard limits",
+    "Continuity",
+    "Derivatives from first principles",
+    "Rules of differentiation"
+  ],
+  "Quadratic Equations": [
+    "Roots and discriminant",
+    "Relations between roots and coefficients",
+    "Forming a quadratic equation",
+    "Nature and location of roots"
+  ],
+  "Cell: The Unit of Life": [
+    "Cell theory",
+    "Prokaryotic and eukaryotic cells",
+    "Cell membrane and transport",
+    "Cell organelles",
+    "Nucleus and chromosomes"
+  ],
+  "Photosynthesis in Higher Plants": [
+    "Chloroplasts and pigments",
+    "Light reactions",
+    "Calvin cycle",
+    "C4 pathway and photorespiration",
+    "Factors affecting photosynthesis"
+  ],
+  "Molecular Basis of Inheritance": [
+    "DNA and RNA structure",
+    "DNA replication",
+    "Transcription",
+    "Genetic code and translation",
+    "Gene regulation",
+    "DNA fingerprinting"
+  ],
+  "Biotechnology Principles": [
+    "Tools of recombinant DNA technology",
+    "Restriction enzymes and vectors",
+    "PCR and gene cloning",
+    "Bioreactors and downstream processing"
+  ],
+  "Human Reproduction": [
+    "Male reproductive system",
+    "Female reproductive system",
+    "Gametogenesis and menstrual cycle",
+    "Fertilisation, pregnancy and parturition"
+  ],
+  "Introduction to Accounting": [
+    "Meaning and objectives of accounting",
+    "Accounting terms",
+    "Accounting equation",
+    "Recording transactions"
+  ],
+  "Journal, Ledger & Trial Balance": [
+    "Debit and credit rules",
+    "Journal entries",
+    "Ledger posting",
+    "Trial balance"
+  ],
+  "Theory Base of Accounting": [
+    "Accounting concepts",
+    "Accounting conventions",
+    "Accounting standards",
+    "Cash and accrual basis"
+  ],
+  "Partnership Firms": [
+    "Partnership deed and profit sharing",
+    "Admission of a partner",
+    "Retirement and death of a partner",
+    "Dissolution of a firm"
+  ],
+  "Share Capital": [
+    "Types of shares",
+    "Issue of shares",
+    "Oversubscription and pro-rata allotment",
+    "Forfeiture and reissue"
+  ],
+  "Company Accounts & Ratios": [
+    "Share capital",
+    "Debentures",
+    "Company financial statements",
+    "Accounting ratios"
+  ],
+  "Nature & Purpose of Business": [
+    "Economic and non-economic activities",
+    "Industry and commerce",
+    "Business objectives",
+    "Business risk"
+  ],
+  "Forms of Business Organisation": [
+    "Sole proprietorship",
+    "Partnership",
+    "Cooperative societies",
+    "Joint-stock companies"
+  ],
+  "Principles & Functions of Management": [
+    "Nature of management",
+    "Fayol’s principles",
+    "Taylor’s scientific management",
+    "Planning and organising"
+  ],
+  "Financial Management & Marketing": [
+    "Financial decisions",
+    "Capital structure",
+    "Working capital",
+    "Marketing mix"
+  ],
+  "Organising, Staffing, Directing & Controlling": [
+    "Organisation structure and delegation",
+    "Recruitment and selection",
+    "Motivation and leadership",
+    "Controlling process"
+  ],
+  "Micro Economics Basics": [
+    "Scarcity and opportunity cost",
+    "Production possibility curve",
+    "Consumer behaviour and demand",
+    "Supply and market equilibrium"
+  ],
+  "Microeconomics Basics": [
+    "Scarcity and opportunity cost",
+    "Production possibility curve",
+    "Consumer behaviour and demand",
+    "Supply and market equilibrium"
+  ],
+  "Statistics for Economics": [
+    "Collection of data",
+    "Organisation and presentation of data",
+    "Measures of central tendency",
+    "Correlation and index numbers"
+  ],
+  "Indian Economic Development Overview": [
+    "Indian economy on the eve of independence",
+    "Planning and economic reforms",
+    "Poverty and employment",
+    "Sustainable development"
+  ],
+  "National Income Accounting": [
+    "Final and intermediate goods",
+    "GDP, GNP and national income",
+    "Methods of measuring national income",
+    "Nominal and real GDP"
+  ],
+  "Money, Banking & Income Determination": [
+    "Functions of money",
+    "Commercial banks and credit creation",
+    "Central bank and monetary policy",
+    "Aggregate demand and income equilibrium"
+  ],
+  "Introductory Macroeconomics": [
+    "National income",
+    "Money and banking",
+    "Income determination",
+    "Government budget and balance of payments"
+  ],
+  "Indian Economic Development": [
+    "Indian economy before independence",
+    "Economic reforms since 1991",
+    "Human capital and rural development",
+    "Employment and sustainable development"
+  ],
+  "Statistics & Introductory Economics": [
+    "Data collection and presentation",
+    "Averages and correlation",
+    "Consumer demand",
+    "Supply and market equilibrium"
+  ],
+  "Macroeconomics & Indian Economy": [
+    "National income",
+    "Money and banking",
+    "Government budget",
+    "Economic reforms and development"
+  ],
+  "Writing and City Life": [
+    "Mesopotamian geography",
+    "Urbanisation and trade",
+    "Writing and record keeping",
+    "Social life in Mesopotamian cities"
+  ],
+  "An Empire Across Three Continents": [
+    "Roman Empire and its provinces",
+    "Political institutions",
+    "Economy and labour",
+    "Culture and late antiquity"
+  ],
+  "Themes in Indian History I": [
+    "Harappan civilisation",
+    "Early states and economies",
+    "Kinship, caste and class",
+    "Buddhism and early traditions"
+  ],
+  "Themes in Indian History I-III": [
+    "Harappan civilisation and early states",
+    "Social and religious traditions",
+    "Medieval travellers and kingdoms",
+    "Colonial rule and the national movement"
+  ],
+  "Colonialism & Countryside": [
+    "Permanent Settlement",
+    "Zamindars and peasants",
+    "Santhals and Paharias",
+    "Deccan riots and colonial records"
+  ],
+  "Constitution: Why and How?": [
+    "Why a constitution is needed",
+    "Constituent Assembly",
+    "Guiding values",
+    "Making and adoption of the Constitution"
+  ],
+  "Rights in the Indian Constitution": [
+    "Fundamental rights",
+    "Right to equality and freedom",
+    "Constitutional remedies",
+    "Directive Principles"
+  ],
+  "Indian Constitution at Work": [
+    "Fundamental rights",
+    "Election and representation",
+    "Legislature, executive and judiciary",
+    "Federalism and local government"
+  ],
+  "Political Theory": [
+    "Meaning of political theory",
+    "Freedom and equality",
+    "Social justice and rights",
+    "Citizenship and nationalism"
+  ],
+  "Challenges of Nation Building": [
+    "Partition and its consequences",
+    "Integration of princely states",
+    "Reorganisation of states",
+    "Building national unity"
+  ],
+  "Contemporary World Politics": [
+    "Cold War and bipolarity",
+    "End of the bipolar world",
+    "International organisations",
+    "Globalisation and security"
+  ],
+  "Politics in India Since Independence": [
+    "Nation building",
+    "One-party dominance",
+    "Planned development",
+    "Regional aspirations and democratic challenges"
+  ],
+  "Geography as a Discipline": [
+    "Meaning and scope of geography",
+    "Branches of geography",
+    "Physical and human geography",
+    "Geography and other disciplines"
+  ],
+  "Climate and Drainage": [
+    "Climate controls",
+    "Indian monsoon",
+    "Himalayan drainage",
+    "Peninsular drainage"
+  ],
+  "Fundamentals of Physical Geography": [
+    "Earth’s origin and interior",
+    "Geomorphic processes",
+    "Atmosphere and climate",
+    "Oceans and ecosystems"
+  ],
+  "India: Physical Environment": [
+    "Location and physiography",
+    "Drainage systems",
+    "Climate",
+    "Natural vegetation and soils"
+  ],
+  "Human Geography": [
+    "Nature and scope",
+    "Population distribution",
+    "Human development",
+    "Economic activities and settlements"
+  ],
+  "Fundamentals of Human Geography": [
+    "Nature and scope",
+    "Population and human development",
+    "Economic activities",
+    "Transport, trade and settlements"
+  ],
+  "India: People and Economy": [
+    "Population and migration",
+    "Human settlements",
+    "Resources and agriculture",
+    "Industries, transport and trade"
+  ],
+  "Introducing Sociology": [
+    "Sociology and society",
+    "Social groups",
+    "Social institutions",
+    "Culture and socialisation"
+  ],
+  "Social Institutions": [
+    "Family and kinship",
+    "Marriage",
+    "Religion",
+    "Education and economic institutions"
+  ],
+  "Indian Society & Social Change": [
+    "Demographic structure",
+    "Caste, tribe and social inequality",
+    "Cultural and structural change",
+    "Social movements"
+  ],
+  "Reading & Note Making": [
+    "Reading comprehension",
+    "Identifying main ideas",
+    "Note-making format and abbreviations",
+    "Summary writing"
+  ],
+  "Hornbill Core": [
+    "The Portrait of a Lady",
+    "We’re Not Afraid to Die",
+    "Discovering Tut",
+    "A Photograph"
+  ],
+  "Hornbill & Snapshots": [
+    "The Portrait of a Lady",
+    "A Photograph",
+    "The Summer of the Beautiful White Horse",
+    "The Address"
+  ],
+  "Hornbill, Snapshots & Writing": [
+    "The Portrait of a Lady",
+    "The Address",
+    "Note making and summaries",
+    "Letters and article writing"
+  ],
+  "Business Correspondence & Grammar": [
+    "Business letters",
+    "Enquiries, orders and complaints",
+    "Tenses and subject-verb agreement",
+    "Editing and sentence transformation"
+  ],
+  "Prose, Poetry & Grammar": [
+    "Prose comprehension",
+    "Poetic devices",
+    "Theme and character analysis",
+    "Grammar and sentence structure"
+  ],
+  "Flamingo & Vistas Core": [
+    "The Last Lesson",
+    "Lost Spring",
+    "My Mother at Sixty-six",
+    "The Third Level"
+  ],
+  "Flamingo & Vistas": [
+    "The Last Lesson",
+    "Lost Spring",
+    "My Mother at Sixty-six",
+    "The Third Level"
+  ],
+  "Composition & Literature": [
+    "Notice and invitation writing",
+    "Formal letters",
+    "Article and report writing",
+    "Literary themes and character analysis"
+  ],
+  "Literature & Writing Skills": [
+    "Prose themes and characters",
+    "Poetry and poetic devices",
+    "Formal letters",
+    "Articles and reports"
+  ],
+  "Core Literature & Composition": [
+    "Prose comprehension",
+    "Poetry analysis",
+    "Letter writing",
+    "Article and speech writing"
+  ],
+  "Flamingo, Vistas & Writing Skills": [
+    "The Last Lesson",
+    "My Mother at Sixty-six",
+    "The Third Level",
+    "Notices, letters and reports"
+  ]
+};
 
     const PYQ_BANK = [
       { tag: 'JEE Main · 2024', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
@@ -383,7 +892,8 @@
     }
 
     function goBack() {
-      if (S.view === 'chapter') S.view = 'chapters';
+      if (S.view === 'chaptertest') S.view = 'tests';
+      else if (S.view === 'chapter') S.view = 'chapters';
       else if (S.view === 'chapters') S.view = 'subjects';
       else if (S.view === 'subjects') S.view = S.exam === 'board' ? 'stream' : 'home';
       else if (S.view === 'stream') S.view = 'class';
@@ -429,50 +939,6 @@
       hd.appendChild(right);
     }
 
-    function buildNotesHtml(chName, subName) {
-      const h = S.lang === 'hinglish';
-      if (chName.toLowerCase().includes('laws of motion')) {
-        return `
-          <h2>${h ? '1. Core Concept & Newton ke Niyam' : '1. Core Concept & Newton’s Laws'}</h2>
-          <ul>
-            <li><mark>Inertia</mark>: ${h ? 'Body ki woh property jisse woh apni state badalne ka virodh karti hai.' : 'Resistance of a body to change in its state of rest or uniform motion.'}</li>
-            <li><mark>Newton 2nd Law</mark>: <strong>F_net = m × a</strong> ${h ? '(constant mass ke liye)' : '(for constant mass)'}.</li>
-            <li><mark>Newton 3rd Law</mark>: ${h ? 'Action aur reaction equal & opposite hote hain aur alag-alag bodies par lagte hain.' : 'Action and reaction are equal, opposite, and act on two different bodies.'}</li>
-          </ul>
-          <h2>${h ? '2. Important Formulas' : '2. Important Formulas'}</h2>
-          <ul>
-            <li><strong>Momentum:</strong> p = m × v</li>
-            <li><strong>Impulse:</strong> J = F × Δt = Δp</li>
-            <li><strong>Friction:</strong> f_s(max) = μ_s × N , f_k = μ_k × N</li>
-          </ul>
-        `;
-      }
-      return `
-        <h2>${h ? chName + ' — Main Points' : chName + ' — Key Points'}</h2>
-        <ul>
-          <li><mark>${subName}</mark>: ${h ? 'Is chapter ke basic rules, definitions aur examples ko achhe se samjhein.' : 'Understand core definitions, governing principles, and standard examples.'}</li>
-          <li>${h ? 'Exam mein units, diagrams aur step-by-step points likhne par achhe marks milte hain.' : 'Write clear definitions, units, and step-by-step points for full marks.'}</li>
-        </ul>
-        <h2>${h ? 'Quick Revision Tip' : 'Quick Revision Tip'}</h2>
-        <ul>
-          <li>${h ? 'Notes padhne ke baad PYQ aur MCQ practice zaroor karein.' : 'Revise these handwritten notes and practice MCQs & PYQs right after.'}</li>
-        </ul>
-      `;
-    }
-
-    function notesSlug(chName, subName) {
-      return (subName + '-' + chName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    }
-    function downloadNotes(chName, subName) {
-      const a = document.createElement('a');
-      a.href = '/downloads/notes/' + notesSlug(chName, subName) + '.pdf';
-      a.download = chName.replace(/[^a-z0-9]+/gi, '-') + '-Notes.pdf';
-      a.target = '_blank';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
     function tiles(items) {
       const g = el('div', 'tiles');
       items.forEach(it => {
@@ -484,7 +950,7 @@
       });
       main.appendChild(g);
     }
-    const ST = { slides: [], i: 0, voice: true };
+    const ST = { slides: [], i: 0, voice: true, controller: null, requestId: 0, topic: null, busy: false };
     function stSpeak(text) {
       $('#stSpeech').textContent = 'Mimi: "' + text + '"';
       if (!ST.voice || !('speechSynthesis' in window)) return;
@@ -493,35 +959,69 @@
       u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98; u.pitch = 1.1;
       speechSynthesis.speak(u);
     }
+    function stControls() {
+      $('#stPrev').disabled = ST.busy || ST.i === 0;
+      $('#stNext').disabled = ST.busy || !ST.slides.length;
+      $('#stNext').textContent = ST.i === ST.slides.length - 1 ? '✓ Topics' : 'Agla →';
+      $('#stAsk').disabled = ST.busy || !ST.slides.length;
+      $('#stRetry').hidden = true;
+    }
     function stShow() {
       const sl = ST.slides[ST.i]; if (!sl) return;
-      $('#stCount').textContent = `Slide ${ST.i + 1} / ${ST.slides.length}`;
+      $('#stCount').textContent = `${ST.topic} · Slide ${ST.i + 1} / ${ST.slides.length}`;
       $('#stTitle').textContent = sl.title;
       $('#stBody').textContent = sl.points;
       $('#stDoubt').hidden = true;
+      stControls();
       stSpeak(sl.say);
     }
     function parseSlides(txt) {
-      return txt.split(/^##\s*/m).map(x => x.trim()).filter(Boolean).map(blk => {
-        const lines = blk.split('\n'); const title = lines.shift().trim();
-        const body = lines.join('\n'); const m = body.split(/^SAY:\s*/mi);
-        return { title, points: m[0].trim(), say: (m[1] || m[0]).trim() };
-      }).filter(x => x.title);
+      const slides = txt.split(/^(?:SLIDE:\s*|##\s*)/mi).slice(1).map(blk => {
+        const lines = blk.trim().split('\n'); const title = (lines.shift() || '').trim();
+        const parts = lines.join('\n').split(/^SAY:\s*/mi);
+        return { title, points: (parts[0] || '').replace(/^POINTS:\s*/i, '').trim(), say: (parts[1] || '').trim() };
+      });
+      if (slides.length < 2 || slides.length > 3 || slides.some(sl => !sl.title || !sl.points || !sl.say)) {
+        throw new Error('Lesson poora nahi aaya. Dobara try karein.');
+      }
+      return slides;
     }
-    async function teachChapter() {
-      ST.slides = []; ST.i = 0;
-      $('#stage').hidden = false;
-      $('#stCount').textContent = ''; $('#stTitle').textContent = S.ch; $('#stBody').textContent = 'Mimi lesson bana rahi hai…';
-      $('#stSpeech').textContent = 'Mimi: "Ek second, lesson taiyaar kar rahi hoon…"';
-      const prompt = `${S.sub.name} ka chapter "${S.ch}" mujhe 5 slides mein padhao. Har slide EXACTLY is format mein likho, aur kuch nahi:\n## <slide title>\n<2-4 short bullet points ya formula>\nSAY: <2-3 line friendly spoken explanation, simple example ke saath>`;
+    function topicPrompt(topic) {
+      const level = S.exam === 'board' ? `${S.board.toUpperCase()} Class ${S.cls}, ${S.stream}` : (S.exam || 'board').toUpperCase();
+      return `Teach ONLY the topic "${topic}" from chapter "${S.ch}" in ${S.sub.name} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: explain the concept, work through a concrete example step by step, then consolidate with a misconception and takeaway. Be concise but complete. Each slide must have 2-4 short points and 2-3 spoken sentences. Use plain-text formulas and units where relevant. Follow this exact plain-text format for every slide, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <short points or formula>\nSAY: <spoken explanation>`;
+    }
+    async function teachTopic(topic) {
+      ST.controller?.abort();
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      ST.controller = new AbortController();
+      const requestId = ++ST.requestId;
+      ST.topic = topic; S.topic = topic; ST.slides = []; ST.i = 0; ST.busy = true;
+      $('#stage').hidden = false; $('#stDoubt').hidden = true;
+      $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
+      $('#stBody').textContent = 'Mimi lesson bana rahi hai…';
+      $('#stSpeech').textContent = 'Mimi: "Ek second, topic taiyaar kar rahi hoon…"';
+      stControls();
       try {
-        const full = await askMimi([{ role: 'user', content: prompt }], () => {});
-        ST.slides = parseSlides(full);
-        if (!ST.slides.length) ST.slides = [{ title: S.ch, points: full, say: full.slice(0, 300) }];
-        stShow();
-      } catch (e) { $('#stBody').textContent = e.message; $('#stSpeech').textContent = 'Mimi: "Sorry, abhi lesson nahi bana paayi."'; }
+        const full = await askMimi([{ role: 'user', content: topicPrompt(topic) }], () => {}, null, ST.controller.signal);
+        if (requestId !== ST.requestId) return;
+        ST.slides = parseSlides(full); ST.busy = false; stShow();
+      } catch (e) {
+        if (requestId !== ST.requestId || e.name === 'AbortError') return;
+        ST.busy = false; stControls(); $('#stRetry').hidden = false;
+        $('#stBody').textContent = e.message;
+        $('#stSpeech').textContent = 'Mimi: "Sorry, abhi lesson nahi bana paayi."';
+      }
     }
-    function stClose() { if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#stage').hidden = true; }
+    function stClose() {
+      ST.controller?.abort(); ST.requestId++; ST.busy = false;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      $('#stage').hidden = true;
+    }
+    function stOpenDoubt() {
+      if (ST.busy || !ST.slides.length) return;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      $('#stDoubt').hidden = false; $('#stDoubtIn').focus();
+    }
 
     function render() {
       applyTheme();
@@ -531,7 +1031,7 @@
       if (S.view === 'home') {
         main.appendChild(el('p', 'eyebrow', 'Student Dashboard · Class 11 & 12'));
         main.appendChild(el('h1', null, 'PadhAI Learning Hub'));
-        main.appendChild(el('p', 'lead', 'Board Education (ASSEB & CBSE), NEET, JEE, Chapter Notes, PYQs aur Chapter-wise Tests.'));
+        main.appendChild(el('p', 'lead', 'Board Education (ASSEB & CBSE), NEET, JEE aur Chapter-wise Tests.'));
 
         const acc = S.prog.totalQ ? Math.round((S.prog.correct / S.prog.totalQ) * 100) : 0;
         const stGrid = el('div', 'stats');
@@ -545,13 +1045,10 @@
         const g = el('div', 'grid');
         const cards = [
           { t: 'Board Education', d: 'ASSEB & CBSE • Class 11 & 12 • Science, Commerce, Arts', fn: () => { S.exam = 'board'; S.view = 'board'; render(); } },
-          { t: 'NEET Preparation', d: 'Physics, Chemistry, Biology chapters, notes & tests', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
-          { t: 'JEE Preparation', d: 'Physics, Chemistry, Mathematics chapters, notes & PYQs', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } },
+          { t: 'NEET Preparation', d: 'Physics, Chemistry, Biology', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
+          { t: 'JEE Preparation', d: 'Physics, Chemistry, Mathematics', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } },
           { t: 'Chapter-wise Tests', d: 'Topic & chapter tests with instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: 'PYQ Library', d: 'Previous Year Questions with solutions & tags', fn: () => { S.view = 'pyqs'; render(); } },
-          { t: 'Notes Library', d: 'Handwritten chapter notes & downloadable sheets', fn: () => { S.view = 'noteslib'; render(); } },
-          { t: 'Personal AI Teacher', d: 'PDF notes upload, question image upload & Hinglish/English doubt help', fn: () => { S.view = 'aitutor'; render(); } },
-          { t: 'Admin CMS', d: 'Add new PYQ questions to the library', fn: () => { S.view = 'admin'; render(); } }
+          { t: 'Personal AI Teacher', d: 'PDF notes, question images & doubt help', fn: () => { S.view = 'aitutor'; render(); } }
         ];
         cards.forEach(c => {
           const b = el('button', 'card');
@@ -585,7 +1082,7 @@
         main.appendChild(el('h1', null, 'Chapter chuno'));
         tiles(S.sub.chapters.map(ch => ({ t: ch, d: S.prog.doneCh.includes(ch) ? '✓ Studied' : '', fn: () => {
           S.ch = ch;
-          S.chTab = 'teach';
+          S.topic = null;
           S.view = 'chapter';
           if (!S.prog.doneCh.includes(ch)) { S.prog.doneCh.push(ch); saveProg(); }
           render();
@@ -594,62 +1091,17 @@
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch));
 
-        const bar = el('div', 'bar');
-        const tabs = [
-          ['teach', '👩‍🏫 Teach'],
-          ['notes', '✎ Notes'],
-          ['test', 'Practice Sheet'],
-          ['overview', 'Formula'],
-          ['pyqs', 'PYQs']
-        ];
-        tabs.forEach(([id, lbl]) => {
-          const b = el('button', 'tab-btn' + (S.chTab === id ? ' on' : ''), lbl);
-          b.type = 'button';
-          b.onclick = () => { S.chTab = id; render(); };
-          bar.appendChild(b);
+        main.appendChild(el('p', 'lead', S.lang === 'hinglish' ? 'Topics' : 'Topics'));
+        (TOPICS[S.ch] || []).forEach((topic, index) => {
+          const row = el('button', 'row'); row.type = 'button';
+          const title = el('span', 'row-title', `${index + 1}. ${topic}`);
+          row.append(title, el('span', 'topic-arrow', '→'));
+          row.onclick = () => teachTopic(topic);
+          main.appendChild(row);
         });
-
-        const dlBtn = el('button', 'tab-btn', '⬇ Download Notes');
-        dlBtn.type = 'button';
-        dlBtn.onclick = () => downloadNotes(S.ch, S.sub.name);
-
-        const prBtn = el('button', 'tab-btn', '🖨 Print / PDF');
-        prBtn.type = 'button';
-        prBtn.onclick = () => window.print();
-
-        bar.appendChild(dlBtn);
-        bar.appendChild(prBtn);
-        main.appendChild(bar);
-
-        if (S.chTab === 'teach') {
-          const box = el('div', 'card');
-          box.innerHTML = `<div class="card-t">Mimi se padho — ${S.ch}</div><p class="card-d">Mimi aapko ye chapter shuru se step-by-step padhayegi. Beech mein kuch samajh na aaye toh wahin pooch lo.</p>`;
-          const go = el('button', 'send-btn', '▶ Padhai shuru karo');
-          go.type = 'button'; go.style.padding = '12px 16px'; go.style.marginTop = '8px';
-          go.onclick = teachChapter;
-          box.appendChild(go);
-          main.appendChild(box);
-        } else if (S.chTab === 'notes') {
-          const hw = el('article', 'hw-box');
-          hw.innerHTML = buildNotesHtml(S.ch, S.sub.name);
-          main.appendChild(hw);
-        } else if (S.chTab === 'pyqs') {
-          const qs = getChapterQuestions(S.ch, S.sub.name);
-          qs.forEach(item => {
-            const qb = el('div', 'q-box');
-            qb.innerHTML = `<span class="badge">${item.tag}</span><div style="font-weight:600;margin-bottom:8px">${item.q}</div>`;
-            const ansDiv = el('div', 'row-sub');
-            ansDiv.hidden = true;
-            ansDiv.style.marginTop = '8px';
-            ansDiv.textContent = `Answer: ${item.opts[item.ans]} — ${item.exp}`;
-            const btn = el('button', 'pill', 'Show Solution');
-            btn.type = 'button';
-            btn.onclick = () => { ansDiv.hidden = !ansDiv.hidden; };
-            qb.appendChild(btn);
-            qb.appendChild(ansDiv);
-            main.appendChild(qb);
-          });
-        } else if (S.chTab === 'test') {
+      } else if (S.view === 'chaptertest') {
+        main.appendChild(el('p', 'eyebrow', S.sub.name));
+        main.appendChild(el('h1', null, S.ch + ' — Test'));
           const qs = getChapterQuestions(S.ch, S.sub.name);
           let score = 0, answered = 0;
           const resEl = el('div', 'q-box');
@@ -687,32 +1139,6 @@
             });
             main.appendChild(qb);
           });
-        } else {
-          const box = el('div', 'card');
-          box.innerHTML = `<div class="card-t">Formula & Key Points — ${S.ch}</div><p class="card-d">Is chapter ke saare formulas aur key points PDF notes mein hain. Mimi se formula samajhne ke liye neeche dabao.</p>`;
-          const fb = el('button', 'send-btn', 'Mimi se formulas samjho');
-          fb.type = 'button'; fb.style.padding = '12px 16px'; fb.style.marginTop = '8px';
-          fb.onclick = () => { openMimi(); $('#askInput').value = `${S.sub.name} ke chapter "${S.ch}" ke saare important formulas aur key points list karke samjhao.`; $('#askForm').requestSubmit(); };
-          box.appendChild(fb);
-          main.appendChild(box);
-        }
-      } else if (S.view === 'pyqs') {
-        main.appendChild(el('p', 'eyebrow', 'Previous Year Questions'));
-        main.appendChild(el('h1', null, 'PYQ Library'));
-        PYQ_BANK.forEach(item => {
-          const qb = el('div', 'q-box');
-          qb.innerHTML = `<span class="badge">${item.tag} · ${item.sub} · ${item.ch}</span><div style="font-weight:600;margin-bottom:8px">${item.q}</div>`;
-          const sol = el('div', 'row-sub');
-          sol.hidden = true;
-          sol.style.marginTop = '8px';
-          sol.textContent = `Correct: ${item.opts[item.ans]} — ${item.exp}`;
-          const b = el('button', 'pill', 'View Answer');
-          b.type = 'button';
-          b.onclick = () => { sol.hidden = !sol.hidden; };
-          qb.appendChild(b);
-          qb.appendChild(sol);
-          main.appendChild(qb);
-        });
       } else if (S.view === 'tests') {
         main.appendChild(el('p', 'eyebrow', 'Practice & Assessment'));
         main.appendChild(el('h1', null, 'Chapter-wise Tests'));
@@ -726,23 +1152,7 @@
           const r = el('button', 'row');
           r.type = 'button';
           r.innerHTML = `<div><div class="row-title">${x.ch} Test</div><div class="row-sub">${x.sub} · Instant Score & Explanation</div></div><span>Start →</span>`;
-          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.chTab = 'test'; S.view = 'chapter'; render(); };
-          main.appendChild(r);
-        });
-      } else if (S.view === 'noteslib') {
-        main.appendChild(el('p', 'eyebrow', 'Handwritten Notes'));
-        main.appendChild(el('h1', null, 'Notes Library'));
-        const sampleNotes = [
-          { ch: 'Laws of Motion', sub: 'Physics' },
-          { ch: 'Current Electricity', sub: 'Physics' },
-          { ch: 'Cell: The Unit of Life', sub: 'Biology' },
-          { ch: 'Solutions', sub: 'Chemistry' }
-        ];
-        sampleNotes.forEach(x => {
-          const r = el('button', 'row');
-          r.type = 'button';
-          r.innerHTML = `<div><div class="row-title">✎ ${x.ch}</div><div class="row-sub">${x.sub} · PDF Notes · Download</div></div><span>⬇ PDF</span>`;
-          r.onclick = () => downloadNotes(x.ch, x.sub);
+          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.view = 'chaptertest'; render(); };
           main.appendChild(r);
         });
       } else if (S.view === 'aitutor') {
@@ -790,50 +1200,15 @@
           } catch (err) { body.textContent = '⚠ ' + err.message; }
           finally { btn.disabled = false; }
         };
-      } else if (S.view === 'admin') {
-        main.appendChild(el('p', 'eyebrow', 'Content Management'));
-        main.appendChild(el('h1', null, 'Admin CMS'));
-        main.appendChild(el('p', 'lead', 'Naye PYQ questions add karein.'));
-
-        const pyqBox = el('div', 'q-box');
-        pyqBox.innerHTML = `
-          <div style="font-weight:700;margin-bottom:8px">Add New PYQ Question</div>
-          <input id="admSub" placeholder="Subject (e.g. Physics)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
-          <input id="admCh" placeholder="Chapter (e.g. Laws of Motion)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
-          <input id="admQ" placeholder="Question text" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
-          <input id="admOpts" placeholder="4 options separated by | (e.g. 10 N|20 N|30 N|40 N)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px">
-          <button id="admSavePyq" class="tab-btn on" type="button">Save PYQ to Library</button>
-          <div id="admMsg" class="row-sub" style="margin-top:8px"></div>
-        `;
-        main.appendChild(pyqBox);
-
-        $('#admSavePyq').onclick = () => {
-          const sub = ($('#admSub').value || 'Physics').trim();
-          const ch = ($('#admCh').value || 'General').trim();
-          const q = ($('#admQ').value || '').trim();
-          const optsRaw = ($('#admOpts').value || 'Option A|Option B|Option C|Option D').split('|').map(s => s.trim()).filter(Boolean);
-          if (!q) { $('#admMsg').textContent = 'Please question text likho.'; return; }
-          PYQ_BANK.unshift({
-            tag: 'Custom PYQ',
-            sub,
-            ch,
-            q,
-            opts: optsRaw.length >= 2 ? optsRaw : ['Option A', 'Option B', 'Option C', 'Option D'],
-            ans: 0,
-            exp: 'Added via Admin CMS.'
-          });
-          $('#admQ').value = '';
-          $('#admMsg').textContent = '✓ PYQ Library mein save ho gaya!';
-        };
       }
     }
 
     // ---- Mimi AI teacher ----
     const mimiHistory = [];
-    async function askMimi(messages, onText, file) {
+    async function askMimi(messages, onText, file, signal) {
       const res = await fetch('/api/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, lang: S.lang, chapter: S.ch || '', file: file || null })
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
+        body: JSON.stringify({ messages, lang: S.lang, chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
       });
       if (!res.ok || !res.body) {
         const t = await res.text().catch(() => '');
@@ -860,9 +1235,11 @@
     }
     $('#fab').onclick = openMimi;
     $('#stExit').onclick = stClose;
-    $('#stNext').onclick = () => { if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } };
+    $('#stNext').onclick = () => { if (ST.busy || !ST.slides.length) return; if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } else stClose(); };
+    $('#stAsk').onclick = stOpenDoubt;
+    $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
-    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Awaaz' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Awaaz' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
     (() => {
       const area = $('#stSlide'); let to = null, iv = null;
       const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };
@@ -873,8 +1250,7 @@
         to = setTimeout(() => {
           cancel();
           if ('speechSynthesis' in window) speechSynthesis.cancel();
-          $('#stDoubt').hidden = false;
-          stSpeak('Haan batao! Kaunsa part samajh nahi aaya?');
+          stOpenDoubt();
         }, 2000);
       };
       area.addEventListener('pointerdown', start);
@@ -884,13 +1260,16 @@
     $('#stDoubt').onsubmit = async e => {
       e.preventDefault();
       const q = $('#stDoubtIn').value.trim(); if (!q) return;
-      $('#stDoubtIn').value = ''; $('#stDoubt').hidden = true;
-      const sl = ST.slides[ST.i];
+      const sl = ST.slides[ST.i]; if (!sl || ST.busy) return;
+      $('#stDoubtIn').value = '';
+      ST.busy = true; stControls(); const requestId = ST.requestId;
+      $('#stDoubt button').disabled = true;
       $('#stSpeech').textContent = 'Mimi soch rahi hai…';
       try {
-        const ans = await askMimi([{ role: 'user', content: `Main "${S.ch}" ki slide "${sl.title}" padh raha hoon. Doubt: ${q}. 3-4 line mein bahut aasaan bhasha mein samjhao.` }], t => { $('#stSpeech').textContent = 'Mimi: "' + t + '"'; });
-        stSpeak(ans);
-      } catch (err) { $('#stSpeech').textContent = err.message; }
+        const ans = await askMimi([{ role: 'user', content: `Main "${S.ch}" ke topic "${ST.topic}" ki slide "${sl.title}" padh raha hoon. Doubt: ${q}. 3-4 line mein bahut aasaan bhasha mein samjhao.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
+        if (requestId === ST.requestId) stSpeak(ans);
+      } catch (err) { if (requestId === ST.requestId) $('#stSpeech').textContent = err.message; }
+      finally { if (requestId === ST.requestId) { ST.busy = false; stControls(); } $('#stDoubt button').disabled = false; }
     };
     function closeMimi(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
