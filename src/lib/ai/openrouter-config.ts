@@ -7,6 +7,8 @@ export function freeRequestBody(body: string) {
     ...JSON.parse(body),
     model: OPENROUTER_MODEL,
     provider: { max_price: { prompt: 0, completion: 0 } },
+    // Free routed models are often reasoning models; without a cap they spend the whole token budget thinking and return no visible answer.
+    reasoning: { effort: "low", exclude: true },
   });
 }
 
