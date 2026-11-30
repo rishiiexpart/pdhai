@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { isHindiQuestion } from "@/lib/ai/language";
 import { buildSystemPrompt, getModelForTask, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter, taskForRequest } from "@/lib/ai/study-agent";
 
 type AskBody = {
