@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "worker": "tsx src/worker/dpp-worker.ts",
+    "worker:once": "tsx src/worker/dpp-worker.ts --once"
   },
   "overrides": {
     "rolldown": "1.2.1",

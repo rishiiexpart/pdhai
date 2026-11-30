@@ -6,6 +6,7 @@ import {
   type SolutionItem,
 } from "@/lib/dpp/schema";
 import { mapWithConcurrency } from "@/lib/concurrency";
+import { QueueUnavailableError, runDppTask } from "@/lib/dpp/queue-client";
 import { imgKey, type PlayerQ, type StoredDpp } from "./types";
 
 export const PIPELINE_STEPS = [
@@ -127,7 +128,10 @@ export async function filesToPages(files: File[], onProgress: (p: Progress) => v
   return pages;
 }
 
-async function postDpp<T>(body: unknown): Promise<T> {
+/**
+ * Synchronous call, kept as the fallback for when the background queue is unavailable.
+ */
+async function postDppSync<T>(body: unknown): Promise<T> {
   const res = await fetch("/api/dpp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok) {
     const text = (await res.text().catch(() => "")).slice(0, 300);
@@ -135,6 +139,21 @@ async function postDpp<T>(body: unknown): Promise<T> {
   }
   const parsed = (await res.json()) as { data: T };
   return parsed.data;
+}
+
+/**
+ * Runs one LLM-bound stage through the background queue: enqueue the task, then poll until
+ * the worker has saved a result. If the queue endpoints are not available (older
+ * deployment, or a task that expired), it falls back to the synchronous route so DPP
+ * creation never hard-fails.
+ */
+async function askDpp<T>(mode: "extract" | "solve", images: string[]): Promise<T> {
+  try {
+    return await runDppTask<T>(mode === "extract" ? "dpp.extract" : "dpp.solve", images);
+  } catch (error) {
+    if (error instanceof QueueUnavailableError) return postDppSync<T>({ mode, images });
+    throw error;
+  }
 }
 
 /** Credential or quota problems will not fix themselves, so the remaining calls are skipped. */
@@ -202,7 +221,7 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
     try {
       // A fatal error elsewhere already ended the run; skip the queued batches.
       if (stop) return;
-      const result = await withRetry(() => postDpp<BatchResult>({ mode: "extract", images: slice.map((p) => p.sendUrl) }));
+      const result = await withRetry(() => askDpp<BatchResult>("extract", slice.map((p) => p.sendUrl)));
       batches.push({ offset: job.offset, result });
     } catch (e) {
       lastError = e instanceof Error ? e.message : "Batch fail ho gaya.";
@@ -239,7 +258,7 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   await mapWithConcurrency(groups, SOLVE_CONCURRENCY, async (group) => {
     try {
       if (solveStopped) return;
-      const items = await withRetry(() => postDpp<SolutionItem[]>({ mode: "solve", images: group.map((q) => IMG[imgKey("q", q.p, q.n)]!) }));
+      const items = await withRetry(() => askDpp<SolutionItem[]>("solve", group.map((q) => IMG[imgKey("q", q.p, q.n)]!)));
       for (const item of items) {
         const target = group[item.i];
         if (target) solved.set(target, item);
