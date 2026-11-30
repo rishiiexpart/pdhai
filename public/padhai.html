@@ -216,7 +216,7 @@
       <button class="chip" type="button" data-mode="numerical" aria-pressed="false">🧮 Numerical Solver</button>
     </div>
     <form class="ask-row" id="askForm">
-      <textarea id="askInput" aria-label="Ask Mimi" rows="2" placeholder="Apna doubt likho (English ya Hinglish)..."></textarea>
+      <textarea id="askInput" aria-label="Ask Mimi" rows="2" placeholder="Type your doubt (English or Hinglish)..."></textarea>
       <button class="send-btn" type="submit">Send</button>
     </form>
   </section>
@@ -231,22 +231,22 @@
     </div>
     <div class="st-slide" id="stSlide">
       <span class="badge" id="stCount"></span>
-      <h2 id="stTitle">Mimi lesson bana rahi hai…</h2>
+      <h2 id="stTitle">Mimi is preparing the lesson…</h2>
       <p id="stBody"></p>
-      <div class="st-hold" id="stHold" hidden><div class="st-circle" id="stTimer">2.0s</div><p>Pakde rakho, Mimi ruk jayegi…</p></div>
+      <div class="st-hold" id="stHold" hidden><div class="st-circle" id="stTimer">2.0s</div><p>Hold on, Mimi will pause…</p></div>
     </div>
-    <div class="st-sub" id="stSpeech">Mimi: "Ek second, lesson taiyaar kar rahi hoon…"</div>
+    <div class="st-sub" id="stSpeech">Mimi: "One second, preparing the lesson…"</div>
     <form class="ask-row" id="stDoubt" hidden>
-      <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="Kya samajh nahi aaya? Likho…"></textarea>
+      <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="What didn't you understand? Write it here…"></textarea>
       <button class="send-btn" type="submit">Ask</button>
     </form>
     <div class="st-nav">
-      <button class="pill" id="stPrev" type="button">← Pichla</button>
-      <button class="pill" id="stVoice" type="button">🔊 Awaaz</button>
-      <button class="send-btn" id="stNext" type="button" style="padding:10px">Agla →</button>
+      <button class="pill" id="stPrev" type="button">← Previous</button>
+      <button class="pill" id="stVoice" type="button">🔊 Voice</button>
+      <button class="send-btn" id="stNext" type="button" style="padding:10px">Next →</button>
     </div>
     <button class="pill" id="stAsk" type="button">💬 Doubt</button>
-    <button class="tab-btn" id="stRetry" type="button" hidden>↻ Dobara try karo</button>
+    <button class="tab-btn" id="stRetry" type="button" hidden>↻ Try again</button>
   </section>
 
   <script>
@@ -927,19 +927,19 @@
           tag: 'Chapter Test',
           sub: subName,
           ch: chName,
-          q: `${chName} (${subName}) mein exam ke liye sabse zaroori step kya hai?`,
-          opts: ['Concepts & formulas samajh kar practice karna', 'Bina samjhe ratta marna', 'Numericals chhod dena', 'Revision skip karna'],
+          q: `What is the most important step for ${chName} (${subName}) in the exam?`,
+          opts: ['Understand concepts and formulas, then practise', 'Memorise without understanding', 'Skip numericals', 'Skip revision'],
           ans: 0,
-          exp: 'Concepts, formulas aur regular practice se accuracy aur marks dono badhte hain.'
+          exp: 'Understanding concepts and formulas plus regular practice improves both accuracy and marks.'
         },
         {
           tag: 'Chapter Test',
           sub: subName,
           ch: chName,
-          q: `Test ke dauran kisi tough question ko solve karne ka best tarika kya hai?`,
-          opts: ['Given data aur rule/formula likhna', 'Random tukka lagana', 'Question poora na padhna', 'Time waste karna'],
+          q: `What is the best way to solve a tough question during the test?`,
+          opts: ['Write the given data and the rule/formula', 'Guess randomly', 'Do not read the full question', 'Waste time'],
           ans: 0,
-          exp: 'Given values aur relevant concept/formula likhne se solution clear aur fast hota hai.'
+          exp: 'Writing the given values and the relevant concept/formula makes the solution clear and fast.'
         }
       ];
     }
@@ -1050,7 +1050,7 @@
         return { title, points: (parts[0] || '').replace(/^POINTS:\s*/i, '').trim(), say: (parts[1] || '').trim() };
       });
       if (slides.length < 2 || slides.length > 3 || slides.some(sl => !sl.title || !sl.points || !sl.say)) {
-        throw new Error('Lesson poora nahi aaya. Dobara try karein.');
+        throw new Error('The lesson did not load completely. Please try again.');
       }
       return slides;
     }
@@ -1068,8 +1068,8 @@
       bumpStreak();
       $('#stage').hidden = false; $('#stDoubt').hidden = true;
       $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
-      $('#stBody').textContent = 'Mimi lesson bana rahi hai…';
-      $('#stSpeech').textContent = 'Mimi: "Ek second, topic taiyaar kar rahi hoon…"';
+      $('#stBody').textContent = 'Mimi is preparing the lesson…';
+      $('#stSpeech').textContent = 'Mimi: "One second, preparing the topic…"';
       stControls();
       try {
         const full = await askMimi([{ role: 'user', content: topicPrompt(topic) }], () => {}, null, ST.controller.signal);
@@ -1079,7 +1079,7 @@
         if (requestId !== ST.requestId || e.name === 'AbortError') return;
         ST.busy = false; stControls(); $('#stRetry').hidden = false;
         $('#stBody').textContent = e.message;
-        $('#stSpeech').textContent = 'Mimi: "Sorry, abhi lesson nahi bana paayi."';
+        $('#stSpeech').textContent = 'Mimi: "Sorry, the lesson could not be prepared right now."';
       }
     }
     function stClose() {
@@ -1209,7 +1209,7 @@
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch));
 
-        main.appendChild(el('p', 'lead', S.lang === 'hinglish' ? 'Topics' : 'Topics'));
+        main.appendChild(el('p', 'lead', 'Topics'));
         (TOPICS[S.ch] || []).forEach((topic, index) => {
           const row = el('button', 'row'); row.type = 'button';
           const title = el('span', 'row-title', `${index + 1}. ${topic}`);
@@ -1223,7 +1223,7 @@
           const qs = getChapterQuestions(S.ch, S.sub.name);
           let score = 0, answered = 0;
           const resEl = el('div', 'q-box');
-          resEl.innerHTML = `<strong>${S.ch} — Chapter Test</strong><div class="row-sub">Har option click karke instant answer & score dekho.</div>`;
+          resEl.innerHTML = `<strong>${S.ch} — Chapter Test</strong><div class="row-sub">Click any option to see the instant answer and score.</div>`;
           main.appendChild(resEl);
 
           qs.forEach(item => {
@@ -1251,7 +1251,7 @@
                 ex.style.marginTop = '8px';
                 ex.textContent = `Explanation: ${item.exp}`;
                 qb.appendChild(ex);
-                resEl.innerHTML = `<strong>Score: ${score} / ${qs.length}</strong><div class="row-sub">Progress automatically save ho gayi hai.</div>`;
+                resEl.innerHTML = `<strong>Score: ${score} / ${qs.length}</strong><div class="row-sub">Progress has been saved automatically.</div>`;
               };
               qb.appendChild(ob);
             });
@@ -1276,7 +1276,7 @@
       } else if (S.view === 'aitutor') {
         main.appendChild(el('p', 'eyebrow', 'Multimodal Doubt Solver'));
         main.appendChild(el('h1', null, 'Personal AI Teacher'));
-        main.appendChild(el('p', 'lead', 'Apni PDF notes ya question ki photo upload karein aur step-by-step samjhein.'));
+        main.appendChild(el('p', 'lead', 'Upload your PDF notes or a photo of a question and get a step-by-step explanation.'));
 
         const box = el('div', 'q-box');
         box.innerHTML = `
@@ -1284,10 +1284,10 @@
             <label style="display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px">Upload PDF Notes or Question Image</label>
             <input id="aiFileInput" type="file" accept=".pdf,image/*" style="width:100%">
           </div>
-          <div id="aiFilePreview" class="row-sub" style="margin-bottom:10px">Koi file select nahi ki gayi hai.</div>
-          <textarea id="aiPagePrompt" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;margin-bottom:10px" placeholder="Apna sawal ya concept likho..."></textarea>
+          <div id="aiFilePreview" class="row-sub" style="margin-bottom:10px">No file selected.</div>
+          <textarea id="aiPagePrompt" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;margin-bottom:10px" placeholder="Type your question or concept..."></textarea>
           <button id="aiPageSolveBtn" class="tab-btn on" type="button">Get Step-by-Step Answer</button>
-          <div id="aiPageReply" class="q-box" style="margin-top:12px;background:var(--surface2)">Yahan aapka step-by-step jawab aayega.</div>
+          <div id="aiPageReply" class="q-box" style="margin-top:12px;background:var(--surface2)">Your step-by-step answer will appear here.</div>
         `;
         main.appendChild(box);
 
@@ -1296,20 +1296,20 @@
         $('#aiFileInput').onchange = e => {
           const file = e.target.files && e.target.files[0];
           attachedFile = file || null;
-          if (file && file.size > 8 * 1024 * 1024) { attachedFile = null; e.target.value = ''; $('#aiFilePreview').textContent = 'File 8MB se chhoti honi chahiye.'; return; }
+          if (file && file.size > 8 * 1024 * 1024) { attachedFile = null; e.target.value = ''; $('#aiFilePreview').textContent = 'The file must be smaller than 8MB.'; return; }
           attachedFileName = file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : '';
-          $('#aiFilePreview').textContent = attachedFileName ? `Attached: ${attachedFileName}` : 'Koi file select nahi ki gayi hai.';
+          $('#aiFilePreview').textContent = attachedFileName ? `Attached: ${attachedFileName}` : 'No file selected.';
         };
         $('#aiPageSolveBtn').onclick = async () => {
           const qText = ($('#aiPagePrompt').value || '').trim();
-          if (!qText && !attachedFile) { $('#aiPageReply').textContent = 'Pehle apna sawal likho ya file upload karo.'; return; }
+          if (!qText && !attachedFile) { $('#aiPageReply').textContent = 'Type your question or upload a file first.'; return; }
           const btn = $('#aiPageSolveBtn'); const out = $('#aiPageReply');
-          const baseQ = qText || (attachedFile && attachedFile.type === 'application/pdf' ? 'Is PDF ke main points step-by-step samjhao.' : 'Is question ko step-by-step solve karo.');
+          const baseQ = qText || (attachedFile && attachedFile.type === 'application/pdf' ? 'Explain the main points of this PDF step by step.' : 'Solve this question step by step.');
           out.innerHTML = '';
           const badge = el('span', 'badge', S.lang === 'hinglish' ? 'Mimi · Hinglish' : 'Mimi · English');
           const head = el('div', null, baseQ + (attachedFileName ? ` [File: ${attachedFileName}]` : ''));
           head.style.cssText = 'font-weight:600;margin-bottom:6px';
-          const body = el('div', null, 'Mimi soch rahi hai…'); body.style.whiteSpace = 'pre-wrap';
+          const body = el('div', null, 'Mimi is thinking…'); body.style.whiteSpace = 'pre-wrap';
           out.append(badge, head, body);
           btn.disabled = true;
           try {
@@ -1330,13 +1330,13 @@
       });
       if (!res.ok || !res.body) {
         const t = await res.text().catch(() => '');
-        if (res.status === 402) throw new Error(t || 'OpenRouter free quota abhi available nahi hai. Paid model use nahi hua.');
-        if (res.status === 429) throw new Error('Bahut saare sawal ek saath. 1 minute baad try karein.');
-        throw new Error(t || 'Mimi abhi jawab nahi de pa rahi. Dobara try karein.');
+        if (res.status === 402) throw new Error(t || 'OpenRouter free quota is unavailable right now. No paid model was used.');
+        if (res.status === 429) throw new Error('Too many questions at once. Try again in a minute.');
+        throw new Error(t || 'Mimi cannot respond right now. Please try again.');
       }
       const reader = res.body.getReader(); const dec = new TextDecoder(); let full = '';
       while (true) { const { done, value } = await reader.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); }
-      if (!full.trim()) throw new Error('Mimi ka jawab khali aaya. Dobara try karein.');
+      if (!full.trim()) throw new Error('Mimi sent an empty reply. Please try again.');
       return full;
     }
     const readFileAsDataUrl = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(f); });
@@ -1380,7 +1380,7 @@
     $('#stAsk').onclick = stOpenDoubt;
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
-    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Awaaz' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
+    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
     (() => {
       const area = $('#stSlide'); let to = null, iv = null;
       const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };
@@ -1405,9 +1405,9 @@
       $('#stDoubtIn').value = '';
       ST.busy = true; stControls(); const requestId = ST.requestId;
       $('#stDoubt button').disabled = true;
-      $('#stSpeech').textContent = 'Mimi soch rahi hai…';
+      $('#stSpeech').textContent = 'Mimi is thinking…';
       try {
-        const ans = await askMimi([{ role: 'user', content: `Main "${S.ch}" ke topic "${ST.topic}" ki slide "${sl.title}" padh raha hoon. Doubt: ${q}. 3-4 line mein bahut aasaan bhasha mein samjhao.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
+        const ans = await askMimi([{ role: 'user', content: `I am studying the slide "${sl.title}" of topic "${ST.topic}" in "${S.ch}". Doubt: ${q}. Explain in 3-4 lines in very simple language.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
         if (requestId === ST.requestId) stSpeak(ans);
       } catch (err) { if (requestId === ST.requestId) $('#stSpeech').textContent = err.message; }
       finally { if (requestId === ST.requestId) { ST.busy = false; stControls(); } $('#stDoubt button').disabled = false; }
@@ -1422,12 +1422,12 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMimi(); });
     // ---- Student Study Agent: PYQ, formula sheet, 3-Q quiz, numerical solver ----
     const AGENT_MODES = {
-      quiz: { label: '⚡ Quick 3-Q Quiz', auto: true, hint: 'Quiz ka chapter ya topic likho (jaise Thermodynamics)…' },
-      formula: { label: '📑 Formula Sheet', auto: true, hint: 'Formula sheet ka chapter likho (jaise Current Electricity)…' },
-      pyq: { label: '🎯 Solve PYQ', auto: true, hint: 'Exam + chapter likho (jaise NEET Laws of Motion)…' },
-      numerical: { label: '🧮 Numerical Solver', auto: false, hint: 'Apna numerical problem yahan likho…' }
+      quiz: { label: '⚡ Quick 3-Q Quiz', auto: true, hint: 'Type the quiz chapter or topic (e.g. Thermodynamics)…' },
+      formula: { label: '📑 Formula Sheet', auto: true, hint: 'Type the chapter for the formula sheet (e.g. Current Electricity)…' },
+      pyq: { label: '🎯 Solve PYQ', auto: true, hint: 'Type exam + chapter (e.g. NEET Laws of Motion)…' },
+      numerical: { label: '🧮 Numerical Solver', auto: false, hint: 'Type your numerical problem here…' }
     };
-    const DEFAULT_HINT = 'Apna doubt likho (English ya Hinglish)...';
+    const DEFAULT_HINT = 'Type your doubt (English or Hinglish)...';
     let mimiMode = 'chat', mimiBusy = false;
 
     function parseQuiz(text) {
@@ -1457,9 +1457,9 @@
         box.textContent = '';
         if (i >= questions.length) {
           box.append(el('span', 'badge', 'Quiz result'));
-          const res = el('div', null, `Score: ${score}/${questions.length}. ` + (score === questions.length ? 'Shabash! Poora sahi.' : score >= 2 ? 'Accha hai, thoda aur revise karo.' : 'Is topic ko ek baar aur padh lo, phir dobara try karo.'));
+          const res = el('div', null, `Score: ${score}/${questions.length}. ` + (score === questions.length ? 'Well done! All correct.' : score >= 2 ? 'Good, revise a little more.' : 'Read this topic once more, then try again.'));
           res.style.fontWeight = '600';
-          const again = el('button', 'tool-btn', '↻ Naya quiz'); again.type = 'button';
+          const again = el('button', 'tool-btn', '↻ New quiz'); again.type = 'button';
           again.onclick = () => runMimi(topic, 'quiz');
           box.append(res, again);
           return;
@@ -1476,8 +1476,8 @@
             buttons.forEach(x => { x.btn.disabled = true; if (x.L === item.ans) x.btn.classList.add('ok'); });
             const right = L === item.ans;
             if (right) score++; else b.classList.add('bad');
-            fb.append(el('strong', null, right ? '✓ Sahi jawab! ' : `✗ Galat. Sahi jawab: ${item.ans}) ${item.opts[item.ans]}. `), document.createTextNode(item.why));
-            const next = el('button', 'tool-btn quiz-next', i === questions.length - 1 ? 'Result dekho' : 'Agla sawal →'); next.type = 'button';
+            fb.append(el('strong', null, right ? '✓ Correct! ' : `✗ Wrong. Correct answer: ${item.ans}) ${item.opts[item.ans]}. `), document.createTextNode(item.why));
+            const next = el('button', 'tool-btn quiz-next', i === questions.length - 1 ? 'See result' : 'Next question →'); next.type = 'button';
             next.onclick = () => { i++; show(); };
             box.append(next);
             next.focus({ preventScroll: true });
@@ -1525,7 +1525,7 @@
       if (mimiBusy) return;
       const chat = $('#chat'), inp = $('#askInput');
       const cfg = AGENT_MODES[mode];
-      const a = el('div', 'msg a', mode === 'quiz' ? 'Mimi quiz bana rahi hai…' : 'Mimi soch rahi hai…');
+      const a = el('div', 'msg a', mode === 'quiz' ? 'Mimi is creating the quiz…' : 'Mimi is thinking…');
       if (mode === 'chat') a.style.whiteSpace = 'pre-wrap';
       chat.append(el('div', 'msg u', cfg ? cfg.label + ': ' + text : text), a);
       chat.scrollTop = chat.scrollHeight;
@@ -1540,7 +1540,7 @@
         .then(full => {
           if (mode === 'quiz') {
             const questions = parseQuiz(full);
-            if (!questions.length) { a.textContent = '⚠ Quiz sahi format mein nahi bana. Dobara "⚡ Quick 3-Q Quiz" dabao.'; return; }
+            if (!questions.length) { a.textContent = '⚠ The quiz did not come back in the right format. Tap "⚡ Quick 3-Q Quiz" again.'; return; }
             renderQuiz(a, questions, text);
             return;
           }

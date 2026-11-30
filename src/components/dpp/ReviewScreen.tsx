@@ -27,7 +27,7 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
     <div>
       <h1>Review answer key</h1>
       <p className="mu">
-        AI kabhi galat padh sakta hai. Har question ka answer key check karo, galat ho to theek karo ya question hata do. {dpp.Q.length} questions mile.
+        AI can misread a question. Check the answer key for every question; fix it or remove the question if it is wrong. Found {dpp.Q.length} questions.
       </p>
       {warnings.map((w) => (
         <div key={w} className="warn" role="status">{w}</div>
@@ -39,7 +39,7 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
           <div key={`${q.p}_${q.n}`} className="card rv">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <span className="chip" style={{ margin: 0 }}>{dpp.S[q.p]} · Q{counts[q.p]}</span>
-              <button className="ibtn" onClick={() => remove(i)} aria-label={`Question ${i + 1} delete karo`}>
+              <button className="ibtn" onClick={() => remove(i)} aria-label={`Delete question ${i + 1}`}>
                 <Trash2 size={18} aria-hidden="true" />
               </button>
             </div>
@@ -71,7 +71,7 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
                 {q.t === "m" ? "MCQ" : "Numerical"}
               </button>
             </div>
-            {!q.a.length && <p className="hint" style={{ marginTop: 6 }}>Answer key nahi mili. Upar se set karo.</p>}
+            {!q.a.length && <p className="hint" style={{ marginTop: 6 }}>No answer key found. Set it above.</p>}
             {q.note && <div className="note">{q.note}</div>}
           </div>
         );
@@ -80,7 +80,7 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
         <button className="btn o" onClick={onCancel}>Cancel</button>
         <button className="btn" onClick={onStart} disabled={!dpp.Q.length || dpp.Q.some((q) => !q.a.length)}>Start DPP</button>
       </div>
-      {dpp.Q.some((q) => !q.a.length) && <p className="hint" style={{ marginTop: 8 }}>Start karne se pehle har question ka answer key set karo ya question delete karo.</p>}
+      {dpp.Q.some((q) => !q.a.length) && <p className="hint" style={{ marginTop: 8 }}>Set the answer key for every question, or delete the question, before starting.</p>}
     </div>
   );
 }

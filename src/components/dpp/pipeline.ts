@@ -61,7 +61,7 @@ async function imageFileToPage(file: File): Promise<PageImage> {
   const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
   const canvas = makeCanvas(bitmap.width * scale, bitmap.height * scale);
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Browser canvas available nahi hai.");
+  if (!ctx) throw new Error("Browser canvas is not available.");
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -82,7 +82,7 @@ async function pdfFileToPages(file: File, room: number, onPage: () => void): Pro
     const viewport = page.getViewport({ scale: 2 });
     const canvas = makeCanvas(viewport.width, viewport.height);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Browser canvas available nahi hai.");
+    if (!ctx) throw new Error("Browser canvas is not available.");
     await page.render({ canvas, canvasContext: ctx, viewport }).promise;
     pages.push(await pageFromCanvas(canvas));
     page.cleanup();

@@ -31,7 +31,7 @@ function imageContent(text: string, images: string[]): ModelMessage[] {
   return [{ role: "user", content }];
 }
 
-const BAD_REPLY = "Mimi ka jawab samajh nahi aaya. Dobara try karein.";
+const BAD_REPLY = "Mimi's reply could not be read. Please try again.";
 
 /** Raw question entries the model claimed to find, used to detect dropped questions. */
 function rawQuestionCount(raw: unknown): number {
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/api/dpp")({
 
         if (body.mode === "extract") {
           const images = readImages(body.images, 4);
-          if (!images) return plain("Pages ki images sahi nahi hain (max 4 pages ek saath).", 400);
+          if (!images) return plain("The page images are invalid (maximum 4 pages at a time).", 400);
 
           const first = await runExtract(request, images, "");
           if (first instanceof Response) return first;
@@ -110,7 +110,7 @@ export const Route = createFileRoute("/api/dpp")({
 
         if (body.mode === "solve") {
           const images = readImages(body.images, 3);
-          if (!images) return plain("Question images sahi nahi hain (max 3 ek saath).", 400);
+          if (!images) return plain("The question images are invalid (maximum 3 at a time).", 400);
           const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return the JSON object.`, images);
           const call = await createOpenRouterCall(request, messages, buildDppSolvePrompt(), CALL_OPTIONS);
           if (call instanceof Response) return call;
@@ -121,7 +121,7 @@ export const Route = createFileRoute("/api/dpp")({
 
         if (body.mode === "analysis") {
           const summary = JSON.stringify(body.summary ?? null);
-          if (!body.summary || summary.length > 20_000) return plain("Attempt summary sahi nahi hai.", 400);
+          if (!body.summary || summary.length > 20_000) return plain("The attempt summary is invalid.", 400);
           const messages: ModelMessage[] = [{ role: "user", content: `Attempt summary JSON:\n${summary}` }];
           const call = await createOpenRouterCall(request, messages, buildDppAnalysisPrompt(), {
             maxOutputTokens: 3000,

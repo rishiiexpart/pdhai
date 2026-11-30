@@ -102,9 +102,9 @@ export function freeRequestBody(body: string, model: string = OPENROUTER_MODEL) 
 }
 
 export function openRouterError(status: number) {
-  if (status === 402) return "OpenRouter free quota abhi available nahi hai. Paid model use nahi hua.";
-  if (status === 429) return "OpenRouter ki free limit aa gayi hai. Thodi der baad try karein.";
-  if (status === 401 || status === 403) return "OpenRouter key ko access nahi mila. Key aur account settings check karein.";
-  if (status === 404 || status === 400) return "Yeh free model abhi available nahi hai. Doosra free model try karein.";
-  return "OpenRouter abhi jawab nahi de pa raha. Dobara try karein.";
+  if (status === 402) return "OpenRouter's free quota is unavailable right now. No paid model was used.";
+  if (status === 429) return "OpenRouter's free limit was reached. Please try again in a minute.";
+  if (status === 401 || status === 403) return "The OpenRouter key has no access. Check the key and account settings.";
+  if (status === 404 || status === 400) return "That free model is unavailable right now. Another free model will be tried.";
+  return "OpenRouter is not responding right now. Please try again.";
 }

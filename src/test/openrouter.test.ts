@@ -40,7 +40,7 @@ describe("OpenRouter free-only requests", () => {
     expect(body.provider.sort).toBe("throughput");
   });
   it("reports free quota exhaustion without a paid fallback", () => {
-    expect(openRouterError(402)).toContain("Paid model use nahi hua");
+    expect(openRouterError(402)).toContain("No paid model was used");
     expect(openRouterError(429)).toContain("free limit");
   });
 });

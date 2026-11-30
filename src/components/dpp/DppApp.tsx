@@ -65,7 +65,7 @@ export function DppApp() {
       setWarnings(out.warnings);
       setScreen("review");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "DPP nahi ban paya. Dobara try karein.");
+      setError(e instanceof Error ? e.message : "The DPP could not be created. Please try again.");
     } finally {
       running.current = false;
     }
@@ -76,7 +76,7 @@ export function DppApp() {
     try {
       await saveDpp(dpp);
     } catch {
-      setWarnings((w) => [...w, "Is browser mein DPP save nahi ho paya, isliye My DPPs mein nahi dikhega."]);
+      setWarnings((w) => [...w, "This browser could not save the DPP, so it will not appear in My DPPs."]);
     }
     setScreen("player");
   };
@@ -119,11 +119,11 @@ export function DppApp() {
         {screen === "home" && (
           <>
             <h1>Create Custom DPP</h1>
-            <p className="mu">PDF, photos ya class notes upload karo. Mimi questions nikalegi, crop karegi aur solutions banayegi.</p>
+            <p className="mu">Upload PDFs, photos or class notes. Mimi will extract the questions, crop them and write the solutions.</p>
             <label className="drop">
               <FileUp size={28} aria-hidden="true" />
               <b>PDF ya photos chuno</b>
-              <span className="hint" style={{ margin: 0 }}>PDF, JPG, PNG (PPT ho to pehle PDF export karo)</span>
+              <span className="hint" style={{ margin: 0 }}>PDF, JPG, PNG (export PPT to PDF first)</span>
               <input
                 className="sr"
                 type="file"
@@ -146,12 +146,12 @@ export function DppApp() {
             )}
             {error && <p className="err" role="alert">{error}</p>}
             <div className="row">
-              <button className="btn" onClick={generate} disabled={!files.length}>DPP banao</button>
+              <button className="btn" onClick={generate} disabled={!files.length}>Create DPP</button>
             </div>
 
             <h2>My DPPs</h2>
             {saved.length === 0 ? (
-              <p className="hint">Abhi koi DPP nahi hai. Ye is device ke browser mein save hote hain.</p>
+              <p className="hint">No DPPs yet. They are saved in this device's browser.</p>
             ) : (
               <>
                 <ul className="list">
@@ -162,13 +162,13 @@ export function DppApp() {
                         <span className="hint" style={{ margin: 0 }}>{m.count} questions · {new Date(m.createdAt).toLocaleDateString()}</span>
                       </div>
                       <button className="btn" style={{ flex: "none", padding: "8px 14px" }} onClick={() => openSaved(m.id)}>Kholo</button>
-                      <button className="ibtn" onClick={() => removeSaved(m.id)} aria-label={`${m.title} delete karo`}>
+                      <button className="ibtn" onClick={() => removeSaved(m.id)} aria-label={`Delete ${m.title}`}>
                         <Trash2 size={18} aria-hidden="true" />
                       </button>
                     </li>
                   ))}
                 </ul>
-                <p className="hint" style={{ marginTop: 8 }}>Ye DPPs sirf is device par save hain.</p>
+                <p className="hint" style={{ marginTop: 8 }}>These DPPs are saved on this device only.</p>
               </>
             )}
           </>
@@ -176,7 +176,7 @@ export function DppApp() {
 
         {screen === "progress" && (
           <>
-            <h1>DPP ban raha hai</h1>
+            <h1>Creating the DPP</h1>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}>
               <b style={{ width: `${Math.min(100, ((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}%` }} />
             </div>
@@ -199,11 +199,11 @@ export function DppApp() {
                 <p className="err" role="alert">{error}</p>
                 <div className="row">
                   <button className="btn o" onClick={backHome}>Wapas</button>
-                  <button className="btn" onClick={generate}>Dobara try karo</button>
+                  <button className="btn" onClick={generate}>Try again</button>
                 </div>
               </>
             ) : (
-              <p className="hint">Bade files mein kuch minute lag sakte hain. Is page ko khula rakho.</p>
+              <p className="hint">Large files can take a few minutes. Keep this page open.</p>
             )}
           </>
         )}

@@ -30,7 +30,7 @@ type CallOptions = {
 
 export async function createOpenRouterCall(request: Request, messages: ModelMessage[], system: string, options: CallOptions = {}) {
   const apiKey = process.env["OPENROUTER_API_KEY"];
-  if (!apiKey) return new Response("OpenRouter key abhi configured nahi hai.", { status: 503 });
+  if (!apiKey) return new Response("The OpenRouter key is not configured yet.", { status: 503 });
 
   const plan = options.models?.length ? options.models : modelPlan(hasImageContent(messages));
   let lastStatus = 503;
