@@ -1,0 +1,115 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { MemoryTaskStore, applyPatch, newTask } from "@/lib/queue/store";
+import { FileTaskStore } from "@/lib/queue/file-store.server";
+
+const payload = { images: ["data:image/png;base64,AAAA"] };
+
+describe("MemoryTaskStore", () => {
+  it("creates queued tasks and claims them oldest first", async () => {
+    const store = new MemoryTaskStore();
+    const a = await store.create({ kind: "dpp.extract", payload });
+    const b = await store.create({ kind: "dpp.solve", payload });
+
+    expect(a.status).toBe("queued");
+    expect(a.attempts).toBe(0);
+
+    const first = await store.claimNext();
+    expect(first?.id).toBe(a.id);
+    expect(first?.status).toBe("running");
+    expect(first?.attempts).toBe(1);
+
+    const second = await store.claimNext();
+    expect(second?.id).toBe(b.id);
+    expect(await store.claimNext()).toBeNull();
+  });
+
+  it("prunes only finished tasks past the cutoff", async () => {
+    let now = 1_000;
+    const store = new MemoryTaskStore(() => now);
+    const task = await store.create({ kind: "dpp.extract", payload });
+    await store.update(task.id, { status: "succeeded", finishedAt: now });
+
+    now = 2_000;
+    expect(await store.prune(60_000)).toBe(0);
+
+    now = 100_000;
+    expect(await store.prune(60_000)).toBe(1);
+    expect(await store.get(task.id)).toBeNull();
+  });
+});
+
+describe("applyPatch", () => {
+  it("keeps the id and bumps updatedAt", () => {
+    const task = newTask({ kind: "dpp.extract", payload }, 5);
+    const next = applyPatch(task, { status: "running" }, 9);
+    expect(next.id).toBe(task.id);
+    expect(next.status).toBe("running");
+    expect(next.updatedAt).toBe(9);
+  });
+});
+
+describe("FileTaskStore", () => {
+  const dirs: string[] = [];
+
+  afterEach(async () => {
+    await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  const tempDir = async () => {
+    const dir = await mkdtemp(join(tmpdir(), "dpp-queue-"));
+    dirs.push(dir);
+    return dir;
+  };
+
+  it("is shared between processes: a second instance sees API-created tasks", async () => {
+    const dir = await tempDir();
+    const api = new FileTaskStore(dir);
+    const created = await api.create({ kind: "dpp.extract", payload });
+
+    const worker = new FileTaskStore(dir);
+    const claimed = await worker.claimNext();
+    expect(claimed?.id).toBe(created.id);
+    expect(claimed?.status).toBe("running");
+
+    await worker.update(created.id, { status: "succeeded", result: { ok: true } });
+
+    const status = await new FileTaskStore(dir).get(created.id);
+    expect(status?.status).toBe("succeeded");
+    expect(status?.result).toEqual({ ok: true });
+  });
+
+  it("never hands one task to two claimers", async () => {
+    const dir = await tempDir();
+    await new FileTaskStore(dir).create({ kind: "dpp.extract", payload });
+
+    const a = new FileTaskStore(dir);
+    const b = new FileTaskStore(dir);
+    const [first, second] = await Promise.all([a.claimNext(), b.claimNext()]);
+
+    expect(first).not.toBeNull();
+    expect(second).toBeNull();
+  });
+
+  it("makes a requeued task claimable again", async () => {
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir);
+    const task = await store.create({ kind: "dpp.extract", payload });
+
+    const claimed = await store.claimNext();
+    expect(claimed?.attempts).toBe(1);
+
+    await store.update(task.id, { status: "queued" });
+    const again = await store.claimNext();
+    expect(again?.id).toBe(task.id);
+    expect(again?.attempts).toBe(2);
+  });
+
+  it("ignores ids that try to escape the queue directory", async () => {
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir);
+    expect(await store.get("../../etc/passwd")).toBeNull();
+  });
+});

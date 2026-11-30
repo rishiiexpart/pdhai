@@ -1,0 +1,142 @@
+import type { DppTaskKind, ProviderInfo, QueueTask, TaskProgress, TaskStatus } from "@/lib/queue/types";
+
+/**
+ * Browser-side queue client: enqueue a DPP task, then poll its status until it settles.
+ *
+ * Falls back to the synchronous `/api/dpp` route (see `pipeline.ts`) when the queue
+ * endpoints are not available, so an older deployment keeps working.
+ */
+
+export class QueueUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "QueueUnavailableError";
+  }
+}
+
+export class TaskFailedError extends Error {
+  constructor(
+    message: string,
+    readonly taskId: string,
+  ) {
+    super(message);
+    this.name = "TaskFailedError";
+  }
+}
+
+export type TaskSnapshot = {
+  id: string;
+  status: TaskStatus;
+  progress: TaskProgress;
+  error: string | null;
+  provider: ProviderInfo | null;
+};
+
+export type QueueClientOptions = {
+  fetchImpl?: typeof fetch;
+  /** Delay between status checks. */
+  intervalMs?: number;
+  /** Give up after this long and let the caller retry. */
+  timeoutMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+  onTick?: (snapshot: TaskSnapshot) => void;
+  signal?: AbortSignal;
+};
+
+const TASKS_PATH = "/api/dpp/tasks";
+const DEFAULT_INTERVAL_MS = 1200;
+const DEFAULT_TIMEOUT_MS = 240_000;
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function statusesThatMeanUnavailable(status: number): boolean {
+  return status === 404 || status === 405 || status === 501 || status === 503;
+}
+
+/** Creates a task and resolves with its id. Throws {@link QueueUnavailableError} when there is no queue. */
+export async function enqueueDppTask(
+  kind: DppTaskKind,
+  images: string[],
+  options: QueueClientOptions = {},
+): Promise<string> {
+  const doFetch = options.fetchImpl ?? fetch;
+
+  let response: Response;
+  try {
+    response = await doFetch(TASKS_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ kind, images }),
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch {
+    throw new QueueUnavailableError("The task queue could not be reached.");
+  }
+
+  if (statusesThatMeanUnavailable(response.status)) {
+    throw new QueueUnavailableError(`The task queue is not available (HTTP ${response.status}).`);
+  }
+  if (response.status !== 202 && response.status !== 200) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Could not queue the DPP task (HTTP ${response.status}). ${detail.slice(0, 200)}`.trim());
+  }
+
+  const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
+  if (!body || typeof body.id !== "string" || !body.id) {
+    throw new QueueUnavailableError("The queue did not return a task id.");
+  }
+  return body.id;
+}
+
+/** Polls one task until it succeeds (returns the result) or fails (throws). */
+export async function pollDppTask<T>(id: string, options: QueueClientOptions = {}): Promise<T> {
+  const doFetch = options.fetchImpl ?? fetch;
+  const sleep = options.sleep ?? defaultSleep;
+  const interval = options.intervalMs ?? DEFAULT_INTERVAL_MS;
+  const deadline = Date.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const url = `${TASKS_PATH}/${encodeURIComponent(id)}`;
+
+  for (;;) {
+    let response: Response;
+    try {
+      response = await doFetch(url, {
+        headers: { accept: "application/json" },
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+    } catch {
+      throw new QueueUnavailableError("Lost contact with the task queue.");
+    }
+
+    if (statusesThatMeanUnavailable(response.status)) {
+      throw new QueueUnavailableError(`The task queue is not available (HTTP ${response.status}).`);
+    }
+    if (!response.ok) throw new Error(`Task status check failed (HTTP ${response.status}).`);
+
+    const task = (await response.json()) as QueueTask;
+    options.onTick?.({
+      id: task.id,
+      status: task.status,
+      progress: task.progress,
+      error: task.error,
+      provider: task.provider,
+    });
+
+    if (task.status === "succeeded") return task.result as T;
+    if (task.status === "failed") throw new TaskFailedError(task.error ?? "The background task failed.", task.id);
+
+    if (Date.now() > deadline) {
+      throw new Error("The background task is taking longer than expected. Please retry.");
+    }
+    await sleep(interval);
+  }
+}
+
+/** Enqueue + poll in one call. */
+export async function runDppTask<T>(
+  kind: DppTaskKind,
+  images: string[],
+  options: QueueClientOptions = {},
+): Promise<T> {
+  const id = await enqueueDppTask(kind, images, options);
+  return pollDppTask<T>(id, options);
+}

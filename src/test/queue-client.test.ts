@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  QueueUnavailableError,
+  TaskFailedError,
+  enqueueDppTask,
+  pollDppTask,
+  runDppTask,
+} from "@/lib/dpp/queue-client";
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+const task = (status: string, extra: Record<string, unknown> = {}) => ({
+  id: "t_1",
+  kind: "dpp.extract",
+  status,
+  progress: { step: 1, total: 2 },
+  error: null,
+  provider: null,
+  ...extra,
+});
+
+/** Polling should not actually wait in tests. */
+const fast = { intervalMs: 0, sleep: async () => {} };
+
+describe("enqueueDppTask", () => {
+  it("returns the id of the accepted task", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ id: "t_9", status: "queued" }, 202));
+    await expect(enqueueDppTask("dpp.extract", ["data:image/png;base64,AA"], { fetchImpl })).resolves.toBe("t_9");
+
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe("/api/dpp/tasks");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ kind: "dpp.extract", images: ["data:image/png;base64,AA"] });
+  });
+
+  it("treats a missing queue endpoint as unavailable", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ error: "not found" }, 404));
+    await expect(enqueueDppTask("dpp.extract", ["x"], { fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);
+  });
+
+  it("surfaces a real rejection as a normal error", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ error: "bad images" }, 400));
+    const error = await enqueueDppTask("dpp.extract", ["x"], { fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toMatch(/400/);
+  });
+
+  it("reports an unreachable network as unavailable", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"));
+    await expect(enqueueDppTask("dpp.solve", ["x"], { fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);
+  });
+});
+
+describe("pollDppTask", () => {
+  it("keeps polling until the task succeeds, then returns the result", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(task("queued")))
+      .mockResolvedValueOnce(jsonResponse(task("running")))
+      .mockResolvedValueOnce(jsonResponse(task("succeeded", { result: { questions: [1, 2] } })));
+
+    const seen: string[] = [];
+    const result = await pollDppTask<{ questions: number[] }>("t_1", {
+      ...fast,
+      fetchImpl,
+      onTick: (snapshot) => seen.push(snapshot.status),
+    });
+
+    expect(result).toEqual({ questions: [1, 2] });
+    expect(seen).toEqual(["queued", "running", "succeeded"]);
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe("/api/dpp/tasks/t_1");
+  });
+
+  it("throws TaskFailedError with the worker's message", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(task("failed", { error: "every provider was rate limited" })));
+
+    const error = await pollDppTask("t_1", { ...fast, fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TaskFailedError);
+    expect((error as Error).message).toMatch(/rate limited/);
+    expect((error as TaskFailedError).taskId).toBe("t_1");
+  });
+
+  it("gives up when the task never settles", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(task("running")));
+    await expect(pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 })).rejects.toThrow(/longer than expected/);
+  });
+
+  it("reports a vanished task as unavailable so the caller can fall back", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ error: "gone" }, 404));
+    await expect(pollDppTask("t_1", { ...fast, fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);
+  });
+});
+
+describe("runDppTask", () => {
+  it("enqueues then polls in one call", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ id: "t_5", status: "queued" }, 202))
+      .mockResolvedValueOnce(jsonResponse({ ...task("succeeded", { result: ["done"] }), id: "t_5" }));
+
+    await expect(runDppTask("dpp.solve", ["img"], { ...fast, fetchImpl })).resolves.toEqual(["done"]);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+});
