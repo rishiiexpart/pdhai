@@ -303,7 +303,7 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
             {stats.c * 4 - stats.w}
             <span className="mu" style={{ fontSize: 18 }}> / {Q.length * 4}</span>
           </p>
-          <p>Sahi {stats.c} · Galat {stats.w} · Skip {stats.sk}</p>
+          <p>Correct {stats.c} · Wrong {stats.w} · Skipped {stats.sk}</p>
           <p className="mu">
             Total time {fmt(stats.total)} · Accuracy {stats.c + stats.w ? Math.round((stats.c / (stats.c + stats.w)) * 100) : 0}%
           </p>
@@ -313,18 +313,18 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
           {rows.map((r) => (
             <div key={r.s} style={{ marginTop: 6 }}>
               <span className={`dot ${r.tone}`} aria-hidden="true" />
-              {S[r.s]}: {r.cc}/{r.total} sahi, {r.ww} galat · {fmt(r.t)}
+              {S[r.s]}: {r.cc}/{r.total} correct, {r.ww} wrong · {fmt(r.t)}
             </div>
           ))}
         </div>
-        <h2>Question-wise time (tap karke dekho)</h2>
+        <h2>Question-wise time (tap to expand)</h2>
         <table className="rs">
           <tbody>
             {Q.map((q, i) => (
               <tr key={`${q.p}_${q.n}`} onClick={() => go(i)}>
                 <td>Q{i + 1}</td>
                 <td className="mu">{S[q.p]} Q{posInSec[i]}</td>
-                <td>{A[i] ? (A[i]!.r === "c" ? "Sahi" : "Galat") : "–"}</td>
+                <td>{A[i] ? (A[i]!.r === "c" ? "Correct" : "Wrong") : "–"}</td>
                 <td>{fmt(spRef.current[i] ?? 0)}</td>
               </tr>
             ))}
@@ -334,7 +334,7 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
           <b>Detailed analysis</b>
           {analysis.status === "idle" && (
             <>
-              <p className="hint" style={{ marginTop: 6 }}>Mimi aapke attempt se strong aur weak topics, slow questions aur agla practice plan batayegi.</p>
+              <p className="hint" style={{ marginTop: 6 }}>Mimi will use your attempt to show strong and weak topics, slow questions and the next practice plan.</p>
               <div className="row">
                 <button className="btn" onClick={requestAnalysis}><Sparkles size={16} aria-hidden="true" /> Analysis banao</button>
               </div>
@@ -363,7 +363,7 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
             </div>
           )}
         </div>
-        <div className="row"><button className="btn" onClick={start}>Dobara attempt karo</button></div>
+        <div className="row"><button className="btn" onClick={start}>Attempt again</button></div>
         {zoomLayer}
       </div>
     );
@@ -417,7 +417,7 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
         {qImg ? (
           <div className="qi"><img src={qImg} alt={`Question ${cur + 1}`} onClick={() => setZoomSrc(qImg)} /></div>
         ) : (
-          <p className="hint">Question image available nahi hai.</p>
+          <p className="hint">The question image is not available.</p>
         )}
         {fImg && <div className="qi"><img src={fImg} alt={`Figure for question ${cur + 1}`} onClick={() => setZoomSrc(fImg)} /></div>}
 
@@ -437,21 +437,21 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
             value={numVal}
             onChange={(e) => setNumVal(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") submitNumber(); }}
-            placeholder="Numerical answer likho"
+            placeholder="Type the numerical answer"
             aria-label="Numerical answer"
           />
         ) : (
-          <p className="st">Aapka answer: {a.s}</p>
+          <p className="st">Your answer: {a.s}</p>
         )}
 
         {answered ? (
           <>
             <p className={`st ${a.r}`}>
               {a.r === "c" ? <Check size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px" }} /> : <X size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px" }} />}{" "}
-              {a.r === "c" ? "Sahi jawab!" : "Galat jawab"}{" "}
+              {a.r === "c" ? "Correct!" : "Wrong answer"}{" "}
               <span className="mu" style={{ fontWeight: 400 }}>· Answer key: {q.k || "–"}</span>
             </p>
-            {q.note && !solutionVisible && <div className="note">Dhyan do: {q.note}</div>}
+            {q.note && !solutionVisible && <div className="note">Note: {q.note}</div>}
             {solutionVisible ? (
               <>
                 <div className="sol">
@@ -462,39 +462,39 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
                   </div>
                   {sImg ? (
                     <>
-                      <b>Sir ka solution:</b>
-                      <div className="qi" style={{ marginTop: 6 }}><img src={sImg} alt="Sir ka solution" onClick={() => setZoomSrc(sImg)} /></div>
+                      <b>Teacher's solution:</b>
+                      <div className="qi" style={{ marginTop: 6 }}><img src={sImg} alt="Teacher's solution" onClick={() => setZoomSrc(sImg)} /></div>
                     </>
                   ) : (
                     <>
                       <b>Solution</b>
-                      <span className="hint" style={{ display: "block" }}>Ye Mimi ka solution hai (file mein sir ka solution nahi tha).</span>
-                      {q.own ? <Rich html={q.own} /> : <span className="hint">Is question ka solution abhi available nahi hai.</span>}
+                      <span className="hint" style={{ display: "block" }}>This is Mimi's solution (the file had no teacher's solution).</span>
+                      {q.own ? <Rich html={q.own} /> : <span className="hint">The solution for this question is not available yet.</span>}
                     </>
                   )}
-                  {q.note && <div className="note"><b>Mimi ka comparison:</b> {q.note}</div>}
+                  {q.note && <div className="note"><b>Mimi's comparison:</b> {q.note}</div>}
                   {q.kp && <div className="kp"><b>Key point:</b> {q.kp}</div>}
                 </div>
                 <div className="fb">
-                  <span>Ye solution kaisa laga?</span>
-                  <button className={`btn o ${rating === 1 ? "on" : ""}`} onClick={() => rate(1)}><ThumbsUp size={14} aria-hidden="true" /> Samajh aaya</button>
-                  <button className={`btn o ${rating === -1 ? "on" : ""}`} onClick={() => rate(-1)}><ThumbsDown size={14} aria-hidden="true" /> Samajh nahi aaya</button>
+                  <span>How was this solution?</span>
+                  <button className={`btn o ${rating === 1 ? "on" : ""}`} onClick={() => rate(1)}><ThumbsUp size={14} aria-hidden="true" /> Understood</button>
+                  <button className={`btn o ${rating === -1 ? "on" : ""}`} onClick={() => rate(-1)}><ThumbsDown size={14} aria-hidden="true" /> Didn't understand</button>
                   {rating === -1 && (
                     <textarea
-                      placeholder="Kaunsa step samajh nahi aaya? (optional)"
+                      placeholder="Which step was unclear? (optional)"
                       defaultValue={NT[cur] ?? ""}
                       onBlur={(e) => rate(-1, e.target.value)}
                       aria-label="Feedback comment"
                     />
                   )}
-                  {rating ? <p className="hint" style={{ width: "100%" }}>Thanks! Feedback save ho gaya.</p> : null}
+                  {rating ? <p className="hint" style={{ width: "100%" }}>Thanks! Your feedback is saved.</p> : null}
                 </div>
               </>
             ) : (
-              <div className="row"><button className="btn o" onClick={showSolution}>Solution dekho</button></div>
+              <div className="row"><button className="btn o" onClick={showSolution}>Show solution</button></div>
             )}
             <div className="row">
-              <button className="btn" onClick={next}>{cur < Q.length - 1 ? "Agla question" : "Result dekho"}</button>
+              <button className="btn" onClick={next}>{cur < Q.length - 1 ? "Next question" : "See results"}</button>
             </div>
           </>
         ) : (
