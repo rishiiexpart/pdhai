@@ -48,7 +48,8 @@ export function hasImageContent(messages: readonly { content: unknown }[]): bool
  */
 export function freeRequestBody(body: string, model: string = OPENROUTER_MODEL) {
   const parsed = JSON.parse(body) as Record<string, unknown>;
-  const provider = typeof parsed.provider === "object" && parsed.provider !== null ? (parsed.provider as Record<string, unknown>) : {};
+  const rawProvider = parsed["provider"];
+  const provider = typeof rawProvider === "object" && rawProvider !== null ? (rawProvider as Record<string, unknown>) : {};
   return JSON.stringify({
     ...parsed,
     model,
