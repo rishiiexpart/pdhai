@@ -31,9 +31,9 @@ export const Route = createFileRoute("/api/ask")({
 
         const file = body.file;
         if (file && (typeof file.dataUrl !== "string" || file.dataUrl.length > MAX_FILE_CHARS))
-          return new Response("File bahut badi hai (max 8MB).", { status: 400 });
+          return new Response("File is too large (maximum 8 MB).", { status: 400 });
         if (file && !/^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/.test(file.mediaType))
-          return new Response("Sirf image ya PDF upload karein.", { status: 400 });
+          return new Response("Only images and PDFs can be uploaded.", { status: 400 });
 
         const messages: ModelMessage[] = history.slice(0, -1).map((m) =>
           m.role === "user" ? { role: "user", content: m.content } : { role: "assistant", content: m.content },
@@ -52,7 +52,9 @@ export const Route = createFileRoute("/api/ask")({
         }
         messages.push({ role: "user", content });
 
-        const hinglish = body.lang === "hinglish";
+        // English is the default. Keep an explicit Hinglish preference, but switch
+        // automatically when the latest question is written in Hindi/Hinglish.
+        const hinglish = body.lang === "hinglish" || isHindiQuestion(last);
         if (history.some((m) => m.role === "user" && isBlockedRequest(m.content)) || isBlockedRequest(last)) {
           return new Response(refusalMessage(hinglish), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform" } });
         }
