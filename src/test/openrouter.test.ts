@@ -14,17 +14,18 @@ describe("OpenRouter free-only requests", () => {
   it("calls OpenRouter rather than the Lovable gateway", () => {
     expect(OPENROUTER_BASE_URL).toBe("https://openrouter.ai/api/v1");
   });
-  it("routes to a fast free vision model instead of the generic router", () => {
-    expect(OPENROUTER_MODEL).toBe("google/gemini-2.0-flash-exp:free");
-    expect(JSON.parse(freeRequestBody('{"model":"paid/model"}')).model).toBe("google/gemini-2.0-flash-exp:free");
+  it("routes to the live free router first, with a named vision fallback", () => {
+    expect(OPENROUTER_MODEL).toBe("openrouter/free");
+    expect(JSON.parse(freeRequestBody('{"model":"paid/model"}')).model).toBe("openrouter/free");
     expect(JSON.parse(freeRequestBody('{"model":"paid/model"}', VISION_MODELS[1]!)).model).toBe(VISION_MODELS[1]);
   });
   it("keeps every planned model free and ordered with vision first", () => {
     const plan = modelPlan(true);
     expect(plan).toEqual([...VISION_MODELS]);
-    expect(plan[0]).toBe("google/gemini-2.0-flash-exp:free");
+    expect(plan[0]).toBe("openrouter/free");
     expect(modelPlan(false)).toEqual([...TEXT_MODELS]);
-    for (const model of [...VISION_MODELS, ...TEXT_MODELS]) expect(model.endsWith(":free")).toBe(true);
+    for (const model of [...VISION_MODELS, ...TEXT_MODELS])
+      expect(model === "openrouter/free" || model.endsWith(":free")).toBe(true);
   });
   it("detects image parts so the vision plan is used", () => {
     expect(hasImageContent([{ content: [{ type: "text", text: "hi" }] }])).toBe(false);

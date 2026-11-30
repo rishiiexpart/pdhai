@@ -1,21 +1,21 @@
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 /**
- * Fast, high-accuracy multimodal free models, best first.
- * Mimi's DPP pipeline sends page photos, so vision quality + token speed decide this order:
- * Gemini 2.0 Flash reads maths/circuits/ray diagrams and streams the first token fastest.
+ * Active free models, best first.
+ * Pinned free slugs get deprecated and start returning 404, so `openrouter/free` leads:
+ * OpenRouter's own router picks a live free model per request (vision-capable when a page
+ * photo is attached) instead of pinning a slug that can disappear. The concrete slug stays
+ * as the second attempt so a router outage still has a named fallback.
  */
 export const VISION_MODELS = [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.2-11b-vision-instruct:free",
-  "google/gemini-flash-1.5:free",
+  "openrouter/free",
+  "nvidia/nemotron-3.5-super-vl:free",
 ] as const;
 
 /** Text-only free models for doubt solving, formula sheets and lessons (no page attached). */
 export const TEXT_MODELS = [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen-2.5-72b-instruct:free",
+  "openrouter/free",
+  "google/gemma-4-26b-a4b-it:free",
 ] as const;
 
 /** Primary model. Named export kept because the streaming client and tests import it. */
