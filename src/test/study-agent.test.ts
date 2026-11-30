@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildSystemPrompt, isBlockedRequest, parseMode, sanitizeChapter } from "@/lib/ai/study-agent";
+import { buildSystemPrompt, getModelForTask, isBlockedRequest, parseMode, sanitizeChapter, taskForRequest } from "@/lib/ai/study-agent";
 
 describe("Study agent guardrails", () => {
   it.each([

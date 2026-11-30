@@ -3,9 +3,12 @@ import {
   freeRequestBody,
   hasImageContent,
   modelPlan,
+  modelPlanForTask,
   OPENROUTER_BASE_URL,
   OPENROUTER_MODEL,
   openRouterError,
+  parseTask,
+  TASKS,
   TEXT_MODELS,
   VISION_MODELS,
 } from "@/lib/ai/openrouter-config";

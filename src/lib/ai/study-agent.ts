@@ -1,8 +1,36 @@
+import { modelPlanForTask, parseTask, TASKS, type TaskType } from "./openrouter-config";
+
+export type { TaskType };
+export { parseTask };
+/** Task names Mimi routes model calls on. */
+export const STUDY_TASKS = TASKS;
+
 export const STUDY_MODES = ["chat", "pyq", "formula", "quiz", "numerical"] as const;
 export type StudyMode = (typeof STUDY_MODES)[number];
 
 export function parseMode(value: unknown): StudyMode {
   return typeof value === "string" && (STUDY_MODES as readonly string[]).includes(value) ? (value as StudyMode) : "chat";
+}
+
+/** Slide/lesson intent: the 3-slide flow runs in chat mode, so it is detected from the text. */
+const SLIDE_INTENT = /\b(slides?|lesson|presentation|teach (me |this )?(the )?topic)\b/i;
+const ANIMATION_INTENT = /\b(animat(e|ed|ion)|simulat(e|ion)|visuali[sz]e|motion demo)\b/i;
+
+/** Which task's model chain should serve this request. */
+export function taskForRequest(mode: StudyMode, text = ""): TaskType {
+  if (mode !== "chat") return "qa";
+  if (ANIMATION_INTENT.test(text)) return "animation";
+  if (SLIDE_INTENT.test(text)) return "slides";
+  return "qa";
+}
+
+/**
+ * Dynamic model switching: returns the ordered candidate models for a task (free only).
+ * The streaming client tries each in order and moves on when one is unavailable, so the
+ * whole chain is returned rather than a single model.
+ */
+export function getModelForTask(task: TaskType | string): string[] {
+  return modelPlanForTask(task);
 }
 
 /** Chapter text is placed inside the system prompt, so keep it to a harmless single line. */
