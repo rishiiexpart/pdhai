@@ -26,6 +26,11 @@ export type QueueTask = {
   /** Incremented on every claim, so a poisoned task cannot loop forever. */
   attempts: number;
   maxAttempts: number;
+  /**
+   * Monotonic creation counter. Timestamps alone cannot order tasks created in the same
+   * millisecond, so FIFO falls back to this. Absent on tasks written by older builds.
+   */
+  seq?: number;
   createdAt: number;
   updatedAt: number;
   startedAt: number | null;

@@ -25,6 +25,29 @@ export function newTaskId(now = Date.now()): string {
   return `t_${now.toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+const SEQ_REGISTRY = Symbol.for("padhai.dpp.queue.seq");
+type SeqRegistry = { [SEQ_REGISTRY]?: number };
+
+/**
+ * Monotonic creation counter, seeded from the clock so separate processes still interleave
+ * sensibly. Two tasks created in the same millisecond would otherwise be ordered by their
+ * random id, which is not FIFO.
+ */
+function nextSeq(now: number): number {
+  const holder = globalThis as SeqRegistry;
+  const next = Math.max(holder[SEQ_REGISTRY] ?? 0, now * 1000) + 1;
+  holder[SEQ_REGISTRY] = next;
+  return next;
+}
+
+/** Oldest first, with a total order so every driver picks the same next task. */
+export function compareFifo(a: QueueTask, b: QueueTask): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+  const bySeq = (a.seq ?? 0) - (b.seq ?? 0);
+  if (bySeq !== 0) return bySeq;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
 export function newTask(
   input: { kind: DppTaskKind; payload: TaskPayload; maxAttempts?: number },
   now = Date.now(),
@@ -36,6 +59,7 @@ export function newTask(
     payload: input.payload,
     attempts: 0,
     maxAttempts: Math.max(1, input.maxAttempts ?? DEFAULT_MAX_ATTEMPTS),
+    seq: nextSeq(now),
     createdAt: now,
     updatedAt: now,
     startedAt: null,
@@ -76,7 +100,7 @@ export class MemoryTaskStore implements TaskStore {
   }
 
   async claimNext(): Promise<QueueTask | null> {
-    const queued = [...this.tasks.values()].filter((t) => t.status === "queued").sort((a, b) => a.createdAt - b.createdAt);
+    const queued = [...this.tasks.values()].filter((t) => t.status === "queued").sort(compareFifo);
     const task = queued[0];
     if (!task) return null;
     const now = this.now();
@@ -93,7 +117,7 @@ export class MemoryTaskStore implements TaskStore {
   }
 
   async list(limit = 20): Promise<QueueTask[]> {
-    return [...this.tasks.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    return [...this.tasks.values()].sort((a, b) => compareFifo(b, a)).slice(0, limit);
   }
 
   async prune(maxAgeMs: number): Promise<number> {

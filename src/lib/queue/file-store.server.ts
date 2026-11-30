@@ -1,7 +1,7 @@
 import { mkdir, open, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isTerminal, type DppTaskKind, type QueueTask, type TaskPayload } from "./types";
-import { applyPatch, newTask, type TaskStore } from "./store";
+import { applyPatch, compareFifo, newTask, type TaskStore } from "./store";
 
 /**
  * Durable, process-shared queue used by the standalone worker and any Node server that
@@ -101,7 +101,7 @@ export class FileTaskStore implements TaskStore {
 
   async list(limit = 20): Promise<QueueTask[]> {
     const tasks = await this.allTasks();
-    return tasks.sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    return tasks.sort((a, b) => compareFifo(b, a)).slice(0, limit);
   }
 
   async prune(maxAgeMs: number): Promise<number> {
@@ -135,7 +135,7 @@ export class FileTaskStore implements TaskStore {
       const task = await this.get(file.slice(0, -".json".length));
       if (task) tasks.push(task);
     }
-    return tasks.sort((a, b) => a.createdAt - b.createdAt);
+    return tasks.sort(compareFifo);
   }
 }
 
