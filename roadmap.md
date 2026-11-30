@@ -9,3 +9,4 @@
 - [ ] Build 1: Dashboard aur chapter ke purane sections hatana
 - [ ] Build 1: Har chapter mein 4–6 asli topics aur topic par 2–3 text + voice slides
 - [ ] Build 1: Topic, doubt, tests aur phone/desktop flow jaanchkar save karna
+- [x] Design 1: blue/white theme, Home button, movable Ask Mimi, row layout, progress + analysis, resume card, streak
