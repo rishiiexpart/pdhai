@@ -231,11 +231,11 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
           },
         }),
       });
-      if (!res.ok) throw new Error((await res.text()).slice(0, 200) || "Analysis nahi ban payi.");
+      if (!res.ok) throw new Error((await res.text()).slice(0, 200) || "The analysis could not be created.");
       const body = (await res.json()) as { data: AnalysisResult };
       setAnalysis({ status: "done", data: body.data });
     } catch (e) {
-      setAnalysis({ status: "error", error: e instanceof Error ? e.message : "Analysis nahi ban payi." });
+      setAnalysis({ status: "error", error: e instanceof Error ? e.message : "The analysis could not be created." });
     }
   };
 
@@ -253,28 +253,28 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
       <div>
         <h1>DPP: {dpp.title}</h1>
         <p className="mu">
-          {dpp.sub}. {Q.length} questions, {SEC.length} topics. Sahi +4, galat −1.
+          {dpp.sub}. {Q.length} questions, {SEC.length} topics. Correct +4, wrong −1.
         </p>
         {hasProgress && saved ? (
           <div className="card">
-            <p className="q">Aapka DPP adhura hai</p>
+            <p className="q">This DPP is unfinished</p>
             <p className="hint">
-              {attempted}/{Q.length} attempt ho chuke hain, aap Q{saved.cur + 1} par the. Time bhi save hai.
+              {attempted}/{Q.length} attempted. You were on Q{saved.cur + 1}. The timer is saved too.
             </p>
             <div className="row">
-              <button className="btn" onClick={resume}>Resume karo</button>
-              <button className="btn o" onClick={() => { setSaved(null); start(); }}>Naya shuru karo</button>
+              <button className="btn" onClick={resume}>Resume</button>
+              <button className="btn o" onClick={() => { setSaved(null); start(); }}>Start new</button>
             </div>
-            <p className="hint" style={{ marginTop: 8 }}>Naya shuru karne par purana progress mit jayega.</p>
+            <p className="hint" style={{ marginTop: 8 }}>Starting new will erase the old progress.</p>
           </div>
         ) : (
           <div className="card">
-            <p className="q">Timer apne aap chalega (stopwatch).</p>
+            <p className="q">The timer runs automatically (stopwatch).</p>
             <p className="hint">
-              Har question ka time upar dikhta rahega aur last mein table mein milega. Beech mein chhodo to progress apne aap save hota hai, wapas aakar Resume kar sakte ho. Question ya solution par tap karo to bada ho jata hai.
+              Each question's time is shown at the top and in the table at the end. If you stop midway, your progress is saved automatically and you can come back and resume. Tap a question or solution to enlarge it.
             </p>
             <div className="row">
-              <button className="btn" onClick={start}>Start karo</button>
+              <button className="btn" onClick={start}>Start</button>
             </div>
           </div>
         )}
@@ -293,7 +293,7 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
     });
     const an = analysis.data;
     const groups: [string, string[] | undefined][] = an
-      ? [["Strong topics", an.strong], ["Weak topics", an.weak], ["Slow questions", an.slow], ["Careless mistakes", an.careless], ["Concepts to revise", an.revise], ["Aage kya practise karein (JEE)", an.practice]]
+      ? [["Strong topics", an.strong], ["Weak topics", an.weak], ["Slow questions", an.slow], ["Careless mistakes", an.careless], ["Concepts to revise", an.revise], ["What to practise next (JEE)", an.practice]]
       : [];
     return (
       <div>
