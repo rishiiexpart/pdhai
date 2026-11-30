@@ -1209,7 +1209,7 @@
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch));
 
-        main.appendChild(el('p', 'lead', S.lang === 'hinglish' ? 'Topics' : 'Topics'));
+        main.appendChild(el('p', 'lead', 'Topics'));
         (TOPICS[S.ch] || []).forEach((topic, index) => {
           const row = el('button', 'row'); row.type = 'button';
           const title = el('span', 'row-title', `${index + 1}. ${topic}`);
@@ -1380,7 +1380,7 @@
     $('#stAsk').onclick = stOpenDoubt;
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
-    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Awaaz' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
+    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
     (() => {
       const area = $('#stSlide'); let to = null, iv = null;
       const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };

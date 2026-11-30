@@ -176,7 +176,7 @@ export function DppApp() {
 
         {screen === "progress" && (
           <>
-            <h1>DPP ban raha hai</h1>
+            <h1>Creating the DPP</h1>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}>
               <b style={{ width: `${Math.min(100, ((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}%` }} />
             </div>
