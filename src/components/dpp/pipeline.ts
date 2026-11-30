@@ -5,6 +5,7 @@ import {
   type DppQuestion,
   type SolutionItem,
 } from "@/lib/dpp/schema";
+import { mapWithConcurrency } from "@/lib/concurrency";
 import { imgKey, type PlayerQ, type StoredDpp } from "./types";
 
 export const PIPELINE_STEPS = [
@@ -26,6 +27,12 @@ export type PageImage = {
 
 const MAX_PAGES = 60;
 const BATCH_SIZE = 3;
+/** Pages rendered at once; every page keeps a 2x canvas in memory. */
+const PDF_RENDER_CONCURRENCY = 3;
+/** Extract calls in flight at once (each carries up to BATCH_SIZE pages). */
+const EXTRACT_CONCURRENCY = 2;
+/** Solution calls in flight at once (each carries up to 3 questions). */
+const SOLVE_CONCURRENCY = 2;
 const SEND_WIDTH = 1100;
 const CROP_WIDTH = 900;
 
@@ -75,19 +82,21 @@ async function pdfFileToPages(file: File, room: number, onPage: () => void): Pro
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
   const doc = await task.promise;
-  const pages: PageImage[] = [];
   const count = Math.min(doc.numPages, room);
-  for (let i = 1; i <= count; i++) {
-    const page = await doc.getPage(i);
+  const pageNumbers = Array.from({ length: count }, (_, i) => i + 1);
+  // Render pages concurrently, bounded so canvases and memory stay in check.
+  const pages = await mapWithConcurrency(pageNumbers, PDF_RENDER_CONCURRENCY, async (number) => {
+    const page = await doc.getPage(number);
     const viewport = page.getViewport({ scale: 2 });
     const canvas = makeCanvas(viewport.width, viewport.height);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Browser canvas is not available.");
     await page.render({ canvas, canvasContext: ctx, viewport }).promise;
-    pages.push(await pageFromCanvas(canvas));
+    const image = await pageFromCanvas(canvas);
     page.cleanup();
     onPage();
-  }
+    return image;
+  });
   await task.destroy();
   return pages;
 }
@@ -128,12 +137,15 @@ async function postDpp<T>(body: unknown): Promise<T> {
   return parsed.data;
 }
 
+/** Credential or quota problems will not fix themselves, so the remaining calls are skipped. */
+const isFatal = (message: string) => /key|access|limit|quota|configured/i.test(message);
+
 /** Each call is retried once, because the free model sometimes returns empty or malformed JSON. */
 async function withRetry<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (first) {
-    if (first instanceof Error && /key|access|limit|quota|configured/i.test(first.message)) throw first;
+    if (first instanceof Error && isFatal(first.message)) throw first;
     return run();
   }
 }
@@ -178,23 +190,31 @@ export type PipelineResult = { dpp: StoredDpp; warnings: string[] };
 export async function buildDpp(pages: PageImage[], fileName: string, onProgress: (p: Progress) => void): Promise<PipelineResult> {
   const warnings: string[] = [];
 
-  // Step 2: read pages in small batches to avoid timeouts.
+  // Step 2: read pages concurrently, capped so the free model is not rate limited.
   const batches: { offset: number; result: BatchResult }[] = [];
   const total = Math.ceil(pages.length / BATCH_SIZE);
+  const jobs = Array.from({ length: total }, (_, b) => ({ offset: b * BATCH_SIZE }));
   let lastError = "";
-  for (let b = 0; b < total; b++) {
-    const offset = b * BATCH_SIZE;
-    const slice = pages.slice(offset, offset + BATCH_SIZE);
-    onProgress({ step: 1, fraction: b / total, message: `Batch ${b + 1}/${total}` });
+  let done = 0;
+  let stop = false;
+  await mapWithConcurrency(jobs, EXTRACT_CONCURRENCY, async (job) => {
+    const slice = pages.slice(job.offset, job.offset + BATCH_SIZE);
     try {
+      // A fatal error elsewhere already ended the run; skip the queued batches.
+      if (stop) return;
       const result = await withRetry(() => postDpp<BatchResult>({ mode: "extract", images: slice.map((p) => p.sendUrl) }));
-      batches.push({ offset, result });
+      batches.push({ offset: job.offset, result });
     } catch (e) {
       lastError = e instanceof Error ? e.message : "Batch fail ho gaya.";
-      warnings.push(`Pages ${offset + 1}-${offset + slice.length} padh nahi paaye: ${lastError}`);
-      if (/key|access|limit|quota|configured/i.test(lastError)) break;
+      warnings.push(`Pages ${job.offset + 1}-${job.offset + slice.length} padh nahi paaye: ${lastError}`);
+      if (isFatal(lastError)) stop = true;
+    } finally {
+      done++;
+      onProgress({ step: 1, fraction: done / total, message: `Batch ${done}/${total}` });
     }
-  }
+  });
+  // Batches finish out of order; mergeBatches expects them sorted by page offset.
+  batches.sort((a, b) => a.offset - b.offset);
   onProgress({ step: 1, fraction: 1 });
   const merged = mergeBatches(batches);
   if (!merged.questions.length) throw new Error(lastError || "Is file mein koi question nahi mila. Saaf photo ya PDF try karein.");
@@ -212,19 +232,26 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   // Step 4: Mimi writes solutions for questions that still have none.
   const needSolution = merged.questions.filter((q) => !q.solBbox && q.ownSolution.trim().length < 20 && IMG[imgKey("q", q.p, q.n)]);
   const solved = new Map<DppQuestion, SolutionItem>();
-  for (let i = 0; i < needSolution.length; i += 3) {
-    const group = needSolution.slice(i, i + 3);
-    onProgress({ step: 3, fraction: i / Math.max(1, needSolution.length) });
+  const groups: DppQuestion[][] = [];
+  for (let i = 0; i < needSolution.length; i += 3) groups.push(needSolution.slice(i, i + 3));
+  let solvedCount = 0;
+  let solveStopped = false;
+  await mapWithConcurrency(groups, SOLVE_CONCURRENCY, async (group) => {
     try {
+      if (solveStopped) return;
       const items = await withRetry(() => postDpp<SolutionItem[]>({ mode: "solve", images: group.map((q) => IMG[imgKey("q", q.p, q.n)]!) }));
       for (const item of items) {
         const target = group[item.i];
         if (target) solved.set(target, item);
       }
-    } catch {
+    } catch (e) {
       warnings.push("Kuch questions ka solution Mimi nahi bana payi.");
+      if (e instanceof Error && isFatal(e.message)) solveStopped = true;
+    } finally {
+      solvedCount++;
+      onProgress({ step: 3, fraction: solvedCount / Math.max(1, groups.length) });
     }
-  }
+  });
   onProgress({ step: 3, fraction: 1 });
 
   const Q: PlayerQ[] = merged.questions.map((q) => {
