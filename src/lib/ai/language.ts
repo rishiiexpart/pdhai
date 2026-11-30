@@ -1,5 +1,5 @@
 const DEVANAGARI = /[\u0900-\u097F]/u;
-const ROMAN_HINDI = /\b(?:kya|kaise|kyun|kyu|kyunki|samjhao|samjha(?:o)?|batao|batana|mujhe|iska|isko|iske|mera|meri|mere|hindi|hinglish|hain|hai|nahi|nahin|ka|ki|ke|mein|me|wala|wali|karna|karo|chahiye|kyा)\b/giu;
+const ROMAN_HINDI = /\b(?:kya|kaise|kyun|kyu|kyunki|samjhao|samjha(?:o)?|batao|batana|mujhe|iska|isko|iske|mera|meri|mere|hindi|hinglish|hain|hai|nahi|nahin|ka|ki|ke|mein|me|wala|wali|karna|karo|chahiye)\b/giu;
 const STRONG_HINDI = /\b(?:samjhao|samjha(?:o)?|batao|batana|mujhe|kyunki|hinglish)\b/iu;
 
 /** Detect a Hindi/Hinglish question while avoiding switches for a lone borrowed word. */
