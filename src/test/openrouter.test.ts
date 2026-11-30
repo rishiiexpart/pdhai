@@ -46,13 +46,15 @@ describe("OpenRouter free-only requests", () => {
 });
 
 describe("Per-task model switching", () => {
-  it("gives every task a free-only chain that ends with the live free router", () => {
+  it("gives every task a free-only chain with the free router as catch-all", () => {
     for (const task of TASKS) {
       const plan = modelPlanForTask(task);
       expect(plan.length).toBeGreaterThan(0);
-      expect(plan.at(-1)).toBe("openrouter/free");
+      expect(plan).toContain("openrouter/free");
       for (const model of plan) expect(model === "openrouter/free" || model.endsWith(":free")).toBe(true);
     }
+    // Page photos: the router leads so a vision-capable free model is chosen for the pages.
+    expect(modelPlanForTask("dpp")[0]).toBe("openrouter/free");
   });
 
   it("selects a different primary model for each task", () => {
