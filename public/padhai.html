@@ -1405,9 +1405,9 @@
       $('#stDoubtIn').value = '';
       ST.busy = true; stControls(); const requestId = ST.requestId;
       $('#stDoubt button').disabled = true;
-      $('#stSpeech').textContent = 'Mimi soch rahi hai…';
+      $('#stSpeech').textContent = 'Mimi is thinking…';
       try {
-        const ans = await askMimi([{ role: 'user', content: `Main "${S.ch}" ke topic "${ST.topic}" ki slide "${sl.title}" padh raha hoon. Doubt: ${q}. 3-4 line mein bahut aasaan bhasha mein samjhao.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
+        const ans = await askMimi([{ role: 'user', content: `I am studying the slide "${sl.title}" of topic "${ST.topic}" in "${S.ch}". Doubt: ${q}. Explain in 3-4 lines in very simple language.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
         if (requestId === ST.requestId) stSpeak(ans);
       } catch (err) { if (requestId === ST.requestId) $('#stSpeech').textContent = err.message; }
       finally { if (requestId === ST.requestId) { ST.busy = false; stControls(); } $('#stDoubt button').disabled = false; }
@@ -1422,12 +1422,12 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMimi(); });
     // ---- Student Study Agent: PYQ, formula sheet, 3-Q quiz, numerical solver ----
     const AGENT_MODES = {
-      quiz: { label: '⚡ Quick 3-Q Quiz', auto: true, hint: 'Quiz ka chapter ya topic likho (jaise Thermodynamics)…' },
-      formula: { label: '📑 Formula Sheet', auto: true, hint: 'Formula sheet ka chapter likho (jaise Current Electricity)…' },
-      pyq: { label: '🎯 Solve PYQ', auto: true, hint: 'Exam + chapter likho (jaise NEET Laws of Motion)…' },
-      numerical: { label: '🧮 Numerical Solver', auto: false, hint: 'Apna numerical problem yahan likho…' }
+      quiz: { label: '⚡ Quick 3-Q Quiz', auto: true, hint: 'Type the quiz chapter or topic (e.g. Thermodynamics)…' },
+      formula: { label: '📑 Formula Sheet', auto: true, hint: 'Type the chapter for the formula sheet (e.g. Current Electricity)…' },
+      pyq: { label: '🎯 Solve PYQ', auto: true, hint: 'Type exam + chapter (e.g. NEET Laws of Motion)…' },
+      numerical: { label: '🧮 Numerical Solver', auto: false, hint: 'Type your numerical problem here…' }
     };
-    const DEFAULT_HINT = 'Apna doubt likho (English ya Hinglish)...';
+    const DEFAULT_HINT = 'Type your doubt (English or Hinglish)...';
     let mimiMode = 'chat', mimiBusy = false;
 
     function parseQuiz(text) {
@@ -1457,9 +1457,9 @@
         box.textContent = '';
         if (i >= questions.length) {
           box.append(el('span', 'badge', 'Quiz result'));
-          const res = el('div', null, `Score: ${score}/${questions.length}. ` + (score === questions.length ? 'Shabash! Poora sahi.' : score >= 2 ? 'Accha hai, thoda aur revise karo.' : 'Is topic ko ek baar aur padh lo, phir dobara try karo.'));
+          const res = el('div', null, `Score: ${score}/${questions.length}. ` + (score === questions.length ? 'Well done! All correct.' : score >= 2 ? 'Good, revise a little more.' : 'Read this topic once more, then try again.'));
           res.style.fontWeight = '600';
-          const again = el('button', 'tool-btn', '↻ Naya quiz'); again.type = 'button';
+          const again = el('button', 'tool-btn', '↻ New quiz'); again.type = 'button';
           again.onclick = () => runMimi(topic, 'quiz');
           box.append(res, again);
           return;
@@ -1476,8 +1476,8 @@
             buttons.forEach(x => { x.btn.disabled = true; if (x.L === item.ans) x.btn.classList.add('ok'); });
             const right = L === item.ans;
             if (right) score++; else b.classList.add('bad');
-            fb.append(el('strong', null, right ? '✓ Sahi jawab! ' : `✗ Galat. Sahi jawab: ${item.ans}) ${item.opts[item.ans]}. `), document.createTextNode(item.why));
-            const next = el('button', 'tool-btn quiz-next', i === questions.length - 1 ? 'Result dekho' : 'Agla sawal →'); next.type = 'button';
+            fb.append(el('strong', null, right ? '✓ Correct! ' : `✗ Wrong. Correct answer: ${item.ans}) ${item.opts[item.ans]}. `), document.createTextNode(item.why));
+            const next = el('button', 'tool-btn quiz-next', i === questions.length - 1 ? 'See result' : 'Next question →'); next.type = 'button';
             next.onclick = () => { i++; show(); };
             box.append(next);
             next.focus({ preventScroll: true });
@@ -1525,7 +1525,7 @@
       if (mimiBusy) return;
       const chat = $('#chat'), inp = $('#askInput');
       const cfg = AGENT_MODES[mode];
-      const a = el('div', 'msg a', mode === 'quiz' ? 'Mimi quiz bana rahi hai…' : 'Mimi soch rahi hai…');
+      const a = el('div', 'msg a', mode === 'quiz' ? 'Mimi is creating the quiz…' : 'Mimi is thinking…');
       if (mode === 'chat') a.style.whiteSpace = 'pre-wrap';
       chat.append(el('div', 'msg u', cfg ? cfg.label + ': ' + text : text), a);
       chat.scrollTop = chat.scrollHeight;
@@ -1540,7 +1540,7 @@
         .then(full => {
           if (mode === 'quiz') {
             const questions = parseQuiz(full);
-            if (!questions.length) { a.textContent = '⚠ Quiz sahi format mein nahi bana. Dobara "⚡ Quick 3-Q Quiz" dabao.'; return; }
+            if (!questions.length) { a.textContent = '⚠ The quiz did not come back in the right format. Tap "⚡ Quick 3-Q Quiz" again.'; return; }
             renderQuiz(a, questions, text);
             return;
           }
