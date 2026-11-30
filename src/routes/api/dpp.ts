@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
-import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions } from "@/lib/dpp/schema";
+import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
 
 const MAX_IMAGE_CHARS = 4_500_000;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -32,6 +32,45 @@ function imageContent(text: string, images: string[]): ModelMessage[] {
 
 const BAD_REPLY = "Mimi ka jawab samajh nahi aaya. Dobara try karein.";
 
+/** Raw question entries the model claimed to find, used to detect dropped questions. */
+function rawQuestionCount(raw: unknown): number {
+  if (typeof raw !== "object" || raw === null) return 0;
+  const list = (raw as { questions?: unknown }).questions;
+  return Array.isArray(list) ? list.length : 0;
+}
+
+/** Duplicate or gapped question numbers mean the model merged or skipped questions. */
+function sequenceProblem(raw: unknown): boolean {
+  if (typeof raw !== "object" || raw === null) return false;
+  const list = (raw as { questions?: unknown }).questions;
+  if (!Array.isArray(list) || !list.length) return false;
+  const numbers = list.map((item, index) => {
+    if (typeof item !== "object" || item === null) return index + 1;
+    const n = (item as { n?: unknown }).n;
+    return typeof n === "number" && Number.isFinite(n) ? Math.round(n) : index + 1;
+  });
+  return new Set(numbers).size !== numbers.length;
+}
+
+/** A batch is incomplete when the model sent entries that the validator had to drop. */
+function isIncomplete(raw: unknown, batch: BatchResult | null): boolean {
+  if (!batch) return true;
+  const claimed = rawQuestionCount(raw);
+  if (claimed === 0) return batch.questions.length > 0;
+  return batch.questions.length < claimed || sequenceProblem(raw);
+}
+
+async function runExtract(request: Request, images: string[], note: string) {
+  const messages = imageContent(
+    `Attached: ${images.length} page image(s), indexes 0 to ${images.length - 1}.${note} Return the JSON object.`,
+    images,
+  );
+  const call = await createOpenRouterCall(request, messages, buildDppExtractPrompt(), CALL_OPTIONS);
+  if (call instanceof Response) return call;
+  const raw = extractJson(await call.text);
+  return { raw, batch: normalizeBatch(raw, images.length) };
+}
+
 export const Route = createFileRoute("/api/dpp")({
   server: {
     handlers: {
@@ -46,10 +85,24 @@ export const Route = createFileRoute("/api/dpp")({
         if (body.mode === "extract") {
           const images = readImages(body.images, 4);
           if (!images) return plain("Pages ki images sahi nahi hain (max 4 pages ek saath).", 400);
-          const messages = imageContent(`Attached: ${images.length} page image(s), indexes 0 to ${images.length - 1}. Return the JSON object.`, images);
-          const call = await createOpenRouterCall(request, messages, buildDppExtractPrompt(), CALL_OPTIONS);
-          if (call instanceof Response) return call;
-          const batch = normalizeBatch(extractJson(await call.text), images.length);
+
+          const first = await runExtract(request, images, "");
+          if (first instanceof Response) return first;
+
+          let batch = first.batch;
+          // One corrective pass when questions were dropped, merged or had an unusable crop box.
+          if (isIncomplete(first.raw, batch)) {
+            const missing = Math.max(rawQuestionCount(first.raw) - (batch?.questions.length ?? 0), 0);
+            const note =
+              ` The previous answer was incomplete${missing ? ` (${missing} question(s) missing)` : ""}.` +
+              " Index every question on the pages first, then return exactly one entry per question, in order," +
+              " each with a valid bbox that includes all four options and the figure plus 5% padding." +
+              " Every question also needs the full 4-step own_solution.";
+            const retry = await runExtract(request, images, note);
+            if (!(retry instanceof Response) && retry.batch && (retry.batch.questions.length > (batch?.questions.length ?? 0) || !batch)) {
+              batch = retry.batch;
+            }
+          }
           if (!batch) return plain(BAD_REPLY, 502);
           return json({ data: batch });
         }

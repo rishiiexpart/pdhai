@@ -1,13 +1,68 @@
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-export const OPENROUTER_MODEL = "openrouter/free";
 
-// Restrict both sides of the router: never allow a paid provider fallback.
-export function freeRequestBody(body: string) {
+/**
+ * Fast, high-accuracy multimodal free models, best first.
+ * Mimi's DPP pipeline sends page photos, so vision quality + token speed decide this order:
+ * Gemini 2.0 Flash reads maths/circuits/ray diagrams and streams the first token fastest.
+ */
+export const VISION_MODELS = [
+  "google/gemini-2.0-flash-exp:free",
+  "meta-llama/llama-3.2-11b-vision-instruct:free",
+  "google/gemini-flash-1.5:free",
+] as const;
+
+/** Text-only free models for doubt solving, formula sheets and lessons (no page attached). */
+export const TEXT_MODELS = [
+  "google/gemini-2.0-flash-exp:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "qwen/qwen-2.5-72b-instruct:free",
+] as const;
+
+/** Primary model. Named export kept because the streaming client and tests import it. */
+export const OPENROUTER_MODEL: string = VISION_MODELS[0];
+
+/** Hard zero ceiling on both sides of the router: a paid provider can never answer. */
+export const ZERO_PRICE_PROVIDER = { max_price: { prompt: 0, completion: 0 } } as const;
+
+/** Ordered model attempts for one request. Images attached => fast vision models first. */
+export function modelPlan(hasImages: boolean): string[] {
+  return [...(hasImages ? VISION_MODELS : TEXT_MODELS)];
+}
+
+/** True when any message carries an image or file part (used to pick the vision plan). */
+export function hasImageContent(messages: readonly { content: unknown }[]): boolean {
+  return messages.some(
+    (message) =>
+      Array.isArray(message.content) &&
+      message.content.some((part) => {
+        if (typeof part !== "object" || part === null) return false;
+        const type = (part as { type?: unknown }).type;
+        return type === "image" || type === "file";
+      }),
+  );
+}
+
+/**
+ * Rewrites a provider request body so it always targets `model` and can only be served
+ * by a zero-price provider, preferring the fastest one.
+ */
+export function freeRequestBody(body: string, model: string = OPENROUTER_MODEL) {
+  const parsed = JSON.parse(body) as Record<string, unknown>;
+  const rawProvider = parsed["provider"];
+  const provider = typeof rawProvider === "object" && rawProvider !== null ? (rawProvider as Record<string, unknown>) : {};
   return JSON.stringify({
-    ...JSON.parse(body),
-    model: OPENROUTER_MODEL,
-    provider: { max_price: { prompt: 0, completion: 0 } },
-    // Free routed models are often reasoning models; without a cap they spend the whole token budget thinking and return no visible answer.
+    ...parsed,
+    model,
+    provider: {
+      ...provider,
+      // Never allow a paid prompt or completion provider.
+      max_price: { prompt: 0, completion: 0 },
+      // Several free providers usually serve the same model: take the fastest one.
+      sort: "throughput",
+      allow_fallbacks: true,
+    },
+    // Fast models plus a small reasoning budget: no tokens burnt on hidden thinking,
+    // which would otherwise delay the first visible token.
     reasoning: { effort: "low", exclude: true },
   });
 }
@@ -16,5 +71,6 @@ export function openRouterError(status: number) {
   if (status === 402) return "OpenRouter free quota abhi available nahi hai. Paid model use nahi hua.";
   if (status === 429) return "OpenRouter ki free limit aa gayi hai. Thodi der baad try karein.";
   if (status === 401 || status === 403) return "OpenRouter key ko access nahi mila. Key aur account settings check karein.";
+  if (status === 404 || status === 400) return "Yeh free model abhi available nahi hai. Doosra free model try karein.";
   return "OpenRouter abhi jawab nahi de pa raha. Dobara try karein.";
 }
