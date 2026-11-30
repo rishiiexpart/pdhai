@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
+import { getModelForTask } from "@/lib/ai/study-agent";
 import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
 
 const MAX_IMAGE_CHARS = 4_500_000;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const CALL_OPTIONS = { maxOutputTokens: 9000, timeoutMs: 150_000 };
+const CALL_OPTIONS = { maxOutputTokens: 9000, timeoutMs: 150_000, models: getModelForTask("dpp") };
 
 type DppBody = { mode?: string; images?: unknown; summary?: unknown };
 
@@ -122,7 +123,11 @@ export const Route = createFileRoute("/api/dpp")({
           const summary = JSON.stringify(body.summary ?? null);
           if (!body.summary || summary.length > 20_000) return plain("Attempt summary sahi nahi hai.", 400);
           const messages: ModelMessage[] = [{ role: "user", content: `Attempt summary JSON:\n${summary}` }];
-          const call = await createOpenRouterCall(request, messages, buildDppAnalysisPrompt(), { maxOutputTokens: 3000, timeoutMs: 90_000 });
+          const call = await createOpenRouterCall(request, messages, buildDppAnalysisPrompt(), {
+            maxOutputTokens: 3000,
+            timeoutMs: 90_000,
+            models: getModelForTask("dpp"),
+          });
           if (call instanceof Response) return call;
           const analysis = normalizeAnalysis(extractJson(await call.text));
           if (!analysis) return plain(BAD_REPLY, 502);

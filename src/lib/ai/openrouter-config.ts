@@ -18,6 +18,40 @@ export const TEXT_MODELS = [
   "google/gemma-4-26b-a4b-it:free",
 ] as const;
 
+/** Tasks that get their own ordered model chain. */
+export const TASKS = ["dpp", "qa", "slides", "animation"] as const;
+export type TaskType = (typeof TASKS)[number];
+
+/**
+ * Per-task model chains, best first, free models only.
+ * Every request also caps provider price at 0, so a paid model can never be billed here.
+ * The user-facing families are kept, but only their free variants exist in this file:
+ * `google/gemini-2.5-flash` and `nvidia/nemotron-3.5-lightning` (no `:free`) are paid, and
+ * `google/gemma-4-31b` / `google/gemma-4-26b-a4b` are not real IDs (the slugs carry `-it`).
+ * `openrouter/free` closes every chain as a live catch-all because pinned free slugs get
+ * deprecated without notice.
+ */
+export const TASK_MODELS: Record<TaskType, readonly string[]> = {
+  // Page photos: the free router picks a vision-capable free model, with a named vision fallback.
+  dpp: ["openrouter/free", "nvidia/nemotron-3.5-super-vl:free"],
+  // Doubt solving and explanations: strongest free text model first.
+  qa: ["google/gemma-4-31b-it:free", "openrouter/free"],
+  // Lesson slides: fastest free text model, so the first slide lands quickly.
+  slides: ["nvidia/nemotron-3.5-lightning:free", "openrouter/free"],
+  // Animation reasoning: small fast model, then the lightning fallback, then the router.
+  animation: ["google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free", "openrouter/free"],
+};
+
+/** Unknown or missing task names fall back to the doubt-solving chain. */
+export function parseTask(value: unknown): TaskType {
+  return typeof value === "string" && (TASKS as readonly string[]).includes(value) ? (value as TaskType) : "qa";
+}
+
+/** Ordered model attempts for a task. The streaming client walks this list on failure. */
+export function modelPlanForTask(task: TaskType | string): string[] {
+  return [...TASK_MODELS[parseTask(task)]];
+}
+
 /** Primary model. Named export kept because the streaming client and tests import it. */
 export const OPENROUTER_MODEL: string = VISION_MODELS[0];
 

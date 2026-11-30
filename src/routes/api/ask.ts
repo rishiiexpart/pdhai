@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
-import { isHindiQuestion } from "@/lib/ai/language";
-import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
+import { buildSystemPrompt, getModelForTask, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter, taskForRequest } from "@/lib/ai/study-agent";
 
 type AskBody = {
   messages?: { role: "user" | "assistant"; content: string }[];
@@ -59,9 +58,12 @@ export const Route = createFileRoute("/api/ask")({
         if (history.some((m) => m.role === "user" && isBlockedRequest(m.content)) || isBlockedRequest(last)) {
           return new Response(refusalMessage(hinglish), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform" } });
         }
-        const instructions = buildSystemPrompt({ mode: parseMode(body.mode), hinglish, chapter: sanitizeChapter(body.chapter) });
+        const mode = parseMode(body.mode);
+        const instructions = buildSystemPrompt({ mode, hinglish, chapter: sanitizeChapter(body.chapter) });
+        // Dynamic switching: the task (qa / slides / animation) decides the ordered model chain.
+        const models = getModelForTask(taskForRequest(mode, last));
 
-        const call = await createOpenRouterCall(request, messages, instructions);
+        const call = await createOpenRouterCall(request, messages, instructions, { models });
         if (call instanceof Response) return call;
         return call.toTextStreamResponse({ headers: { "Cache-Control": "no-cache, no-transform" } });
       },

@@ -3,9 +3,12 @@ import {
   freeRequestBody,
   hasImageContent,
   modelPlan,
+  modelPlanForTask,
   OPENROUTER_BASE_URL,
   OPENROUTER_MODEL,
   openRouterError,
+  parseTask,
+  TASKS,
   TEXT_MODELS,
   VISION_MODELS,
 } from "@/lib/ai/openrouter-config";
@@ -39,5 +42,31 @@ describe("OpenRouter free-only requests", () => {
   it("reports free quota exhaustion without a paid fallback", () => {
     expect(openRouterError(402)).toContain("Paid model use nahi hua");
     expect(openRouterError(429)).toContain("free limit");
+  });
+});
+
+describe("Per-task model switching", () => {
+  it("gives every task a free-only chain with the free router as catch-all", () => {
+    for (const task of TASKS) {
+      const plan = modelPlanForTask(task);
+      expect(plan.length).toBeGreaterThan(0);
+      expect(plan).toContain("openrouter/free");
+      for (const model of plan) expect(model === "openrouter/free" || model.endsWith(":free")).toBe(true);
+    }
+    // Page photos: the router leads so a vision-capable free model is chosen for the pages.
+    expect(modelPlanForTask("dpp")[0]).toBe("openrouter/free");
+  });
+
+  it("selects a different primary model for each task", () => {
+    const primaries = TASKS.map((task) => modelPlanForTask(task)[0]);
+    expect(new Set(primaries).size).toBe(TASKS.length);
+    expect(modelPlanForTask("qa")[0]).toBe("google/gemma-4-31b-it:free");
+    expect(modelPlanForTask("slides")[0]).toBe("nvidia/nemotron-3.5-lightning:free");
+  });
+
+  it("falls back to the doubt-solving chain for unknown task names", () => {
+    expect(modelPlanForTask("admin")).toEqual(modelPlanForTask("qa"));
+    expect(parseTask(undefined)).toBe("qa");
+    expect(parseTask("dpp")).toBe("dpp");
   });
 });
