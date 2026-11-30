@@ -336,17 +336,17 @@ export function DppPlayer({ dpp }: { dpp: StoredDpp }) {
             <>
               <p className="hint" style={{ marginTop: 6 }}>Mimi will use your attempt to show strong and weak topics, slow questions and the next practice plan.</p>
               <div className="row">
-                <button className="btn" onClick={requestAnalysis}><Sparkles size={16} aria-hidden="true" /> Analysis banao</button>
+                <button className="btn" onClick={requestAnalysis}><Sparkles size={16} aria-hidden="true" /> Create analysis</button>
               </div>
             </>
           )}
           {analysis.status === "loading" && (
-            <p className="hint" role="status" style={{ marginTop: 8 }}><Loader2 size={14} className="spin" aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} /> Mimi analysis bana rahi hai...</p>
+            <p className="hint" role="status" style={{ marginTop: 8 }}><Loader2 size={14} className="spin" aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px" }} /> Mimi is creating the analysis...</p>
           )}
           {analysis.status === "error" && (
             <>
               <p className="err" role="alert" style={{ marginTop: 8 }}>{analysis.error}</p>
-              <div className="row"><button className="btn o" onClick={requestAnalysis}>Dobara try karo</button></div>
+              <div className="row"><button className="btn o" onClick={requestAnalysis}>Try again</button></div>
             </>
           )}
           {an && (
