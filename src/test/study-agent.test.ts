@@ -51,6 +51,21 @@ describe("Study agent guardrails", () => {
   });
 });
 
+describe("Dynamic task-based model selection", () => {
+  it("returns the task chain instead of one hardcoded model", () => {
+    expect(getModelForTask("dpp")).toEqual(["openrouter/free", "nvidia/nemotron-3.5-super-vl:free"]);
+    expect(getModelForTask("qa")).not.toEqual(getModelForTask("dpp"));
+    expect(getModelForTask("unknown-task")).toEqual(getModelForTask("qa"));
+  });
+
+  it("maps a request to the right task", () => {
+    expect(taskForRequest("quiz", "give me a quiz")).toBe("qa");
+    expect(taskForRequest("chat", "teach this topic with slides")).toBe("slides");
+    expect(taskForRequest("chat", "animate projectile motion for me")).toBe("animation");
+    expect(taskForRequest("chat", "explain Newton's second law")).toBe("qa");
+  });
+});
+
 type QuizItem = { q: string; opts: Record<string, string>; ans: string; why: string };
 let parseQuiz: (text: string) => QuizItem[];
 

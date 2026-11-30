@@ -44,3 +44,27 @@ describe("OpenRouter free-only requests", () => {
     expect(openRouterError(429)).toContain("free limit");
   });
 });
+
+describe("Per-task model switching", () => {
+  it("gives every task a free-only chain that ends with the live free router", () => {
+    for (const task of TASKS) {
+      const plan = modelPlanForTask(task);
+      expect(plan.length).toBeGreaterThan(0);
+      expect(plan.at(-1)).toBe("openrouter/free");
+      for (const model of plan) expect(model === "openrouter/free" || model.endsWith(":free")).toBe(true);
+    }
+  });
+
+  it("selects a different primary model for each task", () => {
+    const primaries = TASKS.map((task) => modelPlanForTask(task)[0]);
+    expect(new Set(primaries).size).toBe(TASKS.length);
+    expect(modelPlanForTask("qa")[0]).toBe("google/gemma-4-31b-it:free");
+    expect(modelPlanForTask("slides")[0]).toBe("nvidia/nemotron-3.5-lightning:free");
+  });
+
+  it("falls back to the doubt-solving chain for unknown task names", () => {
+    expect(modelPlanForTask("admin")).toEqual(modelPlanForTask("qa"));
+    expect(parseTask(undefined)).toBe("qa");
+    expect(parseTask("dpp")).toBe("dpp");
+  });
+});
