@@ -15,6 +15,8 @@ import { Route as MimiRouteImport } from './routes/mimi'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDppRouteImport } from './routes/api/dpp'
+import { Route as ApiDppTasksRouteImport } from './routes/api/dpp.tasks'
+import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +48,16 @@ const ApiDppRoute = ApiDppRouteImport.update({
   path: '/api/dpp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDppTasksRoute = ApiDppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => ApiDppRoute,
+} as any)
+const ApiDppTasksIdRoute = ApiDppTasksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiDppTasksRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,7 +65,9 @@ export interface FileRoutesByFullPath {
   '/mimi': typeof MimiRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/dpp': typeof ApiDppRoute
+  '/api/dpp': typeof ApiDppRouteWithChildren
+  '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,7 +75,9 @@ export interface FileRoutesByTo {
   '/mimi': typeof MimiRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/dpp': typeof ApiDppRoute
+  '/api/dpp': typeof ApiDppRouteWithChildren
+  '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,14 +86,31 @@ export interface FileRoutesById {
   '/mimi': typeof MimiRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/dpp': typeof ApiDppRoute
+  '/api/dpp': typeof ApiDppRouteWithChildren
+  '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/create-dpp' | '/mimi' | '/api/ask' | '/api/chat' | '/api/dpp'
+    | '/'
+    | '/create-dpp'
+    | '/mimi'
+    | '/api/ask'
+    | '/api/chat'
+    | '/api/dpp'
+    | '/api/dpp/tasks'
+    | '/api/dpp/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create-dpp' | '/mimi' | '/api/ask' | '/api/chat' | '/api/dpp'
+  to:
+    | '/'
+    | '/create-dpp'
+    | '/mimi'
+    | '/api/ask'
+    | '/api/chat'
+    | '/api/dpp'
+    | '/api/dpp/tasks'
+    | '/api/dpp/tasks/$id'
   id:
     | '__root__'
     | '/'
@@ -86,6 +119,8 @@ export interface FileRouteTypes {
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
+    | '/api/dpp/tasks'
+    | '/api/dpp/tasks/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,7 +129,7 @@ export interface RootRouteChildren {
   MimiRoute: typeof MimiRoute
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
-  ApiDppRoute: typeof ApiDppRoute
+  ApiDppRoute: typeof ApiDppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -141,8 +176,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/dpp/tasks': {
+      id: '/api/dpp/tasks'
+      path: '/tasks'
+      fullPath: '/api/dpp/tasks'
+      preLoaderRoute: typeof ApiDppTasksRouteImport
+      parentRoute: typeof ApiDppRoute
+    }
+    '/api/dpp/tasks/$id': {
+      id: '/api/dpp/tasks/$id'
+      path: '/$id'
+      fullPath: '/api/dpp/tasks/$id'
+      preLoaderRoute: typeof ApiDppTasksIdRouteImport
+      parentRoute: typeof ApiDppTasksRoute
+    }
   }
 }
+
+interface ApiDppTasksRouteChildren {
+  ApiDppTasksIdRoute: typeof ApiDppTasksIdRoute
+}
+
+const ApiDppTasksRouteChildren: ApiDppTasksRouteChildren = {
+  ApiDppTasksIdRoute: ApiDppTasksIdRoute,
+}
+
+const ApiDppTasksRouteWithChildren = ApiDppTasksRoute._addFileChildren(
+  ApiDppTasksRouteChildren,
+)
+
+interface ApiDppRouteChildren {
+  ApiDppTasksRoute: typeof ApiDppTasksRouteWithChildren
+}
+
+const ApiDppRouteChildren: ApiDppRouteChildren = {
+  ApiDppTasksRoute: ApiDppTasksRouteWithChildren,
+}
+
+const ApiDppRouteWithChildren =
+  ApiDppRoute._addFileChildren(ApiDppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -150,7 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   MimiRoute: MimiRoute,
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
-  ApiDppRoute: ApiDppRoute,
+  ApiDppRoute: ApiDppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
