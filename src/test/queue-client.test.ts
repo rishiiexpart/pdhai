@@ -85,7 +85,9 @@ describe("pollDppTask", () => {
   });
 
   it("gives up when the task never settles", async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(task("running")));
+    // A fresh Response per call: reusing one instance makes the second poll throw
+    // "Body is unusable" instead of exercising the timeout branch.
+    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse(task("running")));
     await expect(pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 })).rejects.toThrow(/longer than expected/);
   });
 
