@@ -120,6 +120,34 @@
     .ask-row { display:flex; gap:8px; }
     .ask-row textarea { flex:1; resize:none; border-radius:10px; border:1px solid var(--line); background:var(--bg); padding:8px 10px; }
     .send-btn { border:0; border-radius:10px; padding:0 16px; font-weight:700; background:var(--accent); color:var(--on-accent); }
+    .mic-btn {
+      width:44px; height:44px; flex:0 0 auto; align-self:center;
+      border-radius:50%; border:1px solid var(--line); background:var(--surface2); color:var(--fg);
+      font-size:1.05rem; line-height:1; padding:0;
+      display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; touch-action:manipulation;
+      transition:transform .15s, border-color .15s, background .15s;
+    }
+    .mic-btn:hover { border-color:var(--accent); }
+    .mic-btn:active { transform:scale(.92); }
+    .mic-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .mic-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .mic-btn.recording {
+      background:#ef4444; color:#fff; border-color:#f87171;
+      animation:mic-pulse 1.2s infinite alternate;
+    }
+    @keyframes mic-pulse {
+      from { box-shadow:0 0 0 0 rgba(239,68,68,.7); }
+      to { box-shadow:0 0 0 12px rgba(239,68,68,0); }
+    }
+    .voice-toggle-btn {
+      display:inline-flex; align-items:center; gap:4px;
+      margin-top:8px; padding:5px 10px; border-radius:999px;
+      border:1px solid var(--line); background:var(--surface); color:var(--muted);
+      font-size:.82rem; font-weight:600; cursor:pointer; touch-action:manipulation;
+    }
+    .voice-toggle-btn:hover { color:var(--fg); border-color:var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .mic-btn.recording { animation:none; } }
     .drawer .chat { flex:1 1 auto; min-height:0; }
     .chips { display:flex; gap:8px; overflow-x:auto; flex-shrink:0; padding-bottom:2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
     .chips::-webkit-scrollbar { display:none; }
@@ -292,6 +320,7 @@
     </div>
     <form class="ask-row" id="askForm">
       <textarea id="askInput" aria-label="Ask Mimi" rows="2" placeholder="Type your doubt (English or Hinglish)..."></textarea>
+      <button id="mimiMicBtn" type="button" class="mic-btn" title="Speak your doubt" aria-label="Voice input">🎙️</button>
       <button class="send-btn" type="submit">Send</button>
     </form>
   </section>
@@ -313,6 +342,7 @@
     <div class="st-sub" id="stSpeech">Mimi: "One second, preparing the lesson…"</div>
     <form class="ask-row" id="stDoubt" hidden>
       <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="What didn't you understand? Write it here…"></textarea>
+      <button id="stDoubtMicBtn" type="button" class="mic-btn" title="Speak doubt" aria-label="Voice input">🎙️</button>
       <button class="send-btn" type="submit">Ask</button>
     </form>
     <div class="st-nav">
@@ -1556,13 +1586,13 @@
       const sl = ST.slides[ST.i]; if (!sl || ST.busy) return;
       $('#stDoubtIn').value = '';
       ST.busy = true; stControls(); const requestId = ST.requestId;
-      $('#stDoubt button').disabled = true;
+      $('#stDoubt .send-btn').disabled = true;
       $('#stSpeech').innerHTML = mimiThinkingHtml('Mimi is thinking…', 'Analyzing your doubt');
       try {
         const ans = await askMimi([{ role: 'user', content: `I am studying the slide "${sl.title}" of topic "${ST.topic}" in "${S.ch}". Doubt: ${q}. Explain in 3-4 lines in very simple language.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
         if (requestId === ST.requestId) stSpeak(ans);
       } catch (err) { if (requestId === ST.requestId) $('#stSpeech').textContent = err.message; }
-      finally { if (requestId === ST.requestId) { ST.busy = false; stControls(); } $('#stDoubt button').disabled = false; }
+      finally { if (requestId === ST.requestId) { ST.busy = false; stControls(); } $('#stDoubt .send-btn').disabled = false; }
     };
     function closeMimi(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -1709,6 +1739,7 @@
               a.append(pb);
             }
           }
+          if (full && full.trim()) appendListen(a, full);
           chat.scrollTop = chat.scrollHeight;
         })
         .catch(err => { if (mode === 'chat') mimiHistory.pop(); a.textContent = '⚠ ' + err.message; })
@@ -1739,6 +1770,102 @@
       inp.value = '';
       runMimi(v, mimiMode);
     };
+
+    // ---- Voice 1: speech-to-text input + Mimi readout (Web Speech API, free) ----
+    function speakMimiText(text, btn) {
+      if (!('speechSynthesis' in window)) return;
+      const wasSpeaking = btn && btn.dataset.speaking === '1';
+      speechSynthesis.cancel();
+      if (btn) { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; }
+      if (wasSpeaking) return;
+      const clean = String(text)
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/[*#_`~>]+/g, '')
+        .replace(/\$\$?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
+      u.rate = 0.98; u.pitch = 1.1;
+      if (btn) {
+        u.onend = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
+        u.onerror = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
+        btn.dataset.speaking = '1'; btn.textContent = '⏹ Stop';
+      }
+      speechSynthesis.speak(u);
+    }
+
+    function appendListen(box, text) {
+      if (!('speechSynthesis' in window)) return;
+      const b = el('button', 'voice-toggle-btn', '🔊 Listen');
+      b.type = 'button';
+      b.title = 'Read Mimi\u2019s answer aloud';
+      b.setAttribute('aria-label', 'Listen to Mimi\u2019s answer');
+      b.onclick = () => speakMimiText(text, b);
+      box.appendChild(b);
+    }
+
+    function setupVoiceInput(btnId, textareaId) {
+      const btn = document.getElementById(btnId);
+      const ta = document.getElementById(textareaId);
+      if (!btn || !ta) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btn.disabled = true;
+        btn.title = 'Voice input is not supported in this browser';
+        btn.onclick = () => alert('Voice input is not supported in this browser. Please use Chrome or Edge, or type your doubt.');
+        return;
+      }
+      const rec = new SR();
+      rec.continuous = false;
+      rec.interimResults = false;
+      const originalPlaceholder = ta.placeholder;
+      let listening = false;
+      let hintTimer = 0;
+      const reset = () => {
+        listening = false;
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️';
+        ta.placeholder = originalPlaceholder;
+      };
+      const hint = msg => {
+        clearTimeout(hintTimer);
+        ta.placeholder = msg;
+        hintTimer = setTimeout(() => { ta.placeholder = originalPlaceholder; }, 4000);
+      };
+      btn.onclick = () => {
+        if (listening) { try { rec.stop(); } catch (_) {} return; }
+        rec.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
+        try {
+          rec.start();
+          listening = true;
+          btn.classList.add('recording');
+          btn.textContent = '⏹️';
+          ta.placeholder = 'Listening… speak now (English / Hinglish)';
+        } catch (e) {
+          reset();
+          hint('Mic is busy — tap the mic again.');
+        }
+      };
+      rec.onresult = e => {
+        const transcript = (e.results[0][0].transcript || '').trim();
+        if (!transcript) return;
+        ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + transcript;
+        ta.focus({ preventScroll: true });
+      };
+      rec.onerror = e => {
+        const err = e && e.error;
+        reset();
+        if (err === 'not-allowed' || err === 'service-not-allowed') hint('Microphone blocked — allow mic access in your browser settings.');
+        else if (err === 'no-speech') hint('No speech heard — tap the mic and try again.');
+        else if (err === 'network') hint('Voice needs a network connection. Please try again.');
+      };
+      rec.onend = reset;
+    }
+
+    setupVoiceInput('mimiMicBtn', 'askInput');
+    setupVoiceInput('stDoubtMicBtn', 'stDoubtIn');
 
     render();
   </script>
