@@ -17,6 +17,10 @@ export type DppQuestion = {
   note: string;
   cn: string;
   kp: string;
+  questionText?: string;
+  options?: string[];
+  hasDiagram?: boolean;
+  cacheTicket?: string;
 };
 
 export type BatchResult = {
@@ -35,7 +39,7 @@ export type MergedDpp = {
   questions: DppQuestion[];
 };
 
-export type SolutionItem = { i: number; ownSolution: string; cn: string; kp: string; k: string; a: number[] };
+export type SolutionItem = { i: number; ownSolution: string; cn: string; kp: string; k: string; a: number[]; questionText?: string; options?: string[]; hasDiagram?: boolean };
 
 export type AnalysisResult = {
   summary: string;
@@ -53,7 +57,8 @@ type LooseKey =
   | "x" | "y" | "w" | "h" | "title" | "sub" | "sections" | "prim" | "questions" | "page" | "bbox" | "p" | "n" | "t"
   | "a" | "k" | "src" | "fig_bbox" | "sol_page" | "sol_bbox" | "own_solution" | "note" | "cn" | "kp" | "i"
   | "solutions" | "summary" | "strong" | "weak" | "slow" | "careless" | "revise" | "practice";
-type Loose = Partial<Record<LooseKey, unknown>>;
+type IdentityKey = "question_text" | "options" | "has_diagram";
+type Loose = Partial<Record<LooseKey | IdentityKey, unknown>>;
 
 const isRecord = (v: unknown): v is Loose => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -160,6 +165,9 @@ export function normalizeBatch(raw: unknown, pageCount: number): BatchResult | n
       note: str(item.note, 1200).trim(),
       cn: str(item.cn, 2500).trim(),
       kp: str(item.kp, 1200).trim(),
+      questionText: str(item.question_text).trim(),
+      options: Array.isArray(item.options) ? item.options.map(s => str(s, 1200)) : [],
+      hasDiagram: item.has_diagram !== false || !!normalizeBbox(item.fig_bbox),
     });
   }
 
@@ -179,6 +187,9 @@ export function normalizeSolutions(raw: unknown): SolutionItem[] | null {
       kp: str(item.kp, 1200).trim(),
       k: str(item.k, 40).trim(),
       a: toAnswerNumbers(item.a),
+      questionText: str(item.question_text).trim(),
+      options: Array.isArray(item.options) ? item.options.map(s => str(s, 1200)) : [],
+      hasDiagram: item.has_diagram !== false,
     });
   }
   return out;

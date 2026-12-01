@@ -246,6 +246,7 @@
       <button class="send-btn" id="stNext" type="button" style="padding:10px">Next →</button>
     </div>
     <button class="pill" id="stAsk" type="button">💬 Doubt</button>
+    <button class="pill" id="stReset" type="button">↻ Re-explain</button>
     <button class="tab-btn" id="stRetry" type="button" hidden>↻ Try again</button>
   </section>
 
@@ -1032,6 +1033,7 @@
       $('#stNext').disabled = ST.busy || !ST.slides.length;
       $('#stNext').textContent = ST.i === ST.slides.length - 1 ? '✓ Topics' : 'Agla →';
       $('#stAsk').disabled = ST.busy || !ST.slides.length;
+      $('#stReset').disabled = ST.busy || !ST.slides.length;
       $('#stRetry').hidden = true;
     }
     function stShow() {
@@ -1058,7 +1060,42 @@
       const level = S.exam === 'board' ? `${S.board.toUpperCase()} Class ${S.cls}, ${S.stream}` : (S.exam || 'board').toUpperCase();
       return `Teach ONLY the topic "${topic}" from chapter "${S.ch}" in ${S.sub.name} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: explain the concept, work through a concrete example step by step, then consolidate with a misconception and takeaway. Be concise but complete. Each slide must have 2-4 short points and 2-3 spoken sentences. Use plain-text formulas and units where relevant. Follow this exact plain-text format for every slide, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <short points or formula>\nSAY: <spoken explanation>`;
     }
-    async function teachTopic(topic) {
+    function lessonContext(topic) {
+      return { exam: S.exam, board: S.board, cls: S.cls == null ? null : String(S.cls), stream: S.stream, subject: S.sub.name, chapter: S.ch, topic, lang: S.lang };
+    }
+    function personalLessonKey(context) {
+      return 'padhai-personal-v1:' + JSON.stringify([context.exam, context.exam === 'board' ? context.board : null, context.exam === 'board' ? context.cls : null, context.exam === 'board' ? context.stream : null, context.subject, context.chapter, context.topic, context.lang]);
+    }
+    async function loadTopicLesson(context, personal, signal) {
+      const key = personalLessonKey(context);
+      if (!personal) {
+        const local = lsGet(key, null);
+        if (local?.text) { try { parseSlides(local.text); return local.text; } catch (_) {} }
+      }
+      const deadline = Date.now() + 330000;
+      while (Date.now() < deadline) {
+        const res = await fetch('/api/public/lesson', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context, personal }), signal });
+        const data = await res.json();
+        if (res.status === 202 && data.pending) {
+          await new Promise((resolve, reject) => {
+            const cancel = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
+            const timer = setTimeout(() => { signal.removeEventListener('abort', cancel); resolve(); }, 2000);
+            signal.addEventListener('abort', cancel, { once: true });
+            if (signal.aborted) cancel();
+          });
+          continue;
+        }
+        if (!res.ok || typeof data.text !== 'string') throw new Error(data.error || 'Mimi could not prepare the topic. Please try again.');
+        parseSlides(data.text);
+        if (personal) {
+          try { localStorage.setItem(key, JSON.stringify({ text: data.text })); }
+          catch (_) { $('#stSpeech').textContent = 'This personal lesson could not be saved in this browser.'; }
+        }
+        return data.text;
+      }
+      throw new Error('The lesson is still being prepared. Please try again shortly.');
+    }
+    async function teachTopic(topic, personal = false) {
       ST.controller?.abort();
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       ST.controller = new AbortController();
@@ -1072,7 +1109,7 @@
       $('#stSpeech').textContent = 'Mimi: "One second, preparing the topic…"';
       stControls();
       try {
-        const full = await askMimi([{ role: 'user', content: topicPrompt(topic) }], () => {}, null, ST.controller.signal);
+        const full = await loadTopicLesson(lessonContext(topic), personal, ST.controller.signal);
         if (requestId !== ST.requestId) return;
         ST.slides = parseSlides(full); ST.busy = false; stShow();
       } catch (e) {
@@ -1379,6 +1416,7 @@
     $('#stNext').onclick = () => { if (ST.busy || !ST.slides.length) return; if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } else stClose(); };
     $('#stAsk').onclick = stOpenDoubt;
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
+    $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
     $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
     (() => {

@@ -10,3 +10,7 @@
 - [ ] Build 1: Har chapter mein 4–6 asli topics aur topic par 2–3 text + voice slides
 - [ ] Build 1: Topic, doubt, tests aur phone/desktop flow jaanchkar save karna
 - [x] Design 1: blue/white theme, Home button, movable Ask Mimi, row layout, progress + analysis, resume card, streak
+- [ ] Build 2: shared topic master, browser-only personal re-explanation, in-slide doubts
+- [ ] Build 2: question-level shared solution reuse with safe exact matching
+- [ ] Saved DPP: diagnose missing entries, repair local listing and save failures, verify reload
+- [ ] Build 2: concrete cache/isolation tests and real lesson/DPP checks

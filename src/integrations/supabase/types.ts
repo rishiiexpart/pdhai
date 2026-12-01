@@ -14,13 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      question_solutions: {
+        Row: {
+          cache_key: string
+          created_at: string
+          lease_token: string | null
+          lease_until: string | null
+          payload: Json | null
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          payload?: Json | null
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          payload?: Json | null
+        }
+        Relationships: []
+      }
+      topic_lessons: {
+        Row: {
+          cache_key: string
+          created_at: string
+          lease_token: string | null
+          lease_until: string | null
+          payload: Json | null
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          payload?: Json | null
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          payload?: Json | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_learning_cache: {
+        Args: { p_key: string; p_kind: string; p_token: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

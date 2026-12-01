@@ -16,6 +16,7 @@ import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDppRouteImport } from './routes/api/dpp'
 import { Route as ApiDppTasksRouteImport } from './routes/api/dpp.tasks'
+import { Route as ApiPublicLessonRouteImport } from './routes/api/public/lesson'
 import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const ApiDppTasksRoute = ApiDppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => ApiDppRoute,
 } as any)
+const ApiPublicLessonRoute = ApiPublicLessonRouteImport.update({
+  id: '/api/public/lesson',
+  path: '/api/public/lesson',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDppTasksIdRoute = ApiDppTasksIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
   fileRoutesById: FileRoutesById
 }
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDppRoute: typeof ApiDppRouteWithChildren
+  ApiPublicLessonRoute: typeof ApiPublicLessonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDppTasksRouteImport
       parentRoute: typeof ApiDppRoute
     }
+    '/api/public/lesson': {
+      id: '/api/public/lesson'
+      path: '/api/public/lesson'
+      fullPath: '/api/public/lesson'
+      preLoaderRoute: typeof ApiPublicLessonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/dpp/tasks/$id': {
       id: '/api/dpp/tasks/$id'
       path: '/$id'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDppRoute: ApiDppRouteWithChildren,
+  ApiPublicLessonRoute: ApiPublicLessonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
