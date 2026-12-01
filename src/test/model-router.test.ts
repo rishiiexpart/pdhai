@@ -183,7 +183,7 @@ describe("sequential routing", () => {
     const caller: ModelCaller = async (input) => {
       tried.push(input.model);
       if (input.model === "gemini-3.8-flash") return fail(404);
-      if (input.model === "nemotron-3-ultra-550b-a55b") return fail(404);
+      if (input.model === "nvidia/nemotron-3-ultra-550b-a55b:free") return fail(404);
       return ok("a valid answer");
     };
 
@@ -195,7 +195,11 @@ describe("sequential routing", () => {
     });
 
     expect(result).not.toBeInstanceOf(Response);
-    expect(tried).toEqual(["gemini-3.8-flash", "nemotron-3-ultra-550b-a55b", "ernie-5.5-flash-preview"]);
+    expect(tried).toEqual([
+      "gemini-3.8-flash",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "baidu/ernie-5.5-flash-preview:free",
+    ]);
     expect(modelOf(result)).toBe("openrouter:baidu/ernie-5.5-flash-preview:free");
   });
 
@@ -301,8 +305,10 @@ describe("sequential routing", () => {
   });
 
   it("survives a provider that throws and still reaches a working model", async () => {
+    // A throwing provider cools its KEY, so a same-provider fallback is deliberately
+    // skipped for a moment; the chain must still recover through another provider.
     const caller: ModelCaller = async (input) => {
-      if (input.model === "gemini-3.8-flash") throw new Error("socket hang up");
+      if (input.provider === "gemini") throw new Error("socket hang up");
       return ok("recovered");
     };
 
@@ -310,11 +316,11 @@ describe("sequential routing", () => {
       ...OPTIONS,
       env: ENV,
       caller,
-      models: ["gemini:gemini-3.8-flash", "gemini:gemini-3.6-flash"],
+      models: ["gemini:gemini-3.8-flash", "openrouter:google/gemma-4-31b-it:free"],
     });
 
     expect(result).not.toBeInstanceOf(Response);
-    expect(modelOf(result)).toBe("gemini:gemini-3.6-flash");
+    expect(modelOf(result)).toBe("openrouter:google/gemma-4-31b-it:free");
   });
 });
 
