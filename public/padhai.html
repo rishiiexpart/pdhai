@@ -192,6 +192,81 @@
     .an-sheet { position:fixed; left:0; right:0; bottom:0; z-index:36; max-height:80vh; overflow:auto; background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:16px 16px 24px; max-width:760px; margin:0 auto; }
     .an-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; }
     .an-sub { margin:10px 0; } .an-sub .prog-top { font-size:.84rem; }
+    /* Animated Mimi thinking mascot (pure inline SVG + CSS, no external assets) */
+    .mimi-thinking-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 14px;
+      margin: 8px 0;
+      white-space: normal;
+      animation: mimiFadeIn 0.3s ease;
+    }
+    .mimi-avatar-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      animation: mimiFloat 2.4s ease-in-out infinite;
+    }
+    .mimi-avatar-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 2px 6px rgba(59,130,246,0.35));
+    }
+    .mimi-think-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .mimi-think-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent, #3b82f6);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mimi-think-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .mimi-think-dots span {
+      width: 5px;
+      height: 5px;
+      background: var(--accent, #3b82f6);
+      border-radius: 50%;
+      animation: mimiDot 1.2s infinite ease-in-out;
+    }
+    .mimi-think-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .mimi-think-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    .mimi-think-sub {
+      font-size: 11px;
+      color: var(--muted, #94a3b8);
+    }
+
+    @keyframes mimiFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes mimiDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+    @keyframes mimiFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mimi-thinking-card, .mimi-avatar-wrap, .mimi-think-dots span { animation: none; }
+    }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -954,6 +1029,44 @@
       return n;
     }
 
+    function mimiEscape(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /** Animated Chibi Mimi mascot (pure inline SVG + CSS) shown for every "thinking" state. */
+    function mimiThinkingHtml(text, sub) {
+      const title = mimiEscape(text == null ? 'Mimi is thinking…' : text);
+      const subtitle = mimiEscape(sub == null ? 'Kota mentor mode on' : sub);
+      return `<div class="mimi-thinking-card">
+  <div class="mimi-avatar-wrap">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimi is thinking">
+      <circle cx="32" cy="32" r="22" fill="#3B82F6"/>
+      <circle cx="32" cy="32" r="19" fill="#1E293B"/>
+      <ellipse cx="25" cy="30" rx="3" ry="4.5" fill="#38BDF8">
+        <animate attributeName="ry" values="4.5;0.5;4.5" dur="3s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="39" cy="30" rx="3" ry="4.5" fill="#38BDF8">
+        <animate attributeName="ry" values="4.5;0.5;4.5" dur="3s" repeatCount="indefinite"/>
+      </ellipse>
+      <circle cx="21" cy="35" r="2" fill="#F43F5E" opacity="0.6"/>
+      <circle cx="43" cy="35" r="2" fill="#F43F5E" opacity="0.6"/>
+      <path d="M28 36 Q32 39 36 36" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M12 32 A20 20 0 0 1 52 32" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="27" width="5" height="10" rx="2.5" fill="#60A5FA"/>
+      <rect x="50" y="27" width="5" height="10" rx="2.5" fill="#60A5FA"/>
+      <line x1="32" y1="12" x2="32" y2="6" stroke="#60A5FA" stroke-width="2"/>
+      <circle cx="32" cy="5" r="3" fill="#F59E0B">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+  <div class="mimi-think-msg">
+    <div class="mimi-think-title"><span>${title}</span><span class="mimi-think-dots"><span></span><span></span><span></span></span></div>
+    <div class="mimi-think-sub">${subtitle}</div>
+  </div>
+</div>`;
+    }
+
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', S.theme);
       document.documentElement.setAttribute('data-exam', S.exam || 'neet');
@@ -1068,7 +1181,7 @@
       bumpStreak();
       $('#stage').hidden = false; $('#stDoubt').hidden = true;
       $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
-      $('#stBody').textContent = 'Mimi is preparing the lesson…';
+      $('#stBody').innerHTML = mimiThinkingHtml('Mimi is crafting your 3 slides…', 'Curating NCERT & Kota notes');
       $('#stSpeech').textContent = 'Mimi: "One second, preparing the topic…"';
       stControls();
       try {
@@ -1309,7 +1422,8 @@
           const badge = el('span', 'badge', S.lang === 'hinglish' ? 'Mimi · Hinglish' : 'Mimi · English');
           const head = el('div', null, baseQ + (attachedFileName ? ` [File: ${attachedFileName}]` : ''));
           head.style.cssText = 'font-weight:600;margin-bottom:6px';
-          const body = el('div', null, 'Mimi is thinking…'); body.style.whiteSpace = 'pre-wrap';
+          const body = el('div'); body.style.whiteSpace = 'pre-wrap';
+          body.innerHTML = mimiThinkingHtml('Mimi is solving step-by-step…', 'Checking formulas & units');
           out.append(badge, head, body);
           btn.disabled = true;
           try {
@@ -1405,7 +1519,7 @@
       $('#stDoubtIn').value = '';
       ST.busy = true; stControls(); const requestId = ST.requestId;
       $('#stDoubt button').disabled = true;
-      $('#stSpeech').textContent = 'Mimi is thinking…';
+      $('#stSpeech').innerHTML = mimiThinkingHtml('Mimi is thinking…', 'Analyzing your doubt');
       try {
         const ans = await askMimi([{ role: 'user', content: `I am studying the slide "${sl.title}" of topic "${ST.topic}" in "${S.ch}". Doubt: ${q}. Explain in 3-4 lines in very simple language.` }], t => { if (requestId === ST.requestId) $('#stSpeech').textContent = 'Mimi: "' + t + '"'; }, null, ST.controller?.signal);
         if (requestId === ST.requestId) stSpeak(ans);
@@ -1525,7 +1639,11 @@
       if (mimiBusy) return;
       const chat = $('#chat'), inp = $('#askInput');
       const cfg = AGENT_MODES[mode];
-      const a = el('div', 'msg a', mode === 'quiz' ? 'Mimi is creating the quiz…' : 'Mimi is thinking…');
+      const a = el('div', 'msg a');
+      a.innerHTML = mimiThinkingHtml(
+        mode === 'quiz' ? 'Mimi is creating the quiz…' : 'Mimi is thinking…',
+        mode === 'chat' ? 'Analyzing your doubt' : mode === 'quiz' ? 'Building a 3-question quiz' : 'Kota mentor mode on'
+      );
       if (mode === 'chat') a.style.whiteSpace = 'pre-wrap';
       chat.append(el('div', 'msg u', cfg ? cfg.label + ': ' + text : text), a);
       chat.scrollTop = chat.scrollHeight;
