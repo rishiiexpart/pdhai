@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
-import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
 
 const INSTRUCTIONS =
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/chat")({
           ? "Reply naturally in Hinglish (Hindi in Roman script mixed with English), matching the student's Hindi/Hinglish question."
           : "Reply entirely in clear, simple English.";
         const messages = await convertToModelMessages(history);
-        const call = await createOpenRouterCall(request, messages, `${INSTRUCTIONS}\n${language}`);
+        const call = await routeModelCall(request, messages, `${INSTRUCTIONS}\n${language}`, { task: "mimi_chat" });
         if (call instanceof Response) return call;
         return call.toUIMessageStreamResponse({ onError: () => "Mimi can't respond right now. Please try again." });
       },

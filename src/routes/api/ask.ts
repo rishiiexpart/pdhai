@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
-import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
-import { buildSystemPrompt, getModelForTask, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter, taskForRequest } from "@/lib/ai/study-agent";
+import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
 
 type AskBody = {
   messages?: { role: "user" | "assistant"; content: string }[];
@@ -61,12 +61,12 @@ export const Route = createFileRoute("/api/ask")({
         }
         const mode = parseMode(body.mode);
         const instructions = buildSystemPrompt({ mode, hinglish, chapter: sanitizeChapter(body.chapter) });
-        // Dynamic switching: the task (qa / slides / animation) decides the ordered model chain.
-        const models = getModelForTask(taskForRequest(mode, last));
-
-        const call = await createOpenRouterCall(request, messages, instructions, { models });
+        // The router walks the full mimi_chat chain; keys and rotation stay inside it.
+        const call = await routeModelCall(request, messages, instructions, { task: "mimi_chat" });
         if (call instanceof Response) return call;
-        return call.toTextStreamResponse({ headers: { "Cache-Control": "no-cache, no-transform" } });
+        return call.toTextStreamResponse({
+          headers: { "Cache-Control": "no-cache, no-transform", "X-Mimi-Model": modelOf(call) },
+        });
       },
     },
   },
