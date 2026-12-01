@@ -24,9 +24,10 @@ export async function streamWithOpenRouter(request: ProviderRequest): Promise<Pr
     baseURL: OPENROUTER_BASE_URL,
     apiKey: request.apiKey,
     fetch: async (input, init) => {
-      const body = typeof init?.body === "string" ? freeRequestBody(init.body, request.model) : init?.body;
+      const options: RequestInit = { ...init };
+      if (typeof options.body === "string") options.body = freeRequestBody(options.body, request.model);
       try {
-        const response = await fetch(input, { ...init, body });
+        const response = await fetch(input, options);
         settle(response.status);
         return response;
       } catch (error) {

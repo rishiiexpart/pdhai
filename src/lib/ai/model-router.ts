@@ -274,7 +274,7 @@ export type RaceMode = "sequential" | "parallel_all";
 
 /** RACE_MODE defaults to sequential; anything else is treated as sequential. */
 export function raceMode(env: EnvLike): RaceMode {
-  return (env.RACE_MODE ?? "").trim().toLowerCase() === "parallel_all" ? "parallel_all" : "sequential";
+  return (env["RACE_MODE"] ?? "").trim().toLowerCase() === "parallel_all" ? "parallel_all" : "sequential";
 }
 
 const cooldowns = new Map<string, number>();
@@ -312,7 +312,7 @@ export function modelOf(call: unknown): string {
 export type RouterOptions = {
   task?: RouterTask;
   /** Explicit override; prefixed or bare (bare means OpenRouter). */
-  models?: string[];
+  models?: readonly string[];
   maxOutputTokens?: number;
   timeoutMs?: number;
   /** Rejects a reply that parsed but is unusable, so the next model is tried. */
@@ -487,7 +487,7 @@ async function raceEveryModel(
   config: {
     maxOutputTokens: number;
     timeoutMs: number;
-    validate?: (text: string) => boolean;
+    validate?: ((text: string) => boolean) | undefined;
     caller: ModelCaller;
     now: () => number;
   },
