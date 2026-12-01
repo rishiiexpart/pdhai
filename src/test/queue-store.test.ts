@@ -89,8 +89,13 @@ describe("FileTaskStore", () => {
     const b = new FileTaskStore(dir);
     const [first, second] = await Promise.all([a.claimNext(), b.claimNext()]);
 
-    expect(first).not.toBeNull();
-    expect(second).toBeNull();
+    // `claimNext` decides the winner with an "wx" lock file, so which claimer wins is
+    // arbitrary I/O interleaving. Assert the invariant that matters: exactly one of the
+    // two gets the task, it is marked running, and its attempt is counted once.
+    const claimed = [first, second].filter((task) => task !== null);
+    expect(claimed).toHaveLength(1);
+    expect(claimed[0]?.status).toBe("running");
+    expect(claimed[0]?.attempts).toBe(1);
   });
 
   it("makes a requeued task claimable again", async () => {
