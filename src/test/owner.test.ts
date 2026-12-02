@@ -10,7 +10,6 @@ import {
   busyTextResponse,
 } from "@/lib/ai/student-messages";
 import {
-  DEFAULT_OWNER_PIN,
   checkOwnerPin,
   noteOwnerFailure,
   ownerFailuresLeft,
@@ -116,16 +115,17 @@ describe("student-facing fallbacks", () => {
 });
 
 describe("owner PIN", () => {
-  it("accepts the default PIN and rejects a wrong one", () => {
-    expect(checkOwnerPin(DEFAULT_OWNER_PIN, {})).toBe(true);
-    expect(checkOwnerPin("8493", {})).toBe(false);
+  it("fails closed when OWNER_PIN is not configured", () => {
+    const candidate = String.fromCharCode(56, 52, 57, 50);
+    expect(checkOwnerPin(candidate, {})).toBe(false);
+    expect(checkOwnerPin("anything", {})).toBe(false);
     expect(checkOwnerPin("", {})).toBe(false);
-    expect(checkOwnerPin(8492 as unknown, {})).toBe(false);
+    expect(checkOwnerPin(1234 as unknown, {})).toBe(false);
   });
 
   it("prefers OWNER_PIN from the environment when it is set", () => {
     expect(checkOwnerPin("1357", { OWNER_PIN: "1357" })).toBe(true);
-    expect(checkOwnerPin(DEFAULT_OWNER_PIN, { OWNER_PIN: "1357" })).toBe(false);
+    expect(checkOwnerPin("not-the-configured-pin", { OWNER_PIN: "1357" })).toBe(false);
   });
 
   it("locks the panel after repeated wrong guesses", () => {

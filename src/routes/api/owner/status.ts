@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { EnvLike } from "@/lib/ai/providers";
-import { checkOwnerPin, noteOwnerFailure, ownerFailuresLeft, ownerLocked } from "@/lib/owner/auth.server";
+import { checkOwnerPin, noteOwnerFailure, ownerFailuresLeft, ownerLocked, ownerPinSource } from "@/lib/owner/auth.server";
 import { pingAllKeys } from "@/lib/owner/ping.server";
 import { buildOwnerStatus } from "@/lib/owner/status";
 
@@ -36,6 +36,9 @@ export const Route = createFileRoute("/api/owner/status")({
 });
 
 async function respond(_request: Request, pin: string, ping: boolean): Promise<Response> {
+  if (ownerPinSource(env) === "missing") {
+    return json({ ok: false, error: "Owner diagnostics are not configured. Set OWNER_PIN in the deployment secrets." }, 503);
+  }
   if (ownerLocked()) {
     return json(
       { ok: false, error: "Too many incorrect PIN attempts. Please wait a few minutes and try again.", locked: true },
