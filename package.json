@@ -18,7 +18,7 @@
   "overrides": {
     "rolldown": "1.2.1",
     "shell-quote": ">=1.11.0",
-    "cross-spawn": ">=7.1.0",
+    "cross-spawn": "^7.1.0",
     "ws": ">=8.23.0"
   },
   "dependencies": {
