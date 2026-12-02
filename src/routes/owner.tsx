@@ -234,8 +234,7 @@ function OwnerPage() {
             </section>
 
             <p className="text-xs text-slate-500">
-              PIN source: {status.pinSource === "OWNER_PIN" ? "OWNER_PIN environment variable" : "built-in default"}. Set{" "}
-              <code className="text-slate-400">OWNER_PIN</code> in Settings → Environment variables to change it.
+              PIN authentication: <code className="text-slate-400">OWNER_PIN</code> deployment secret.
             </p>
           </div>
         )}
