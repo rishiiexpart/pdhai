@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
 import { routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
-import { busyJsonResponse, busyMessageFor } from "@/lib/ai/student-messages";
+import { BUSY_DOUBT_MESSAGE, busyJsonResponse, busyMessageFor } from "@/lib/ai/student-messages";
 
 const INSTRUCTIONS =
   "You are Mimi, a friendly, concise AI assistant embedded in a website. Answer clearly, use short paragraphs and markdown lists when helpful.";
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/chat")({
           // Router exhausted every free model and key: a clean English line, never provider JSON.
           if (call instanceof Response) return busyJsonResponse(busyMessageFor(latestText));
           return call.toUIMessageStreamResponse({
-            onError: () => "Mimi is a bit busy right now. Please try again in a moment! ✨",
+            onError: () => BUSY_DOUBT_MESSAGE,
           });
         } catch {
           return busyJsonResponse(busyMessageFor(latestText));
