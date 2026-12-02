@@ -21,6 +21,8 @@ export type ProviderSpec = {
   keysEnv: string;
   /** Additional accepted variable names for the same provider. */
   keyAliases?: string[];
+  /** Extra numbered variables, matched case- and separator-insensitively. */
+  numberedAliases?: string[];
   vision: readonly string[];
   text: readonly string[];
 };
@@ -42,6 +44,10 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     keyEnv: "GEMINI_API_KEY",
     keysEnv: "GEMINI_API_KEYS",
     keyAliases: ["GOOGLE_API_KEY"],
+    // Gemini's free tier is metered per key, so several keys are normal. Both the
+    // `API_KEY1_GEMINI` style and the older `Apikey1` style resolve here: matching is
+    // case- and separator-insensitive, and duplicate values collapse to one slot.
+    numberedAliases: ["API_KEY1_GEMINI", "API_KEY2_GEMINI", "API_KEY3_GEMINI", "APIKEY1", "APIKEY2", "APIKEY3"],
     vision: ["gemini-2.5-flash"],
     text: ["gemini-2.5-flash"],
   },
@@ -80,24 +86,73 @@ function envModels(env: EnvLike, providerId: ProviderId, kind: "vision" | "text"
   return [...fallback];
 }
 
-/** Collects every key configured for a provider, in rotation order, without duplicates. */
-export function readProviderKeys(env: EnvLike, spec: ProviderSpec): string[] {
-  const keys: string[] = [];
-  const push = (value: string | undefined) => {
-    if (!value) return;
-    for (const part of value.split(/[,\s]+/)) {
-      const key = part.trim();
-      if (key) keys.push(key);
-    }
+/** `API_KEY1_GEMINI`, `Apikey1gemini` and `api-key-1-gemini` are the same variable. */
+export function normalizeEnvName(name: string): string {
+  return name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+/**
+ * Exact name first, then a case/separator-insensitive scan of the environment.
+ * The scan is what makes a hand-typed `Apikey1gemini` work without a redeploy.
+ */
+export function readEnvValue(env: EnvLike, name: string): string | undefined {
+  const direct = env[name];
+  if (direct && direct.trim()) return direct.trim();
+  const wanted = normalizeEnvName(name);
+  for (const [key, value] of Object.entries(env)) {
+    if (!value || !value.trim()) continue;
+    if (normalizeEnvName(key) === wanted) return value.trim();
+  }
+  return undefined;
+}
+
+export type KeySlot = {
+  /** Position in this provider's rotation order (0 = tried first). */
+  index: number;
+  key: string;
+  /** Variable that supplied the key, e.g. `API_KEY1_GEMINI`. */
+  envName: string;
+};
+
+/**
+ * Ordered, de-duplicated keys for a provider, keeping the variable each one came from
+ * so the owner panel can name the slot without ever printing the key.
+ */
+export function providerKeySlots(env: EnvLike, spec: ProviderSpec): KeySlot[] {
+  const names: string[] = [];
+  const addName = (name?: string) => {
+    if (name && !names.includes(name)) names.push(name);
   };
 
-  push(env[spec.keysEnv]);
-  push(env[spec.keyEnv]);
-  for (const alias of spec.keyAliases ?? []) push(env[alias]);
+  addName(spec.keysEnv);
+  addName(spec.keyEnv);
+  for (const alias of spec.keyAliases ?? []) addName(alias);
+  for (const alias of spec.numberedAliases ?? []) addName(alias);
   // Numbered extras: GROQ_API_KEY_2, GROQ_API_KEY_3, ...
-  for (let i = 2; i <= 8; i++) push(env[`${spec.keyEnv}_${i}`]);
+  for (let i = 2; i <= 8; i++) addName(`${spec.keyEnv}_${i}`);
 
-  return [...new Set(keys)];
+  const slots: KeySlot[] = [];
+  const seen = new Set<string>();
+  for (const name of names) {
+    const raw = readEnvValue(env, name);
+    if (!raw) continue;
+    for (const part of raw.split(/[,\s]+/)) {
+      const key = part.trim();
+      if (!key || seen.has(key)) continue; // one key never occupies two slots
+      seen.add(key);
+      slots.push({ index: slots.length, key, envName: name });
+    }
+  }
+  return slots;
+}
+
+/** Collects every key configured for a provider, in rotation order, without duplicates. */
+export function readProviderKeys(env: EnvLike, spec: ProviderSpec): string[] {
+  return providerKeySlots(env, spec).map((slot) => slot.key);
+}
+
+export function providerSpec(id: ProviderId): ProviderSpec | undefined {
+  return PROVIDERS.find((spec) => spec.id === id);
 }
 
 export function modelsFor(env: EnvLike, spec: ProviderSpec, kind: "vision" | "text"): string[] {
