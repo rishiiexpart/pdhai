@@ -193,6 +193,19 @@
     .st-circle { width:86px; height:86px; border-radius:50%; border:4px solid var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent); margin-bottom:10px; }
     .st-sub { background:var(--surface2); border-left:4px solid var(--accent); border-radius:12px; padding:12px; font-size:.92rem; max-height:22vh; overflow:auto; white-space:pre-wrap; }
     .st-nav { display:flex; gap:8px; } .st-nav button { flex:1; }
+    .st-tools { display:flex; gap:6px; flex-wrap:wrap; }
+    .st-tools .pill { flex:1; min-width:0; padding:8px 6px; font-size:.8rem; }
+    .bd { display:flex; flex-direction:column; gap:10px; }
+    .bd-line { position:relative; line-height:1.55; padding:4px 8px; border-radius:8px; overflow-wrap:anywhere; transition:background .3s, color .3s; }
+    .bd.visual .bd-line { clip-path:inset(0 100% 0 0); animation:bdWrite .9s ease-out forwards; }
+    .bd-line::after { content:''; position:absolute; left:8px; bottom:1px; height:3px; width:0; border-radius:3px; background:#facc15; box-shadow:0 0 8px #facc15; transition:width .7s ease; }
+    .bd.visual .bd-line.on { background:color-mix(in srgb,#facc15 14%,transparent); }
+    .bd.visual .bd-line.on::after { width:calc(100% - 16px); }
+    .bd-f { font-family:ui-monospace,monospace; font-weight:700; color:var(--cyan); padding:0 3px; border-radius:4px; }
+    .bd.visual .bd-line.on .bd-f { outline:2px solid #facc15; box-shadow:0 0 10px #facc15; }
+    .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
+    @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
+    @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     .hd-left { display:flex; gap:6px; align-items:center; }
     .streak { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:var(--accent); }
@@ -349,6 +362,12 @@
       <button class="pill" id="stPrev" type="button">← Previous</button>
       <button class="pill" id="stVoice" type="button">🔊 Voice</button>
       <button class="send-btn" id="stNext" type="button" style="padding:10px">Next →</button>
+    </div>
+    <div class="st-tools">
+      <button class="pill" id="stPlay" type="button">⏸ Pause</button>
+      <button class="pill" id="stReplay" type="button">↺ Replay</button>
+      <button class="pill" id="stSpeed" type="button">1x</button>
+      <button class="pill" id="stMode" type="button">🎬 Visual</button>
     </div>
     <button class="pill" id="stAsk" type="button">💬 Doubt</button>
     <button class="pill" id="stReset" type="button">↻ Re-explain</button>
@@ -1162,13 +1181,70 @@
       });
       main.appendChild(g);
     }
-    const ST = { slides: [], i: 0, voice: true, controller: null, requestId: 0, topic: null, busy: false };
+    const ST = { slides: [], i: 0, voice: true, controller: null, requestId: 0, topic: null, busy: false, run: 0, sents: [], si: 0, paused: false, timer: null, speed: 1, visual: lsGet('padhai-board-mode', 'visual') !== 'simple' };
+    // ---- Build 3: smartboard player (teacher speech synced with board marking) ----
+    function bdSentences(text) { return (String(text).replace(/[*#_`]/g, '').match(/[^.!?\u0964]+[.!?\u0964]*/g) || []).map(t => t.trim()).filter(Boolean); }
+    function bdWords(t) { return new Set(String(t).toLowerCase().match(/[a-z0-9\u0900-\u097f]{4,}/g) || []); }
+    function bdMatch(sentence, idx, total, lines) {
+      if (!lines.length) return -1;
+      const w = bdWords(sentence); let best = -1, score = 0;
+      lines.forEach((ln, i) => { let n = 0; bdWords(ln).forEach(x => { if (w.has(x)) n++; }); if (n > score) { score = n; best = i; } });
+      return best >= 0 ? best : Math.min(lines.length - 1, Math.floor(idx * lines.length / Math.max(total, 1)));
+    }
+    function bdRender(points) {
+      const box = $('#stBody'); box.textContent = '';
+      box.className = 'bd' + (ST.visual ? ' visual' : '');
+      const lines = String(points).split('\n').map(l => l.trim()).filter(Boolean);
+      lines.forEach((ln, i) => {
+        const d = el('div', 'bd-line'); d.style.animationDelay = (i * 0.5) + 's';
+        ln.split(/(\S+\s*=\s*[^\s,;]+(?:\s[^\s,;]+){0,2}?)(?=\s+[A-Za-z]{4,}|[,;]|$)/).forEach((part, k) => {
+          if (!part) return;
+          if (k % 2 && part.includes('=')) d.appendChild(el('span', 'bd-f', part)); else d.appendChild(document.createTextNode(part));
+        });
+        box.appendChild(d);
+      });
+      return lines;
+    }
+    function stStop() {
+      ST.run++; clearTimeout(ST.timer);
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+    }
+    function stMark() {
+      const sp = $('#stSpeech'); sp.textContent = 'Mimi: ';
+      ST.sents.forEach((t, i) => { const s2 = el('span', i === ST.si ? 'now' : '', t + ' '); sp.appendChild(s2); });
+      sp.querySelector('.now')?.scrollIntoView?.({ block: 'nearest' });
+      const lines = [...document.querySelectorAll('#stBody .bd-line')];
+      lines.forEach(l => l.classList.remove('on'));
+      if (ST.si < ST.sents.length) {
+        const k = bdMatch(ST.sents[ST.si], ST.si, ST.sents.length, lines.map(l => l.textContent));
+        if (k >= 0) lines[k].classList.add('on');
+      }
+    }
+    function stStep(run) {
+      if (run !== ST.run || ST.paused) return;
+      if (ST.si >= ST.sents.length) { $('#stPlay').textContent = '▶ Play'; ST.paused = true; document.querySelectorAll('#stBody .bd-line').forEach(l => l.classList.remove('on')); return; }
+      stMark();
+      const text = ST.sents[ST.si];
+      const next = () => { if (run !== ST.run) return; ST.si++; stStep(run); };
+      if (ST.voice && 'speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98 * ST.speed; u.pitch = 1.1;
+        u.onend = next; u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(); };
+        speechSynthesis.speak(u);
+      } else {
+        ST.timer = setTimeout(next, Math.max(1600, text.length * 65) / ST.speed);
+      }
+    }
+    function stPlayFrom(i) {
+      stStop(); ST.si = i; ST.paused = false; $('#stPlay').textContent = '⏸ Pause';
+      stStep(ST.run);
+    }
     function stSpeak(text) {
-      $('#stSpeech').textContent = 'Mimi: "' + text + '"';
+      // Used for doubt answers: plain readout, not board-synced.
+      stStop(); ST.sents = []; $('#stSpeech').textContent = 'Mimi: "' + text + '"';
       if (!ST.voice || !('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ''));
-      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98; u.pitch = 1.1;
+      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98 * ST.speed; u.pitch = 1.1;
       speechSynthesis.speak(u);
     }
     function stControls() {
@@ -1183,10 +1259,11 @@
       const sl = ST.slides[ST.i]; if (!sl) return;
       $('#stCount').textContent = `${ST.topic} · Slide ${ST.i + 1} / ${ST.slides.length}`;
       $('#stTitle').textContent = sl.title;
-      $('#stBody').textContent = sl.points;
+      bdRender(sl.points);
+      ST.sents = bdSentences(sl.say);
       $('#stDoubt').hidden = true;
       stControls();
-      stSpeak(sl.say);
+      stPlayFrom(0);
     }
     function parseSlides(txt) {
       const slides = txt.split(/^(?:SLIDE:\s*|##\s*)/mi).slice(1).map(blk => {
@@ -1240,7 +1317,7 @@
     }
     async function teachTopic(topic, personal = false) {
       ST.controller?.abort();
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      stStop();
       ST.controller = new AbortController();
       const requestId = ++ST.requestId;
       ST.topic = topic; S.topic = topic; ST.slides = []; ST.i = 0; ST.busy = true;
@@ -1264,12 +1341,12 @@
     }
     function stClose() {
       ST.controller?.abort(); ST.requestId++; ST.busy = false;
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      stStop();
       $('#stage').hidden = true;
     }
     function stOpenDoubt() {
       if (ST.busy || !ST.slides.length) return;
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play';
       $('#stDoubt').hidden = false; $('#stDoubtIn').focus();
     }
 
@@ -1562,7 +1639,17 @@
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
-    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (!ST.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); else if (ST.slides[ST.i]) stSpeak(ST.slides[ST.i].say); };
+    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (ST.slides[ST.i] && ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
+    $('#stPlay').onclick = () => {
+      if (!ST.sents.length) return;
+      if (ST.paused) stPlayFrom(ST.si >= ST.sents.length ? 0 : ST.si);
+      else { stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play'; }
+    };
+    $('#stReplay').onclick = () => { if (ST.slides[ST.i]) { bdRender(ST.slides[ST.i].points); ST.sents = bdSentences(ST.slides[ST.i].say); stPlayFrom(0); } };
+    $('#stSpeed').onclick = () => { ST.speed = ST.speed === 1 ? 1.25 : ST.speed === 1.25 ? 1.5 : 1; $('#stSpeed').textContent = ST.speed + 'x'; if (ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
+    const stModeLabel = () => { $('#stMode').textContent = ST.visual ? '🎬 Visual' : '📄 Simple'; };
+    stModeLabel();
+    $('#stMode').onclick = () => { ST.visual = !ST.visual; lsSet('padhai-board-mode', ST.visual ? 'visual' : 'simple'); stModeLabel(); $('#stBody').classList.toggle('visual', ST.visual); };
     (() => {
       const area = $('#stSlide'); let to = null, iv = null;
       const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };

@@ -22,7 +22,7 @@ export function validateTopic(value: unknown): TopicContext {
 }
 
 export function topicKey(c: TopicContext): string {
-  return JSON.stringify(["topic-v1", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
+  return JSON.stringify(["topic-v2", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
 }
 
 export function parseCompleteLesson(text: string): Slide[] {
@@ -38,7 +38,7 @@ export function parseCompleteLesson(text: string): Slide[] {
 
 export function lessonPrompt(c: TopicContext, personal = false): string {
   const level = c.exam === "board" ? `${c.board?.toUpperCase()} Class ${c.cls}, ${c.stream}` : c.exam.toUpperCase();
-  return `Teach ONLY the topic "${c.topic}" from chapter "${c.chapter}" in ${c.subject} for ${level}. Do not cover the entire chapter. Use ${c.lang === "hinglish" ? "Roman-script Hinglish" : "simple English"}. Create exactly 3 focused slides: concept, a concrete step-by-step example, then misconception and takeaway. Each slide needs 2-4 short points and 2-3 complete spoken sentences. Use formulas and units. ${personal ? "Re-explain with a different, easier analogy and worked example, not a repetition." : ""} Return only this plain-text format for every slide:\nSLIDE: <title>\nPOINTS: <points>\nSAY: <spoken explanation>`;
+  return `Teach ONLY the topic "${c.topic}" from chapter "${c.chapter}" in ${c.subject} for ${level}. Do not cover the entire chapter. Use ${c.lang === "hinglish" ? "Roman-script Hinglish" : "simple English"}. Create exactly 3 focused slides: concept, a concrete step-by-step example, then misconception and takeaway. POINTS are the blackboard: 2-4 short lines, one per line, with key formulas and units written like F = ma. SAY is Mimi speaking like a friendly Kota teacher in front of the board, never reading the board aloud: 4-6 short conversational sentences that talk to the student ("look here", "notice"), give the intuition or a real-life example, and walk through the board lines in order, naming each key term or formula as you explain it. ${personal ? "Re-explain with a different, easier analogy and worked example, not a repetition." : ""} Return only this plain-text format for every slide:\nSLIDE: <title>\nPOINTS: <points>\nSAY: <spoken explanation>`;
 }
 
 export type QuestionIdentity = { text: string; options: string[]; kind: "m" | "n"; hasDiagram: boolean };

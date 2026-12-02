@@ -14,3 +14,5 @@
 - [ ] Build 2: question-level shared solution reuse with safe exact matching
 - [ ] Saved DPP: diagnose missing entries, repair local listing and save failures, verify reload
 - [ ] Build 2: concrete cache/isolation tests and real lesson/DPP checks
+- [x] Build 3 (part 1): teacher-style Mimi speech, smartboard lines with live marker synced to speech, Pause/Replay/Speed, Visual/Simple toggle
+- [ ] Build 3 (part 2): topic-specific moving diagrams (pulley, projectile, molecules) — AppJet prompt diya jayega
