@@ -88,7 +88,7 @@ describe("gemini key aliases", () => {
 
 describe("student-facing fallbacks", () => {
   it("uses the exact requested English wording", () => {
-    expect(BUSY_DOUBT_MESSAGE).toBe("Mimi is a bit busy right now. Please try again in a moment! ✨");
+    expect(BUSY_DOUBT_MESSAGE).toBe("Mimi is a bit busy right now. Please try again in a few moments! ✨");
     expect(BUSY_LESSON_MESSAGE).toContain("Mimi is a bit busy preparing lessons right now.");
     expect(BUSY_LESSON_MESSAGE).toContain("✨");
   });

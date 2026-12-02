@@ -6,7 +6,7 @@
  * Mimi's read-aloud voice. Internal detail belongs in the failover log, not in the answer.
  */
 
-export const BUSY_DOUBT_MESSAGE = "Mimi is a bit busy right now. Please try again in a moment! ✨";
+export const BUSY_DOUBT_MESSAGE = "Mimi is a bit busy right now. Please try again in a few moments! ✨";
 
 export const BUSY_LESSON_MESSAGE =
   "Mimi is a bit busy preparing lessons right now. Please try again in a few moments! ✨";

@@ -17,9 +17,7 @@
   },
   "overrides": {
     "rolldown": "1.2.1",
-    "shell-quote": ">=1.11.0",
-    "cross-spawn": "^7.1.0",
-    "ws": ">=8.23.0"
+    "shell-quote": ">=1.11.0"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.122",
@@ -89,14 +87,18 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "drizzle-kit": "0.x",
+    "drizzle-orm": "0.x",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^15.15.0",
     "jsdom": "^20.0.3",
     "nitro": "3.0.260603-beta",
+    "postgres": "^4.2.0",
     "prettier": "^3.7.3",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3",
