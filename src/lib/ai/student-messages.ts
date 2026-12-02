@@ -12,13 +12,18 @@ export const BUSY_LESSON_MESSAGE =
   "Mimi is a bit busy preparing lessons right now. Please try again in a few moments! ✨";
 
 /** Mirrors the slide/lesson intent in `study-agent.ts` so lessons get their own wording. */
-const LESSON_INTENT = /\b(slides?|lesson|presentation|teach (me |this )?(the )?topic)\b/i;
+const LESSON_INTENT = /\b(slides?|lesson|presentation|lecture)\b|teach\s+(me|us)?\s*(this|the)?\s*topic/i;
 
 export function isLessonRequest(text: string): boolean {
   return LESSON_INTENT.test(text);
 }
 
-export function busyMessageFor(text: string): string {
+/**
+ * Lesson wording when the request really is a lesson: the parsed `mode` is authoritative,
+ * and the text heuristic only covers callers that do not send one.
+ */
+export function busyMessageFor(text: string, mode?: string): string {
+  if (mode && /lesson|slide/i.test(mode)) return BUSY_LESSON_MESSAGE;
   return isLessonRequest(text) ? BUSY_LESSON_MESSAGE : BUSY_DOUBT_MESSAGE;
 }
 

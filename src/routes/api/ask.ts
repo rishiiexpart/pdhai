@@ -76,12 +76,12 @@ export const Route = createFileRoute("/api/ask")({
           });
           // Every provider and key is exhausted or cooling down: a warm English line, so a
           // student never sees a status code, a quota error or provider JSON.
-          if (call instanceof Response) return busyTextResponse(busyMessageFor(last));
+          if (call instanceof Response) return busyTextResponse(busyMessageFor(last, String(mode)));
           return call.toTextStreamResponse({
             headers: { "Cache-Control": "no-cache, no-transform", "X-Mimi-Model": modelOf(call) },
           });
         } catch {
-          return busyTextResponse(busyMessageFor(last));
+          return busyTextResponse(busyMessageFor(last, String(mode)));
         }
       },
     },

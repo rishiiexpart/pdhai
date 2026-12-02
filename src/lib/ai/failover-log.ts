@@ -67,7 +67,7 @@ export function lastSwitchLine(history: AttemptEvent[] = recentAttempts()): stri
     if (event.ok) continue;
     return describeSwitch(event, history[i + 1]);
   }
-  return "";
+  return "No failover yet in this process - no key has failed.";
 }
 
 /** `Gemini #1 answered at 09:14 (gemini-3.5-flash-lite)` */
@@ -77,5 +77,5 @@ export function lastSuccessLine(history: AttemptEvent[] = recentAttempts()): str
     if (!event.ok) continue;
     return `${keyLabel(event.provider, event.keyIndex)} answered at ${clockTime(event.at)} (${event.model})`;
   }
-  return "";
+  return "No successful model call recorded yet in this process.";
 }

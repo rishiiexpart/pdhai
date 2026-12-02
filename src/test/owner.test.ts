@@ -109,6 +109,9 @@ describe("student-facing fallbacks", () => {
   it("uses the lesson wording for a lesson request and the doubt wording otherwise", () => {
     expect(busyMessageFor("teach me this topic")).toBe(BUSY_LESSON_MESSAGE);
     expect(busyMessageFor("What is Newton's second law?")).toBe(BUSY_DOUBT_MESSAGE);
+    // The parsed request mode wins over the text heuristic.
+    expect(busyMessageFor("go on", "LESSON_FLOW")).toBe(BUSY_LESSON_MESSAGE);
+    expect(busyMessageFor("make slides", "DOUBT")).toBe(BUSY_LESSON_MESSAGE);
   });
 });
 
