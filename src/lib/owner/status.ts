@@ -35,6 +35,8 @@ export type OwnerStatus = {
   lastSwitch: string;
   lastSuccess: string;
   events: OwnerEvent[];
+  /** Only present when the panel asked to ping every key. */
+  pings?: { label: string; envName: string; ok: boolean; status: number; ms: number; note: string }[];
   pinSource: "OWNER_PIN" | "default";
   checkedAt: number;
 };

@@ -27,8 +27,8 @@ export function ownerPinSource(env: EnvLike): "OWNER_PIN" | "default" {
 export function checkOwnerPin(input: unknown, env: EnvLike): boolean {
   if (typeof input !== "string") return false;
   const pin = input.trim();
-  const expected = ownerPin(env);
   if (!pin) return false;
+  const expected = ownerPin(env);
   // Compare equal-length buffers only; timingSafeEqual throws on a length mismatch.
   const left = Buffer.from(pin, "utf8");
   const right = Buffer.from(expected, "utf8");
@@ -36,19 +36,19 @@ export function checkOwnerPin(input: unknown, env: EnvLike): boolean {
   return timingSafeEqual(left, right);
 }
 
-export function ownerLocked(now = Date.now()): boolean {
+export function ownerLocked(now: number = Date.now()): boolean {
   failures = failures.filter((at) => now - at < LOCK_MS);
   return failures.length >= MAX_FAILURES;
 }
 
-export function noteOwnerFailure(now = Date.now()): void {
+export function noteOwnerFailure(now: number = Date.now()): void {
   failures = failures.filter((at) => now - at < LOCK_MS);
   failures.push(now);
 }
 
-export function ownerFailuresLeft(now = Date.now()): number {
-  const reсent = failures.filter((at) => now - at < LOCK_MS);
-  return Math.max(0, MAX_FAILURES - reсent.length);
+export function ownerFailuresLeft(now: number = Date.now()): number {
+  const recent = failures.filter((at) => now - at < LOCK_MS);
+  return Math.max(0, MAX_FAILURES - recent.length);
 }
 
 /** Test seam. */
