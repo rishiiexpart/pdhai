@@ -1,5 +1,6 @@
 import type { ModelMessage } from "ai";
 import { OPENROUTER_BASE_URL, openRouterError } from "./openrouter-config";
+import { recordAttempt } from "./failover-log";
 import { PROVIDERS, readProviderKeys, type EnvLike } from "./providers";
 import { streamWithGemini } from "./providers/gemini.server";
 import { streamWithOpenRouter } from "./providers/openrouter.server";
@@ -313,6 +314,12 @@ export type RouterOptions = {
   task?: RouterTask;
   /** Explicit override; prefixed or bare (bare means OpenRouter). */
   models?: readonly string[];
+  /**
+   * Provider priority, e.g. `["openrouter", "gemini"]`: every key of the first provider
+   * is tried before the second provider is touched, and inside a provider each key is
+   * tried in order (Gemini #1 -> #2 -> #3). Omit for the plain MODEL_ORDER walk.
+   */
+  providerOrder?: readonly RouterProviderId[];
   maxOutputTokens?: number;
   timeoutMs?: number;
   /** Rejects a reply that parsed but is unusable, so the next model is tried. */
@@ -421,6 +428,78 @@ export async function routeModelCall(
   }
 
   let lastMessage = "";
+
+  type StepOutcome =
+    | { kind: "skip" }
+    | { kind: "retry" }
+    | { kind: "next" }
+    | { kind: "done"; result: StreamResult };
+
+  /** One provider/model/key attempt, with the shared cooldown and retirement rules. */
+  const attemptOnce = async (candidate: ParsedModelRef, keyIndex: number): Promise<StepOutcome> => {
+    const modelKey = refOf(candidate);
+    const keyId = `${candidate.provider}:${keyIndex}`;
+    if (retiredKeys.has(keyId) || cooled(keyId, now())) return { kind: "skip" };
+
+    const outcome = await safeCall(caller, {
+      provider: candidate.provider,
+      model: candidate.id,
+      apiKey: keysByProvider[candidate.provider][keyIndex]!,
+      keyIndex,
+      messages,
+      system,
+      maxOutputTokens,
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
+    });
+
+    if (!outcome.ok) {
+      lastMessage = outcome.message;
+      // Owner panel only: provider, key slot, status. The key itself is never recorded.
+      recordAttempt({ task, provider: candidate.provider, keyIndex, model: candidate.id, status: outcome.status, ok: false });
+      if (outcome.status === 429 || outcome.status === 402) {
+        cool(keyId, now(), KEY_COOLDOWN_MS);
+        return { kind: "retry" }; // same model, next key
+      }
+      if (outcome.status === 401 || outcome.status === 403) {
+        retiredKeys.add(keyId);
+        return { kind: "retry" }; // rejected key never blocks the chain
+      }
+      if (outcome.status === 404 || outcome.status === 400 || outcome.status === 422) {
+        cool(modelKey, now(), MODEL_COOLDOWN_MS);
+        return { kind: "next" };
+      }
+      cool(keyId, now(), SERVER_COOLDOWN_MS);
+      return { kind: "retry" };
+    }
+
+    if (await acceptReply(outcome.result, validate)) {
+      recordAttempt({ task, provider: candidate.provider, keyIndex, model: candidate.id, status: outcome.status, ok: true });
+      modelByResult.set(outcome.result, modelKey);
+      return { kind: "done", result: outcome.result };
+    }
+    // Empty or unusable reply: cool this model and try the next one.
+    cool(modelKey, now(), MODEL_COOLDOWN_MS);
+    lastMessage = "The free model returned an unusable reply.";
+    return { kind: "next" };
+  };
+
+  // Explicit provider priority: key-major inside a provider, so an exhausted Gemini key
+  // hands over to the next key before the next Gemini model is tried.
+  if (options.providerOrder?.length) {
+    for (const provider of options.providerOrder) {
+      const models = candidates.filter((candidate) => candidate.provider === provider);
+      const keys = keysByProvider[provider];
+      for (let keyIndex = 0; keyIndex < keys.length; keyIndex++) {
+        for (const model of models) {
+          if (cooled(refOf(model), now())) continue;
+          const outcome = await attemptOnce(model, keyIndex);
+          if (outcome.kind === "done") return outcome.result;
+        }
+      }
+    }
+    return new Response(lastMessage || openRouterError(429), { status: 503 });
+  }
+
   for (const candidate of candidates) {
     const modelKey = refOf(candidate);
     if (cooled(modelKey, now())) continue;
@@ -429,48 +508,12 @@ export async function routeModelCall(
     let moveOn = false;
     for (let attempt = 0; attempt < ATTEMPTS_PER_MODEL && !moveOn; attempt++) {
       for (let keyIndex = 0; keyIndex < keys.length; keyIndex++) {
-        const keyId = `${candidate.provider}:${keyIndex}`;
-        if (retiredKeys.has(keyId) || cooled(keyId, now())) continue;
-
-        const outcome = await safeCall(caller, {
-          provider: candidate.provider,
-          model: candidate.id,
-          apiKey: keys[keyIndex]!,
-          keyIndex,
-          messages,
-          system,
-          maxOutputTokens,
-          signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
-        });
-
-        if (!outcome.ok) {
-          lastMessage = outcome.message;
-          if (outcome.status === 429 || outcome.status === 402) {
-            cool(keyId, now(), KEY_COOLDOWN_MS);
-            continue; // same model, next key
-          }
-          if (outcome.status === 401 || outcome.status === 403) {
-            retiredKeys.add(keyId);
-            continue; // rejected key never blocks the chain
-          }
-          if (outcome.status === 404 || outcome.status === 400 || outcome.status === 422) {
-            cool(modelKey, now(), MODEL_COOLDOWN_MS);
-            moveOn = true;
-            break;
-          }
-          cool(keyId, now(), SERVER_COOLDOWN_MS);
-          continue;
+        const outcome = await attemptOnce(candidate, keyIndex);
+        if (outcome.kind === "done") return outcome.result;
+        if (outcome.kind === "next") {
+          moveOn = true;
+          break;
         }
-
-        if (await acceptReply(outcome.result, validate)) {
-          modelByResult.set(outcome.result, modelKey);
-          return outcome.result;
-        }
-        // Empty or unusable reply: cool this model and try the next one.
-        cool(modelKey, now(), MODEL_COOLDOWN_MS);
-        lastMessage = "The free model returned an unusable reply.";
-        moveOn = true;
-        break;
       }
     }
   }

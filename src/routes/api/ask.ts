@@ -3,6 +3,7 @@ import type { ModelMessage, UserContent } from "ai";
 import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
 import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
+import { busyMessageFor, busyTextResponse } from "@/lib/ai/student-messages";
 
 type AskBody = {
   messages?: { role: "user" | "assistant"; content: string }[];
@@ -13,6 +14,12 @@ type AskBody = {
 };
 
 const MAX_FILE_CHARS = 11_000_000; // ~8MB file as base64
+
+/**
+ * Doubt solving, and also the lesson/slide flow: `mode` selects the prompt and the whole
+ * student app talks to this route. OpenRouter is tried first, then Gemini key 1, 2, 3.
+ */
+const PROVIDER_ORDER = ["openrouter", "gemini"] as const;
 
 export const Route = createFileRoute("/api/ask")({
   server: {
@@ -61,12 +68,21 @@ export const Route = createFileRoute("/api/ask")({
         }
         const mode = parseMode(body.mode);
         const instructions = buildSystemPrompt({ mode, hinglish, chapter: sanitizeChapter(body.chapter) });
-        // The router walks the full mimi_chat chain; keys and rotation stay inside it.
-        const call = await routeModelCall(request, messages, instructions, { task: "mimi_chat" });
-        if (call instanceof Response) return call;
-        return call.toTextStreamResponse({
-          headers: { "Cache-Control": "no-cache, no-transform", "X-Mimi-Model": modelOf(call) },
-        });
+
+        try {
+          const call = await routeModelCall(request, messages, instructions, {
+            task: "mimi_chat",
+            providerOrder: PROVIDER_ORDER,
+          });
+          // Every provider and key is exhausted or cooling down: a warm English line, so a
+          // student never sees a status code, a quota error or provider JSON.
+          if (call instanceof Response) return busyTextResponse(busyMessageFor(last));
+          return call.toTextStreamResponse({
+            headers: { "Cache-Control": "no-cache, no-transform", "X-Mimi-Model": modelOf(call) },
+          });
+        } catch {
+          return busyTextResponse(busyMessageFor(last));
+        }
       },
     },
   },
