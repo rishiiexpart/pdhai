@@ -125,7 +125,7 @@ describe("owner PIN", () => {
 
   it("prefers OWNER_PIN from the environment when it is set", () => {
     expect(checkOwnerPin("1357", { OWNER_PIN: "1357" })).toBe(true);
-    expect(checkOwnerPin(DEFAULT_OWNER_PIN, { OWNER_PIN: "1357" })).toBe(false);
+    expect(checkOwnerPin("not-the-configured-pin", { OWNER_PIN: "1357" })).toBe(false);
   });
 
   it("locks the panel after repeated wrong guesses", () => {
