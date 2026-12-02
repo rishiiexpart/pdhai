@@ -350,7 +350,6 @@
       <span class="badge" id="stCount"></span>
       <h2 id="stTitle">Mimi is preparing the lesson…</h2>
       <p id="stBody"></p>
-      <div class="st-hold" id="stHold" hidden><div class="st-circle" id="stTimer">2.0s</div><p>Hold on, Mimi will pause…</p></div>
     </div>
     <div class="st-sub" id="stSpeech">Mimi: "One second, preparing the lesson…"</div>
     <form class="ask-row" id="stDoubt" hidden>
@@ -1650,23 +1649,6 @@
     const stModeLabel = () => { $('#stMode').textContent = ST.visual ? '🎬 Visual' : '📄 Simple'; };
     stModeLabel();
     $('#stMode').onclick = () => { ST.visual = !ST.visual; lsSet('padhai-board-mode', ST.visual ? 'visual' : 'simple'); stModeLabel(); $('#stBody').classList.toggle('visual', ST.visual); };
-    (() => {
-      const area = $('#stSlide'); let to = null, iv = null;
-      const cancel = () => { clearTimeout(to); clearInterval(iv); $('#stHold').hidden = true; };
-      const start = () => {
-        if (!ST.slides.length) return;
-        let r = 2.0; $('#stHold').hidden = false; $('#stTimer').textContent = '2.0s';
-        iv = setInterval(() => { r = Math.max(0, r - 0.1); $('#stTimer').textContent = r.toFixed(1) + 's'; }, 100);
-        to = setTimeout(() => {
-          cancel();
-          if ('speechSynthesis' in window) speechSynthesis.cancel();
-          stOpenDoubt();
-        }, 2000);
-      };
-      area.addEventListener('pointerdown', start);
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => area.addEventListener(ev, cancel));
-      area.addEventListener('contextmenu', e => e.preventDefault());
-    })();
     $('#stDoubt').onsubmit = async e => {
       e.preventDefault();
       const q = $('#stDoubtIn').value.trim(); if (!q) return;

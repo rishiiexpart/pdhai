@@ -2,10 +2,20 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { MemoryTaskStore, applyPatch, newTask } from "@/lib/queue/store";
+import { MemoryTaskStore, applyPatch, newTask, newTaskId } from "@/lib/queue/store";
 import { FileTaskStore } from "@/lib/queue/file-store.server";
 
 const payload = { images: ["data:image/png;base64,AAAA"] };
+
+describe("guest task ID security", () => {
+  it("uses UUID-strength unpredictable IDs rather than timestamps and Math.random", () => {
+    const first = newTaskId(5);
+    const second = newTaskId(5);
+    expect(first).toMatch(/^t_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    expect(second).toMatch(/^t_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    expect(first).not.toBe(second);
+  });
+});
 
 describe("MemoryTaskStore", () => {
   it("creates queued tasks and claims them oldest first", async () => {
