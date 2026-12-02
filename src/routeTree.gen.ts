@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateDppRouteImport } from './routes/create-dpp'
 import { Route as MimiRouteImport } from './routes/mimi'
+import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDppRouteImport } from './routes/api/dpp'
 import { Route as ApiDppTasksRouteImport } from './routes/api/dpp.tasks'
+import { Route as ApiOwnerStatusRouteImport } from './routes/api/owner/status'
 import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -31,6 +33,11 @@ const CreateDppRoute = CreateDppRouteImport.update({
 const MimiRoute = MimiRouteImport.update({
   id: '/mimi',
   path: '/mimi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerRoute = OwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAskRoute = ApiAskRouteImport.update({
@@ -53,6 +60,11 @@ const ApiDppTasksRoute = ApiDppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => ApiDppRoute,
 } as any)
+const ApiOwnerStatusRoute = ApiOwnerStatusRouteImport.update({
+  id: '/api/owner/status',
+  path: '/api/owner/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDppTasksIdRoute = ApiDppTasksIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -63,20 +75,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRoutesById {
@@ -84,10 +100,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
 }
 export interface FileRouteTypes {
@@ -96,30 +114,36 @@ export interface FileRouteTypes {
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/status'
     | '/api/dpp/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/status'
     | '/api/dpp/tasks/$id'
   id:
     | '__root__'
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/status'
     | '/api/dpp/tasks/$id'
   fileRoutesById: FileRoutesById
 }
@@ -127,9 +151,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreateDppRoute: typeof CreateDppRoute
   MimiRoute: typeof MimiRoute
+  OwnerRoute: typeof OwnerRoute
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDppRoute: typeof ApiDppRouteWithChildren
+  ApiOwnerStatusRoute: typeof ApiOwnerStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -153,6 +179,13 @@ declare module '@tanstack/react-router' {
       path: '/mimi'
       fullPath: '/mimi'
       preLoaderRoute: typeof MimiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner': {
+      id: '/owner'
+      path: '/owner'
+      fullPath: '/owner'
+      preLoaderRoute: typeof OwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ask': {
@@ -182,6 +215,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/dpp/tasks'
       preLoaderRoute: typeof ApiDppTasksRouteImport
       parentRoute: typeof ApiDppRoute
+    }
+    '/api/owner/status': {
+      id: '/api/owner/status'
+      path: '/api/owner/status'
+      fullPath: '/api/owner/status'
+      preLoaderRoute: typeof ApiOwnerStatusRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/dpp/tasks/$id': {
       id: '/api/dpp/tasks/$id'
@@ -220,9 +260,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreateDppRoute: CreateDppRoute,
   MimiRoute: MimiRoute,
+  OwnerRoute: OwnerRoute,
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDppRoute: ApiDppRouteWithChildren,
+  ApiOwnerStatusRoute: ApiOwnerStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
