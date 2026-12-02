@@ -21,8 +21,13 @@ export interface TaskStore {
 export const DEFAULT_MAX_ATTEMPTS = 2;
 export const DEFAULT_TASK_PROGRESS = { step: 0, total: 2, message: "Waiting for a worker" } as const;
 
-export function newTaskId(now = Date.now()): string {
-  return `t_${now.toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+/**
+ * Task IDs are bearer capabilities for guest polling, so they must be unpredictable.
+ * UUIDs provide 122 bits of randomness; timestamps and Math.random() are not sufficient.
+ * Keep the optional timestamp argument for backwards-compatible callers/tests.
+ */
+export function newTaskId(_now = Date.now()): string {
+  return `t_${globalThis.crypto.randomUUID()}`;
 }
 
 const SEQ_REGISTRY = Symbol.for("padhai.dpp.queue.seq");
