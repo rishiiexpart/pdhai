@@ -109,16 +109,24 @@
       background:var(--accent); color:var(--on-accent); box-shadow:0 8px 20px rgba(0,0,0,.35);
     }
     .drawer {
-      position:fixed; left:0; right:0; bottom:0; z-index:30; max-height:72vh;
-      background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0;
-      padding:14px 16px 20px; display:flex; flex-direction:column; gap:10px;
+      position:fixed; inset:0; z-index:30; width:100%; height:100vh; height:100dvh; max-height:none;
+      box-sizing:border-box; overflow:hidden;
+      background:var(--surface); border:0; border-radius:0;
+      padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px));
+      display:flex; flex-direction:column; gap:10px;
     }
-    .chat { overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:42vh; }
+    .drawer[hidden] { display:none; }
+    body.mimi-open { overflow:hidden; }
+    body.mimi-open .fab { display:none; }
+    .mimi-header { flex:0 0 auto; min-height:44px; }
+    .mimi-header-actions { display:flex; align-items:center; gap:8px; }
+    .mimi-header-actions .pill { min-height:40px; touch-action:manipulation; }
+    .chat { overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:none; min-height:0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
     .msg { padding:10px 12px; border-radius:12px; max-width:90%; font-size:.94rem; }
     .msg.u { align-self:flex-end; background:var(--accent); color:var(--on-accent); }
     .msg.a { align-self:flex-start; background:var(--surface2); }
-    .ask-row { display:flex; gap:8px; }
-    .ask-row textarea { flex:1; resize:none; border-radius:10px; border:1px solid var(--line); background:var(--bg); padding:8px 10px; }
+    .ask-row { display:flex; gap:8px; flex:0 0 auto; padding-bottom:env(safe-area-inset-bottom,0px); }
+    .ask-row textarea { flex:1; min-width:0; resize:none; border-radius:10px; border:1px solid var(--line); background:var(--bg); padding:8px 10px; }
     .send-btn { border:0; border-radius:10px; padding:0 16px; font-weight:700; background:var(--accent); color:var(--on-accent); }
     .mic-btn {
       width:44px; height:44px; flex:0 0 auto; align-self:center;
@@ -319,10 +327,13 @@
 
   <button class="fab" id="fab" type="button">Ask Mimi</button>
 
-  <section class="drawer" id="drawer" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center">
+  <section class="drawer" id="drawer" hidden aria-label="Ask Mimi chat">
+    <div class="mimi-header" style="display:flex;justify-content:space-between;align-items:center">
       <strong>Personal AI Teacher</strong>
-      <button class="pill" id="closeDrawer" type="button" aria-label="Close" style="min-width:72px;min-height:40px;font-size:1rem;position:relative;z-index:2;touch-action:manipulation">✕ Close</button>
+      <div class="mimi-header-actions">
+        <button class="pill" id="minimizeDrawer" type="button" aria-label="Minimize Mimi chat">↓ Minimize</button>
+        <button class="pill" id="closeDrawer" type="button" aria-label="Close Mimi chat" style="min-width:72px;font-size:1rem;position:relative;z-index:2">✕ Close</button>
+      </div>
     </div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="chips" id="chips" role="group" aria-label="Mimi quick actions">
@@ -1602,6 +1613,7 @@
       const d = $('#drawer');
       if (!d) return;
       d.hidden = false;
+      document.body.classList.add('mimi-open');
       if (!$('#chat').children.length) {
         $('#chat').appendChild(el('div', 'msg a', S.lang === 'hinglish'
           ? 'Namaste! Main Mimi hoon. Apna chapter ya sawal pucho, main step-by-step samjhaungi.'
@@ -1667,7 +1679,9 @@
       if (e) { e.preventDefault(); e.stopPropagation(); }
       const inp = $('#askInput'); if (inp) inp.blur();
       const d = $('#drawer'); if (d) d.hidden = true;
+      document.body.classList.remove('mimi-open');
     }
+    $('#minimizeDrawer').addEventListener('click', closeMimi);
     $('#closeDrawer').addEventListener('pointerup', closeMimi);
     $('#closeDrawer').addEventListener('click', closeMimi);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMimi(); });
