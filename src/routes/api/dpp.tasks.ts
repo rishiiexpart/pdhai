@@ -5,10 +5,8 @@ import { readImages } from "@/lib/dpp/extract-guard";
 import { scheduleInlineWorker } from "@/worker/inline.server";
 
 /**
- * Enqueue endpoint for background DPP work.
- *
- * POST /api/dpp/tasks  -> 202 { id, status }   (task queued, worker picks it up)
- * GET  /api/dpp/tasks  -> recent tasks, for debugging a stuck queue
+ * Guest-accessible enqueue endpoint for background DPP work.
+ * Task polling is available only through the unguessable task ID returned by POST.
  */
 
 /** Mirrors the batch sizes the browser pipeline sends. */
@@ -50,24 +48,6 @@ export const Route = createFileRoute("/api/dpp/tasks")({
         scheduleInlineWorker();
 
         return json({ id: task.id, kind: task.kind, status: task.status }, 202);
-      },
-
-      GET: async () => {
-        const store = await resolveTaskStore();
-        const tasks = await store.list(20);
-        return json({
-          tasks: tasks.map((task) => ({
-            id: task.id,
-            kind: task.kind,
-            status: task.status,
-            attempts: task.attempts,
-            progress: task.progress,
-            error: task.error,
-            provider: task.provider,
-            createdAt: task.createdAt,
-            finishedAt: task.finishedAt,
-          })),
-        });
       },
     },
   },
