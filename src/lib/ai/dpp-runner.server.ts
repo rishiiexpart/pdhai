@@ -80,7 +80,7 @@ export async function extractDppBatch(images: string[], options: RunnerOptions =
   let result = await attempt("");
   if (!result.batch || isIncomplete(result.raw, result.batch)) {
     const corrective = await attempt(
-      "Your previous reply was incomplete or could not be parsed. Return the complete DPP JSON again, every question in order, each with src and ownSolution filled in. ",
+      "Your previous reply was incomplete or could not be parsed. Return complete extraction JSON, every question in order, with full transcription and crop boundaries. Do not solve questions. ",
     ).catch(() => null);
     if (corrective?.batch && (!result.batch || !isIncomplete(corrective.raw, corrective.batch))) {
       result = corrective;
@@ -88,6 +88,10 @@ export async function extractDppBatch(images: string[], options: RunnerOptions =
   }
 
   if (!result.batch) throw new Error(BAD_REPLY);
+  if (!options.env && !options.fetchImpl) {
+    const { enrichQuestionCache } = await import('@/lib/learning/questions.server');
+    await enrichQuestionCache(result.batch);
+  }
   return { batch: result.batch, provider: result.provider };
 }
 

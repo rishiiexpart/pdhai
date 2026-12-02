@@ -18,6 +18,8 @@ export function DppApp() {
   const [progress, setProgress] = useState<Progress>({ step: 0, fraction: 0 });
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<DppMeta[]>([]);
+  const [savedError, setSavedError] = useState("");
+  const [savedLoading, setSavedLoading] = useState(true);
   const [theme, setTheme] = useState<Theme>("system");
   const running = useRef(false);
 
@@ -28,10 +30,19 @@ export function DppApp() {
     } catch {
       /* theme falls back to the system setting */
     }
-    listDpps().then(setSaved).catch(() => {});
+    void refreshList();
+    const refresh = () => { if (document.visibilityState === "visible") void refreshList(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, []);
 
-  const refreshList = () => listDpps().then(setSaved).catch(() => {});
+  const refreshList = async () => {
+    setSavedLoading(true);
+    try { setSaved(await listDpps()); setSavedError(""); }
+    catch (e) { setSavedError(e instanceof Error ? e.message : "Saved DPPs could not be opened. Check browser storage permissions."); }
+    finally { setSavedLoading(false); }
+  };
 
   const toggleTheme = () => {
     const prefersDark = typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -62,7 +73,10 @@ export function DppApp() {
       const pages = await filesToPages(files, setProgress);
       const out = await buildDpp(pages, files[0]?.name ?? "Custom DPP", setProgress);
       setDpp(out.dpp);
-      setWarnings(out.warnings);
+      const nextWarnings = [...out.warnings];
+      try { await saveDpp(out.dpp); await refreshList(); }
+      catch { nextWarnings.push("This DPP could not be saved on this device. Keep this page open and try Start DPP again."); }
+      setWarnings(nextWarnings);
       setScreen("review");
     } catch (e) {
       setError(e instanceof Error ? e.message : "The DPP could not be created. Please try again.");
@@ -75,22 +89,26 @@ export function DppApp() {
     if (!dpp) return;
     try {
       await saveDpp(dpp);
+      await refreshList();
     } catch {
       setWarnings((w) => [...w, "This browser could not save the DPP, so it will not appear in My DPPs."]);
+      return;
     }
+    void navigator.storage?.persist?.().catch(() => false);
     setScreen("player");
   };
 
   const openSaved = async (id: string) => {
-    const found = await loadDpp(id).catch(() => null);
-    if (!found) return;
-    setDpp(found);
-    setScreen("player");
+    try {
+      const found = await loadDpp(id);
+      if (!found) { setSavedError("This DPP is no longer in this browser's storage."); await refreshList(); return; }
+      setDpp(found); setScreen("player");
+    } catch { setSavedError("This saved DPP could not be opened. Please try again."); }
   };
 
   const removeSaved = async (id: string) => {
-    await deleteDpp(id).catch(() => {});
-    refreshList();
+    try { await deleteDpp(id); await refreshList(); }
+    catch { setSavedError("This DPP could not be deleted. Please try again."); }
   };
 
   const backHome = () => {
@@ -150,7 +168,8 @@ export function DppApp() {
             </div>
 
             <h2>My DPPs</h2>
-            {saved.length === 0 ? (
+            {savedError && <p className="err" role="alert">{savedError}</p>}
+            {savedLoading ? <p className="hint">Opening saved DPPs…</p> : saved.length === 0 && !savedError ? (
               <p className="hint">No DPPs yet. They are saved in this device's browser.</p>
             ) : (
               <>
