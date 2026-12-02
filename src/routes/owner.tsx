@@ -1,0 +1,245 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import type { OwnerStatus } from "@/lib/owner/status";
+
+/**
+ * Owner-only diagnostics. Completely isolated from the student app: it shares no state,
+ * no styling and no route with `public/padhai.html`, and it renders only masked key
+ * fingerprints.
+ *
+ * A PIN kept in localStorage is a convenience for reopening this page, never the
+ * authority — the server re-checks every request, so editing localStorage cannot grant
+ * access.
+ */
+
+const PIN_STORAGE_KEY = "padhai-owner-pin";
+
+type StatusResponse =
+  | { ok: true; status: OwnerStatus }
+  | { ok: false; error?: string; locked?: boolean; attemptsLeft?: number };
+
+export const Route = createFileRoute("/owner")({
+  head: () => ({
+    meta: [
+      { title: "Owner diagnostics — PadhAI" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: OwnerPage,
+});
+
+function Dot({ ok }: { ok: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full ${ok ? "bg-emerald-400" : "bg-rose-500"}`}
+    />
+  );
+}
+
+function OwnerPage() {
+  const [pin, setPin] = useState("");
+  const [status, setStatus] = useState<OwnerStatus | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
+
+  const load = useCallback(
+    async (candidate: string, action?: "ping") => {
+      setBusy(true);
+      setError("");
+      try {
+        const response = await fetch("/api/owner/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: candidate, action }),
+        });
+        const data = (await response.json()) as StatusResponse;
+        if (!data.ok) {
+          setStatus(null);
+          setError(data.error ?? "Could not open the owner panel.");
+          return;
+        }
+        setStatus(data.status);
+        if (remember) localStorage.setItem(PIN_STORAGE_KEY, candidate);
+      } catch {
+        setError("Could not reach the diagnostics endpoint. Please try again.");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [remember],
+  );
+
+  // Reopen silently on a device where the PIN was remembered.
+  useEffect(() => {
+    const saved = localStorage.getItem(PIN_STORAGE_KEY);
+    if (!saved) return;
+    setPin(saved);
+    void load(saved);
+  }, [load]);
+
+  function signOut() {
+    localStorage.removeItem(PIN_STORAGE_KEY);
+    setPin("");
+    setStatus(null);
+    setError("");
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-950 px-4 py-10 text-slate-100">
+      <div className="mx-auto w-full max-w-3xl">
+        <header className="mb-6">
+          <h1 className="text-2xl font-semibold tracking-tight">Owner diagnostics</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Private health view for the AI keys. Not linked from the student app.
+          </p>
+        </header>
+
+        {!status ? (
+          <form
+            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void load(pin);
+            }}
+          >
+            <label className="block text-sm font-medium text-slate-200" htmlFor="owner-pin">
+              Enter Owner PIN
+            </label>
+            <input
+              id="owner-pin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pin}
+              onChange={(event) => setPin(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-lg tracking-[0.4em] outline-none focus:border-blue-500"
+              placeholder="••••"
+            />
+            <label className="mt-4 flex items-center gap-2 text-sm text-slate-400">
+              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+              Remember this PIN on this device
+            </label>
+            {error ? <p className="mt-3 text-sm text-rose-400">{error}</p> : null}
+            <button
+              type="submit"
+              disabled={busy || pin.trim().length === 0}
+              className="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+            >
+              {busy ? "Checking…" : "Unlock panel"}
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void load(pin)}
+                disabled={busy}
+                className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+              >
+                {busy ? "Refreshing…" : "Refresh"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void load(pin, "ping")}
+                disabled={busy}
+                className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+              >
+                {busy ? "Testing…" : "Test All Keys"}
+              </button>
+              <button
+                type="button"
+                onClick={signOut}
+                className="ml-auto rounded-lg border border-slate-700 px-3 py-2 text-sm hover:bg-slate-800"
+              >
+                Sign out
+              </button>
+            </div>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Live key status</h2>
+              <ul className="mt-3 divide-y divide-slate-800">
+                {status.keys.map((key) => (
+                  <li key={key.envName} className="flex items-center gap-3 py-3">
+                    <Dot ok={key.configured} />
+                    <span className="font-medium">{key.label}</span>
+                    <code className="rounded bg-slate-950 px-2 py-0.5 text-xs text-slate-400">{key.envName}</code>
+                    <span className="ml-auto text-xs text-slate-400">
+                      {key.configured ? key.fingerprint : "not set"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Rotation order</h2>
+              <ol className="mt-3 space-y-2 text-sm">
+                {status.rotation.map((slot, index) => (
+                  <li key={`${slot.label}-${index}`} className="flex items-center gap-2">
+                    <span className="w-5 text-slate-500">{index + 1}.</span>
+                    <span className="font-medium">{slot.label}</span>
+                    <span className="text-xs text-slate-500">{slot.fingerprint}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs text-slate-500">
+                OpenRouter is tried first, then Gemini #1, #2 and #3. A key that returns 401/403 is
+                skipped for the rest of the process; a 429 or 402 puts it in a short cooldown.
+              </p>
+            </section>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Failover</h2>
+              <p className="mt-3 text-sm">{status.lastSwitch}</p>
+              <p className="mt-1 text-xs text-slate-400">{status.lastSuccess}</p>
+            </section>
+
+            {status.pings ? (
+              <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Test results</h2>
+                <ul className="mt-3 divide-y divide-slate-800">
+                  {status.pings.map((ping) => (
+                    <li key={ping.envName} className="flex items-center gap-3 py-2 text-sm">
+                      <Dot ok={ping.ok} />
+                      <span className="font-medium">{ping.label}</span>
+                      <span className="text-xs text-slate-500">{ping.status || "—"}</span>
+                      <span className="ml-auto text-xs text-slate-400">{ping.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Recent activity</h2>
+              {status.events.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-400">No model calls recorded in this process yet.</p>
+              ) : (
+                <ul className="mt-3 space-y-1 font-mono text-xs">
+                  {status.events.map((event, index) => (
+                    <li key={`${event.at}-${index}`} className="flex gap-2">
+                      <span className="text-slate-500">{new Date(event.at).toLocaleTimeString()}</span>
+                      <span className={event.ok ? "text-emerald-400" : "text-rose-400"}>
+                        {event.ok ? "OK" : event.status || "ERR"}
+                      </span>
+                      <span className="text-slate-300">{event.label}</span>
+                      <span className="truncate text-slate-500">{event.model}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <p className="text-xs text-slate-500">
+              PIN source: {status.pinSource === "OWNER_PIN" ? "OWNER_PIN environment variable" : "built-in default"}. Set{" "}
+              <code className="text-slate-400">OWNER_PIN</code> in Settings → Environment variables to change it.
+            </p>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

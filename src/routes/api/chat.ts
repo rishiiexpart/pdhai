@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
-import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
+import { BUSY_DOUBT_MESSAGE, busyJsonResponse, busyMessageFor } from "@/lib/ai/student-messages";
 
 const INSTRUCTIONS =
   "You are Mimi, a friendly, concise AI assistant embedded in a website. Answer clearly, use short paragraphs and markdown lists when helpful.";
@@ -26,9 +27,16 @@ export const Route = createFileRoute("/api/chat")({
           ? "Reply naturally in Hinglish (Hindi in Roman script mixed with English), matching the student's Hindi/Hinglish question."
           : "Reply entirely in clear, simple English.";
         const messages = await convertToModelMessages(history);
-        const call = await createOpenRouterCall(request, messages, `${INSTRUCTIONS}\n${language}`);
-        if (call instanceof Response) return call;
-        return call.toUIMessageStreamResponse({ onError: () => "Mimi can't respond right now. Please try again." });
+        try {
+          const call = await routeModelCall(request, messages, `${INSTRUCTIONS}\n${language}`, { task: "mimi_chat" });
+          // Router exhausted every free model and key: a clean English line, never provider JSON.
+          if (call instanceof Response) return busyJsonResponse(busyMessageFor(latestText));
+          return call.toUIMessageStreamResponse({
+            onError: () => BUSY_DOUBT_MESSAGE,
+          });
+        } catch {
+          return busyJsonResponse(busyMessageFor(latestText));
+        }
       },
     },
   },

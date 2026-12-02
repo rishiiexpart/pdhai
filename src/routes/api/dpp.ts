@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
-import { createOpenRouterCall } from "@/lib/ai/openrouter.server";
+import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
-import { getModelForTask } from "@/lib/ai/study-agent";
 import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
 
 const MAX_IMAGE_CHARS = 4_500_000;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const CALL_OPTIONS = { maxOutputTokens: 9000, timeoutMs: 150_000, models: getModelForTask("dpp") };
+/** Shared limits for extraction and solving; the router owns the ordered model chain. */
+const CALL_OPTIONS = {
+  maxOutputTokens: 9000,
+  timeoutMs: 150_000,
+  // A reply that is not valid JSON is rejected so the next free model is tried.
+  validate: (text: string) => extractJson(text) !== null,
+};
 
 type DppBody = { mode?: string; images?: unknown; summary?: unknown };
 
@@ -66,10 +71,10 @@ async function runExtract(request: Request, images: string[], note: string) {
     `Attached: ${images.length} page image(s), indexes 0 to ${images.length - 1}.${note} Return the JSON object.`,
     images,
   );
-  const call = await createOpenRouterCall(request, messages, buildDppExtractPrompt(), CALL_OPTIONS);
+  const call = await routeModelCall(request, messages, buildDppExtractPrompt(), { ...CALL_OPTIONS, task: "dpp_extract" });
   if (call instanceof Response) return call;
   const raw = extractJson(await call.text);
-  return { raw, batch: normalizeBatch(raw, images.length) };
+  return { raw, batch: normalizeBatch(raw, images.length), model: modelOf(call) };
 }
 
 export const Route = createFileRoute("/api/dpp")({
@@ -91,6 +96,7 @@ export const Route = createFileRoute("/api/dpp")({
           if (first instanceof Response) return first;
 
           let batch = first.batch;
+          let model = first.model;
           // One corrective pass when questions were dropped, merged or had an unusable crop box.
           if (isIncomplete(first.raw, batch)) {
             const missing = Math.max(rawQuestionCount(first.raw) - (batch?.questions.length ?? 0), 0);
@@ -102,36 +108,38 @@ export const Route = createFileRoute("/api/dpp")({
             const retry = await runExtract(request, images, note);
             if (!(retry instanceof Response) && retry.batch && (retry.batch.questions.length > (batch?.questions.length ?? 0) || !batch)) {
               batch = retry.batch;
+              model = retry.model;
             }
           }
           if (!batch) return plain(BAD_REPLY, 502);
-          return json({ data: batch });
+          return json({ data: batch, meta: { model } });
         }
 
         if (body.mode === "solve") {
           const images = readImages(body.images, 3);
           if (!images) return plain("The question images are invalid (maximum 3 at a time).", 400);
           const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return the JSON object.`, images);
-          const call = await createOpenRouterCall(request, messages, buildDppSolvePrompt(), CALL_OPTIONS);
+          const call = await routeModelCall(request, messages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
           if (call instanceof Response) return call;
           const solutions = normalizeSolutions(extractJson(await call.text));
           if (!solutions) return plain(BAD_REPLY, 502);
-          return json({ data: solutions });
+          return json({ data: solutions, meta: { model: modelOf(call) } });
         }
 
         if (body.mode === "analysis") {
           const summary = JSON.stringify(body.summary ?? null);
           if (!body.summary || summary.length > 20_000) return plain("The attempt summary is invalid.", 400);
           const messages: ModelMessage[] = [{ role: "user", content: `Attempt summary JSON:\n${summary}` }];
-          const call = await createOpenRouterCall(request, messages, buildDppAnalysisPrompt(), {
+          const call = await routeModelCall(request, messages, buildDppAnalysisPrompt(), {
+            ...CALL_OPTIONS,
             maxOutputTokens: 3000,
             timeoutMs: 90_000,
-            models: getModelForTask("dpp"),
+            task: "dpp_analysis",
           });
           if (call instanceof Response) return call;
           const analysis = normalizeAnalysis(extractJson(await call.text));
           if (!analysis) return plain(BAD_REPLY, 502);
-          return json({ data: analysis });
+          return json({ data: analysis, meta: { model: modelOf(call) } });
         }
 
         return plain("Unknown mode.", 400);

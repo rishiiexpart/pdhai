@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateDppRouteImport } from './routes/create-dpp'
 import { Route as MimiRouteImport } from './routes/mimi'
+import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDppRouteImport } from './routes/api/dpp'
@@ -32,6 +33,11 @@ const CreateDppRoute = CreateDppRouteImport.update({
 const MimiRoute = MimiRouteImport.update({
   id: '/mimi',
   path: '/mimi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerRoute = OwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAskRoute = ApiAskRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
+  '/owner': typeof OwnerRoute
   '/api/ask': typeof ApiAskRoute
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/create-dpp'
     | '/mimi'
+    | '/owner'
     | '/api/ask'
     | '/api/chat'
     | '/api/dpp'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreateDppRoute: typeof CreateDppRoute
   MimiRoute: typeof MimiRoute
+  OwnerRoute: typeof OwnerRoute
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDppRoute: typeof ApiDppRouteWithChildren
@@ -166,6 +179,13 @@ declare module '@tanstack/react-router' {
       path: '/mimi'
       fullPath: '/mimi'
       preLoaderRoute: typeof MimiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner': {
+      id: '/owner'
+      path: '/owner'
+      fullPath: '/owner'
+      preLoaderRoute: typeof OwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ask': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreateDppRoute: CreateDppRoute,
   MimiRoute: MimiRoute,
+  OwnerRoute: OwnerRoute,
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDppRoute: ApiDppRouteWithChildren,
