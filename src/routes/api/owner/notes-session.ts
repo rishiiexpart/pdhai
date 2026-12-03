@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { EnvLike } from "@/lib/ai/providers";
 import { noteOwnerFailure, ownerFailuresLeft, ownerLocked, ownerPinSource } from "@/lib/owner/auth.server";
-import { clearNotesAdminCookie, createNotesAdminSession, isSameOriginRequest, notesAdminCookie } from "@/lib/owner/notes-session.server";
+import { clearNotesAdminCookie, createNotesAdminSession, isSameOriginRequest, notesAdminCookie, readCookie, verifyNotesAdminSession } from "@/lib/owner/notes-session.server";
 
 const env = process.env as unknown as EnvLike;
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Pragma": "no-cache" };
@@ -11,6 +11,7 @@ const secure = (request: Request) => new URL(request.url).protocol === "https:";
 
 export const Route = createFileRoute("/api/owner/notes-session")({
   server: { handlers: {
+    GET: async ({ request }) => json({ ok: verifyNotesAdminSession(readCookie(request), env) }, 200),
     POST: async ({ request }) => {
       if (!isSameOriginRequest(request)) return json({ ok: false, error: "Same-origin request required." }, 403);
       if (ownerPinSource(env) === "missing" || !env["OWNER_SESSION_SECRET"]) return json({ ok: false, error: "Configure OWNER_PIN and OWNER_SESSION_SECRET in server secrets." }, 503);
