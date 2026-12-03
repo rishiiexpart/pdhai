@@ -16,3 +16,20 @@
 - [ ] Build 2: concrete cache/isolation tests and real lesson/DPP checks
 - [x] Build 3 (part 1): teacher-style Mimi speech, smartboard lines with live marker synced to speech, Pause/Replay/Speed, Visual/Simple toggle
 - [ ] Build 3 (part 2): topic-specific moving diagrams (pulley, projectile, molecules) — AppJet prompt diya jayega
+
+## Product and technical audit decisions (2026-12-03)
+
+### Phase 3 — Product Audit
+
+- [x] Batch 1 decisions: audit complete official ASSEB, CBSE, JEE and NEET syllabus coverage; preserve existing Notes/Practice features; audit tests and question-bank quality.
+- [x] Batch 2 decisions: preserve Mimi's current teaching approach; keep verified PYQs separate from AI-generated PYQ-style questions; strengthen content accuracy validation.
+- [ ] Batch 3: audit student navigation and learning journey, progress persistence, accessibility, and feedback/error states before proposing product changes.
+
+### Phase 3 — Batch 3 initial findings
+
+- The student dashboard in `public/padhai.html` shows overall progress and analysis entry points; progress is currently stored in browser localStorage.
+- DPP player answers/session state and question ratings also use localStorage, while generated DPP content/images use IndexedDB on the current device.
+- DPP review/player components include some accessible labels and feedback controls; this does not establish a complete accessibility audit.
+- A DPP feedback interaction reports that feedback is saved, but the inspected evidence indicates browser-local rating storage rather than a verified central feedback workflow.
+- The standalone Mimi chat has a labelled message input. Full keyboard/screen-reader coverage and the complete mobile learning journey still require runtime testing.
+- No product code was changed as part of this audit.
