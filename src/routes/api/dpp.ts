@@ -4,6 +4,7 @@ import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
 import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
 import { readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 const MAX_IMAGE_CHARS = 4_500_000;
 const MAX_BODY_BYTES = 20_000_000;
@@ -83,6 +84,8 @@ export const Route = createFileRoute("/api/dpp")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const limited = enforceRateLimit(request, { scope: "dpp-direct", limit: 12, windowMs: 60_000 });
+        if (limited) return plain("Too many DPP requests. Please wait a moment and try again.", 429);
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
         if (!parsed.ok) return plain(parsed.error, parsed.status);
         const body = parsed.value as DppBody;
