@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rename, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isTerminal, type DppTaskKind, type QueueTask, type TaskPayload } from "./types";
 import { applyPatch, compareFifo, newTask, type TaskStore } from "./store";
@@ -19,6 +19,7 @@ export class FileTaskStore implements TaskStore {
   constructor(
     private readonly dir: string,
     private readonly now: () => number = Date.now,
+    private readonly staleAfterMs = 10 * 60_000,
   ) {
     this.tasksDir = join(dir, "tasks");
     this.claimsDir = join(dir, "claims");
@@ -71,8 +72,16 @@ export class FileTaskStore implements TaskStore {
     return next;
   }
 
+  async heartbeat(id: string): Promise<void> {
+    const task = await this.get(id);
+    if (!task || task.status !== "running") return;
+    const time = new Date(this.now());
+    await utimes(this.lockPath(id), time, time).catch(() => {});
+  }
+
   async claimNext(): Promise<QueueTask | null> {
     await this.ensureDirs();
+    await this.recoverStaleClaims();
     for (const task of await this.allTasks()) {
       if (task.status !== "queued") continue;
       const lock = this.lockPath(task.id);
@@ -97,6 +106,70 @@ export class FileTaskStore implements TaskStore {
       });
     }
     return null;
+  }
+
+
+  /**
+   * Recover claims left behind by a crashed worker. Model calls have a bounded timeout;
+   * a ten-minute default lease gives normal work ample room while preventing permanent
+   * queue stalls. A per-task recovery marker ensures only one process performs recovery.
+   */
+  private async recoverStaleClaims(): Promise<void> {
+    const cutoff = this.now() - this.staleAfterMs;
+    for (const task of await this.allTasks()) {
+      const lock = this.lockPath(task.id);
+      const recovery = `${lock}.recovery`;
+      let recoveryHandle;
+      try {
+        recoveryHandle = await open(recovery, "wx");
+      } catch {
+        // A recovery process can itself crash; reclaim its marker after a short lease.
+        try {
+          if ((await stat(recovery)).mtimeMs <= this.now() - 60_000) {
+            await unlink(recovery);
+            recoveryHandle = await open(recovery, "wx");
+          }
+        } catch {
+          continue;
+        }
+      }
+      if (!recoveryHandle) continue;
+
+      try {
+        const fresh = await this.get(task.id);
+        if (!fresh) continue;
+        let lockMtime: number | null = null;
+        try {
+          lockMtime = (await stat(lock)).mtimeMs;
+        } catch {
+          // A missing lock is recoverable only for a task whose running lease expired.
+        }
+
+        if (fresh.status === "queued") {
+          if (lockMtime !== null && lockMtime <= cutoff) await unlink(lock).catch(() => {});
+          continue;
+        }
+
+        if (fresh.status !== "running" || fresh.startedAt === null || fresh.startedAt > cutoff) continue;
+        if (lockMtime !== null && lockMtime > cutoff) continue;
+
+        const exhausted = fresh.attempts >= fresh.maxAttempts;
+        await unlink(lock).catch(() => {});
+        await this.update(fresh.id, {
+          status: exhausted ? "failed" : "queued",
+          error: "Worker stopped before completing this task.",
+          finishedAt: exhausted ? this.now() : null,
+          progress: {
+            step: 0,
+            total: 2,
+            message: exhausted ? "Failed after interrupted attempts" : "Recovered after worker interruption",
+          },
+        });
+      } finally {
+        await recoveryHandle?.close().catch(() => {});
+        await unlink(recovery).catch(() => {});
+      }
+    }
   }
 
   async list(limit = 20): Promise<QueueTask[]> {

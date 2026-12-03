@@ -3,8 +3,11 @@ import type { ModelMessage, UserContent } from "ai";
 import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
 import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
+import { readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 const MAX_IMAGE_CHARS = 4_500_000;
+const MAX_BODY_BYTES = 20_000_000;
 const IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 /** Shared limits for extraction and solving; the router owns the ordered model chain. */
 const CALL_OPTIONS = {
@@ -81,12 +84,12 @@ export const Route = createFileRoute("/api/dpp")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let body: DppBody;
-        try {
-          body = await request.json();
-        } catch {
-          return plain("Invalid request.", 400);
-        }
+        const limited = enforceRateLimit(request, { scope: "dpp-direct", limit: 12, windowMs: 60_000 });
+        if (limited) return plain("Too many DPP requests. Please wait a moment and try again.", 429);
+        const parsed = await readJsonObject(request, MAX_BODY_BYTES);
+        if (!parsed.ok) return plain(parsed.error, parsed.status);
+        const body = parsed.value as DppBody;
+        if (typeof body.mode !== "string") return plain("A valid DPP mode is required.", 400);
 
         if (body.mode === "extract") {
           const images = readImages(body.images, 4);

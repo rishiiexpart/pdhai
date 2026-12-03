@@ -4,9 +4,12 @@ import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
 import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
 import { busyMessageFor, busyTextResponse } from "@/lib/ai/student-messages";
+import { isRecord, readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
+type AskMessage = { role: "user" | "assistant"; content: string };
 type AskBody = {
-  messages?: { role: "user" | "assistant"; content: string }[];
+  messages: AskMessage[];
   lang?: string;
   chapter?: string;
   mode?: string;
@@ -14,54 +17,79 @@ type AskBody = {
 };
 
 const MAX_FILE_CHARS = 11_000_000; // ~8MB file as base64
+const MAX_BODY_BYTES = 12_000_000;
+const MAX_MESSAGES = 100;
+const ALLOWED_FILE_TYPES = /^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/;
 
 /**
- * Doubt solving, and also the lesson/slide flow: `mode` selects the prompt and the whole
- * student app talks to this route. OpenRouter is tried first, then Gemini key 1, 2, 3.
+ * Doubt solving and lesson/slide flow. OpenRouter is tried first, then Gemini.
+ * Request shape and byte limits are checked before provider work begins.
  */
 const PROVIDER_ORDER = ["openrouter", "gemini"] as const;
+
+function parseAskBody(value: Record<string, unknown>): AskBody | null {
+  if (!Array.isArray(value.messages) || value.messages.length < 1 || value.messages.length > MAX_MESSAGES) return null;
+  const messages: AskMessage[] = [];
+  for (const item of value.messages) {
+    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant")) return null;
+    if (typeof item.content !== "string" || item.content.length > 4000) return null;
+    messages.push({ role: item.role, content: item.content });
+  }
+  if (messages.at(-1)?.role !== "user") return null;
+  if (value.lang !== undefined && (typeof value.lang !== "string" || value.lang.length > 30)) return null;
+  if (value.mode !== undefined && (typeof value.mode !== "string" || value.mode.length > 40)) return null;
+  if (value.chapter !== undefined && (typeof value.chapter !== "string" || value.chapter.length > 200)) return null;
+
+  let file: AskBody["file"];
+  if (value.file === null || value.file === undefined) {
+    file = null;
+  } else {
+    if (!isRecord(value.file)) return null;
+    const { dataUrl, mediaType, name } = value.file;
+    if (typeof dataUrl !== "string" || dataUrl.length > MAX_FILE_CHARS) return null;
+    if (typeof mediaType !== "string" || !ALLOWED_FILE_TYPES.test(mediaType)) return null;
+    if (typeof name !== "string" || name.length > 255) return null;
+    if (!dataUrl.startsWith(`data:${mediaType};base64,`) || !/^data:[^,]+;base64,[A-Za-z0-9+/=\r\n]+$/.test(dataUrl)) return null;
+    file = { dataUrl, mediaType, name };
+  }
+  return {
+    messages,
+    ...(typeof value.lang === "string" ? { lang: value.lang } : {}),
+    ...(typeof value.chapter === "string" ? { chapter: value.chapter } : {}),
+    ...(typeof value.mode === "string" ? { mode: value.mode } : {}),
+    file,
+  };
+}
 
 export const Route = createFileRoute("/api/ask")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let body: AskBody;
-        try {
-          body = await request.json();
-        } catch {
-          return new Response("Invalid request.", { status: 400 });
-        }
-        const history = (body.messages ?? [])
-          .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-          .slice(-20)
-          .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-        if (!history.length || history.at(-1)?.role !== "user") return new Response("Missing question.", { status: 400 });
+        const limited = enforceRateLimit(request, { scope: "mimi-ask", limit: 30, windowMs: 60_000 });
+        if (limited) return limited;
+        const parsed = await readJsonObject(request, MAX_BODY_BYTES);
+        if (!parsed.ok) return new Response(parsed.error, { status: parsed.status });
+        const body = parseAskBody(parsed.value);
+        if (!body) return new Response("Invalid request fields or missing question.", { status: 400 });
 
-        const file = body.file;
-        if (file && (typeof file.dataUrl !== "string" || file.dataUrl.length > MAX_FILE_CHARS))
-          return new Response("File is too large (maximum 8 MB).", { status: 400 });
-        if (file && !/^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/.test(file.mediaType))
-          return new Response("Only images and PDFs can be uploaded.", { status: 400 });
-
-        const messages: ModelMessage[] = history.slice(0, -1).map((m) =>
-          m.role === "user" ? { role: "user", content: m.content } : { role: "assistant", content: m.content },
-        );
+        const history = body.messages.slice(-20);
         const lastMessage = history.at(-1);
         if (!lastMessage) return new Response("Missing question.", { status: 400 });
         const last = lastMessage.content;
+        const messages: ModelMessage[] = history.slice(0, -1).map((m) =>
+          m.role === "user" ? { role: "user", content: m.content } : { role: "assistant", content: m.content },
+        );
         const content: UserContent = [{ type: "text", text: last }];
-        if (file) {
-          const data = file.dataUrl.split(",")[1] ?? "";
+        if (body.file) {
+          const data = body.file.dataUrl.split(",")[1] ?? "";
           content.push(
-            file.mediaType.startsWith("image/")
-              ? { type: "image", image: data, mediaType: file.mediaType }
-              : { type: "file", data, mediaType: file.mediaType, filename: file.name.slice(0, 100) },
+            body.file.mediaType.startsWith("image/")
+              ? { type: "image", image: data, mediaType: body.file.mediaType }
+              : { type: "file", data, mediaType: body.file.mediaType, filename: body.file.name.slice(0, 100) },
           );
         }
         messages.push({ role: "user", content });
 
-        // English is the default. Keep an explicit Hinglish preference, but switch
-        // automatically when the latest question is written in Hindi/Hinglish.
         const hinglish = body.lang === "hinglish" || isHindiQuestion(last);
         if (history.some((m) => m.role === "user" && isBlockedRequest(m.content)) || isBlockedRequest(last)) {
           return new Response(refusalMessage(hinglish), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform" } });
@@ -74,8 +102,6 @@ export const Route = createFileRoute("/api/ask")({
             task: "mimi_chat",
             providerOrder: PROVIDER_ORDER,
           });
-          // Every provider and key is exhausted or cooling down: a warm English line, so a
-          // student never sees a status code, a quota error or provider JSON.
           if (call instanceof Response) return busyTextResponse(busyMessageFor(last, String(mode)));
           return call.toTextStreamResponse({
             headers: { "Cache-Control": "no-cache, no-transform", "X-Mimi-Model": modelOf(call) },

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -120,6 +120,61 @@ describe("FileTaskStore", () => {
     const again = await store.claimNext();
     expect(again?.id).toBe(task.id);
     expect(again?.attempts).toBe(2);
+  });
+
+
+  it("recovers an abandoned running claim and safely retries it", async () => {
+    let now = Date.now();
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir, () => now, 60_000);
+    const task = await store.create({ kind: "dpp.extract", payload, maxAttempts: 2 });
+    const first = await store.claimNext();
+    expect(first?.status).toBe("running");
+    expect(first?.attempts).toBe(1);
+
+    now += 61_000;
+    const lock = join(dir, "claims", `${task.id}.lock`);
+    const staleTime = new Date(now - 61_000);
+    await utimes(lock, staleTime, staleTime);
+
+    const recovered = await store.claimNext();
+    expect(recovered?.id).toBe(task.id);
+    expect(recovered?.status).toBe("running");
+    expect(recovered?.attempts).toBe(2);
+    expect(recovered?.progress.message).toBe("Starting");
+  });
+
+  it("marks an abandoned task failed when its retry budget is exhausted", async () => {
+    let now = Date.now();
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir, () => now, 60_000);
+    const task = await store.create({ kind: "dpp.extract", payload, maxAttempts: 1 });
+    await store.claimNext();
+
+    now += 61_000;
+    const lock = join(dir, "claims", `${task.id}.lock`);
+    const staleTime = new Date(now - 61_000);
+    await utimes(lock, staleTime, staleTime);
+
+    expect(await store.claimNext()).toBeNull();
+    const failed = await store.get(task.id);
+    expect(failed?.status).toBe("failed");
+    expect(failed?.error).toMatch(/worker stopped/i);
+    expect(failed?.finishedAt).toBe(now);
+  });
+
+
+  it("keeps an active task claim alive when the worker heartbeats", async () => {
+    let now = Date.now();
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir, () => now, 60_000);
+    const task = await store.create({ kind: "dpp.extract", payload, maxAttempts: 2 });
+    await store.claimNext();
+
+    now += 61_000;
+    await store.heartbeat(task.id);
+    expect(await store.claimNext()).toBeNull();
+    expect((await store.get(task.id))?.status).toBe("running");
   });
 
   it("ignores ids that try to escape the queue directory", async () => {

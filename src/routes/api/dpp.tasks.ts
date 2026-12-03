@@ -3,6 +3,8 @@ import { isDppTaskKind, type DppTaskKind } from "@/lib/queue/types";
 import { resolveTaskStore } from "@/lib/queue/server-store.server";
 import { readImages } from "@/lib/dpp/extract-guard";
 import { scheduleInlineWorker } from "@/worker/inline.server";
+import { readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 /**
  * Guest-accessible enqueue endpoint for background DPP work.
@@ -22,17 +24,17 @@ const json = (data: unknown, status = 200) =>
   });
 
 type EnqueueBody = { kind?: unknown; images?: unknown };
+const MAX_BODY_BYTES = 20_000_000;
 
 export const Route = createFileRoute("/api/dpp/tasks")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let body: EnqueueBody;
-        try {
-          body = (await request.json()) as EnqueueBody;
-        } catch {
-          return json({ error: "Send a JSON body with kind and images." }, 400);
-        }
+        const limited = enforceRateLimit(request, { scope: "dpp-enqueue", limit: 12, windowMs: 60_000 });
+        if (limited) return limited;
+        const parsed = await readJsonObject(request, MAX_BODY_BYTES);
+        if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
+        const body = parsed.value as EnqueueBody;
 
         if (!isDppTaskKind(body.kind)) {
           return json({ error: "kind must be 'dpp.extract' or 'dpp.solve'." }, 400);
