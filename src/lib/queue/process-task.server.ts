@@ -18,11 +18,10 @@ export async function runClaimedTask(
     ? setInterval(() => void store.heartbeat?.(task.id).catch(() => {}), 60_000)
     : null;
 
-  await store.update(task.id, {
-    progress: { step: 1, total: 2, message: `Queued worker ${label}` },
-  });
-
   try {
+    await store.update(task.id, {
+      progress: { step: 1, total: 2, message: `Queued worker ${label}` },
+    });
     if (task.kind === "dpp.extract") {
       const outcome = await extractDppBatch(task.payload.images, options);
       return store.update(task.id, {
