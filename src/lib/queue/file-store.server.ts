@@ -19,6 +19,7 @@ export class FileTaskStore implements TaskStore {
   constructor(
     private readonly dir: string,
     private readonly now: () => number = Date.now,
+    private readonly staleAfterMs = 10 * 60_000,
   ) {
     this.tasksDir = join(dir, "tasks");
     this.claimsDir = join(dir, "claims");
@@ -73,6 +74,7 @@ export class FileTaskStore implements TaskStore {
 
   async claimNext(): Promise<QueueTask | null> {
     await this.ensureDirs();
+    await this.recoverStaleClaims();
     for (const task of await this.allTasks()) {
       if (task.status !== "queued") continue;
       const lock = this.lockPath(task.id);
