@@ -1855,6 +1855,17 @@
     };
 
     // ---- Voice 1: speech-to-text input + Mimi readout (Web Speech API, free) ----
+    // Prefer a voice already installed by Android/Chrome; never calls a paid API.
+    function getMimiSpeechVoice(lang) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = speechSynthesis.getVoices() || [];
+      const base = lang.toLowerCase().startsWith('hi') ? 'hi' : 'en';
+      const exact = voices.filter(v => (v.lang || '').toLowerCase().startsWith(base));
+      const region = exact.filter(v => (v.lang || '').toLowerCase() === (base === 'hi' ? 'hi-in' : 'en-in'));
+      const pool = region.length ? region : exact;
+      return pool.find(v => v.default) || pool.find(v => v.localService) || pool[0] || null;
+    }
+
     function speakMimiText(text, btn) {
       if (!('speechSynthesis' in window)) return;
       const wasSpeaking = btn && btn.dataset.speaking === '1';
@@ -1868,9 +1879,16 @@
         .replace(/\s+/g, ' ')
         .trim();
       if (!clean) return;
+      const lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
       const u = new SpeechSynthesisUtterance(clean);
-      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
-      u.rate = 0.98; u.pitch = 1.1;
+      u.lang = lang;
+      const voice = getMimiSpeechVoice(lang);
+      if (voice) u.voice = voice;
+      // Gentle prosody adjustments only; browser voices do not support true emotional acting.
+      const expressive = /!|\b(wow|excellent|great|correct|amazing|shabash|बहुत अच्छा)\b/i.test(clean);
+      const careful = /\b(step by step|carefully|ध्यान से|samjho|remember|important)\b/i.test(clean);
+      u.rate = careful ? 0.91 : expressive ? 1.02 : 0.96;
+      u.pitch = expressive ? 1.16 : 1.08;
       if (btn) {
         u.onend = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
         u.onerror = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
