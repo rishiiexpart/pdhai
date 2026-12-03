@@ -53,7 +53,9 @@ const DEFAULT_TIMEOUT_MS = 10 * 60_000;
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function statusesThatMeanUnavailable(status: number): boolean {
-  return status === 404 || status === 405 || status === 501 || status === 503;
+  // A 503 can be returned after a server has accepted work; only definite missing-route
+  // responses are safe to use as a reason for direct fallback.
+  return status === 404 || status === 405 || status === 501;
 }
 
 /** Creates a task and resolves with its id. Throws {@link QueueUnavailableError} when there is no queue. */
@@ -88,7 +90,8 @@ export async function enqueueDppTask(
 
   const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
   if (!body || typeof body.id !== "string" || !body.id) {
-    throw new QueueUnavailableError("The queue did not return a task id.");
+    // A malformed acknowledgement is ambiguous: the server may still be processing it.
+    throw new Error("The queue accepted an unclear response. Check task status before retrying.");
   }
   return body.id;
 }
