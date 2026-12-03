@@ -17,14 +17,14 @@ export function CharacterAvatar({ character, ...props }: CharacterAvatarProps) {
           <stop stopColor={mimi ? "#63417D" : "#594137"}/><stop offset="1" stopColor={hair}/>
         </linearGradient>
       </defs>
-      <circle cx="48" cy="48" r="46" fill={mimi ? "#FCE7F3" : "#E2F1FF"}/>
+      <circle cx="48" cy="48" r="46" fill={mimi ? "#FCE7F3" : "#E2F1FF"}/><circle cx="48" cy="48" r="42" fill="white" opacity=".18"/>
       <path d="M16 94c2-19 14-28 32-28s30 9 32 28" fill={shirt}/>
-      <path d="M20 48c-3-23 8-39 28-39 21 0 31 16 28 39l-5 14H25z" fill={hair}/>
+      <path d="M18 51C13 25 27 7 48 7s35 18 30 44l-6 16H24z" fill={hair}/>
       <path d="M29 43c0-16 8-25 19-25s19 9 19 25v13c0 14-8 23-19 23S29 70 29 56z" fill={mimi ? "#F8CDAE" : "#F4C5A3"}/>
-      <path d={mimi ? "M28 47C20 25 33 10 48 10c18 0 27 13 23 35-5-4-8-12-9-19-8 8-19 12-34 12z" : "M26 43C22 22 33 10 49 10c17 0 25 12 22 31-6-3-9-9-11-15-8 7-19 10-34 10z"} fill={hair}/>
-      {mimi && <path d="M28 35c-8-8-9-18-3-25 7 8 12 10 18 10" fill={hair}/>}
-      {!mimi && <path d="M28 30c4-13 15-19 28-16 7 2 12 7 14 14-13-5-27-4-42 2" fill={hair}/>}
-      <path d="M37 53q4-4 8 0M52 53q4-4 8 0" stroke="#51352D" strokeWidth="2" strokeLinecap="round"/>
+      <path d={mimi ? "M25 48C16 25 31 8 49 9c20 1 29 18 22 39-5-3-9-10-11-19-9 10-20 14-35 14z" : "M23 43C19 22 32 7 50 9c18 1 28 14 23 34-6-2-10-8-12-15-8 8-20 12-38 15z"} fill={hair}/>
+      {mimi && <><path d="M28 38C13 31 17 13 31 8c-3 12 3 16 13 18-6 3-10 7-16 12z" fill={hair}/><path d="M68 31c12-8 8-19 2-23 1 11-5 14-12 17z" fill={hair}/></>}
+      {!mimi && <><path d="M25 33C19 19 34 5 47 10c-7 3-8 8-7 12 8-10 20-9 29-2-11-2-16 4-21 10-7-2-14-1-23 3z" fill={hair}/><path d="M23 27l-8-7 3 15zM69 25l9-8-3 16z" fill={hair}/></>}
+      <path d="M37 53q4-5 8 0M52 53q4-5 8 0" stroke="#51352D" strokeWidth="2.4" strokeLinecap="round"/>
       <circle cx="42" cy="54" r="1.5" fill="#34231F"/><circle cx="57" cy="54" r="1.5" fill="#34231F"/>
       <path d="M45 65q3 3 7 0" stroke="#A94F58" strokeWidth="2" strokeLinecap="round"/>
       <ellipse cx="34" cy="62" rx="5" ry="2.5" fill="#F28B91" opacity=".42"/>
