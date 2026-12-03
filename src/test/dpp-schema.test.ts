@@ -54,6 +54,12 @@ describe("normalizeBatch", () => {
     expect(batch?.questions[0]?.k).toBe("(3)");
     expect(batch?.sections["x"]).toBe("x");
   });
+  it("records the figure page and defaults it to the question page", () => {
+    const samePage = normalizeBatch({ sections: { s1: "Topic" }, questions: [question({ fig_bbox: { x: 0.2, y: 0.3, w: 0.2, h: 0.2 } })] }, 2);
+    expect(samePage?.questions[0]?.figPage).toBe(0);
+    const otherPage = normalizeBatch({ sections: { s1: "Topic" }, questions: [question({ fig_bbox: { x: 0.2, y: 0.3, w: 0.2, h: 0.2 }, fig_page: 1 })] }, 2);
+    expect(otherPage?.questions[0]?.figPage).toBe(1);
+  });
   it("returns null for malformed replies", () => {
     expect(normalizeBatch({ nope: true }, 2)).toBeNull();
     expect(normalizeBatch("text", 2)).toBeNull();
