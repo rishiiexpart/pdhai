@@ -5,6 +5,7 @@ import { isHindiQuestion } from "@/lib/ai/language";
 import { buildSystemPrompt, isBlockedRequest, parseMode, refusalMessage, sanitizeChapter } from "@/lib/ai/study-agent";
 import { busyMessageFor, busyTextResponse } from "@/lib/ai/student-messages";
 import { isRecord, readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 type AskMessage = { role: "user" | "assistant"; content: string };
 type AskBody = {
