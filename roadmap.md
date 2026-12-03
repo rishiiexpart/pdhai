@@ -83,3 +83,18 @@
 - No cloud-sync, accessibility redesign, central feedback, or unrelated UI rewrite is included in Batch 1 unless separately approved.
 
 **Approval gate:** This is a proposed plan only. Do not edit application code, database schema, secrets, or deployment configuration until the user explicitly approves Phase 4 Batch 1 implementation scope.
+
+### Phase 4 Batch 1 — implementation progress (branch: `phase-4-batch-1`)
+
+- [x] Added bounded JSON-object parsing with declared and actual UTF-8 body-size checks.
+- [x] Hardened Mimi `/api/ask` and `/api/chat` payload shape validation before conversion/provider calls.
+- [x] Added DPP direct and queued endpoint top-level JSON validation and request-size bounds.
+- [x] Added best-effort process-local rate limits to public Mimi and DPP AI POST endpoints when trusted proxy IP headers are present.
+- [x] Added stale DPP file-queue claim recovery: 10-minute lease, retry-budget handling, per-task recovery marker, and 60-second worker heartbeat.
+- [x] Added unit tests for request validation, rate limiting, stale claim recovery, retry exhaustion, and active heartbeats.
+- [ ] Run automated tests, typecheck/lint, and production build. GitHub Actions has not reported a workflow run for this branch yet; Vercel status is pending.
+- [ ] Review preview behavior and resolve any CI/build issues before merging.
+
+**Known limitation:** The rate limiter is process-local, not shared across serverless instances. Production needs a distributed edge/shared-store limit. If neither `cf-connecting-ip` nor `x-real-ip` is supplied by the trusted proxy, this helper intentionally fails open; deployment must provide a trusted client-IP header or enforce an edge limit.
+
+**Deployment safety:** All application changes are on the draft PR branch only. Main/default branch, database schema, secrets, and deployment settings have not been modified.
