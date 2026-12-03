@@ -47,9 +47,12 @@ describe("enqueueDppTask", () => {
     expect((error as Error).message).toMatch(/400/);
   });
 
-  it("reports an unreachable network as unavailable", async () => {
+  it("does not start a direct fallback when enqueue may have succeeded before a network drop", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"));
-    await expect(enqueueDppTask("dpp.solve", ["x"], { fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);
+    const error = await enqueueDppTask("dpp.solve", ["x"], { fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toMatch(/Could not confirm whether the DPP task was queued/);
   });
 });
 
