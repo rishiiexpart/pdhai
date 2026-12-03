@@ -4,6 +4,7 @@ import { routeModelCall } from "@/lib/ai/model-router";
 import { isHindiQuestion } from "@/lib/ai/language";
 import { BUSY_DOUBT_MESSAGE, busyJsonResponse, busyMessageFor } from "@/lib/ai/student-messages";
 import { isRecord, readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 const INSTRUCTIONS =
   "You are Mimi, a friendly, concise AI assistant embedded in a website. Answer clearly, use short paragraphs and markdown lists when helpful.";
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/api/chat")({
           ? "Reply naturally in Hinglish (Hindi in Roman script mixed with English), matching the student's Hindi/Hinglish question."
           : "Reply entirely in clear, simple English.";
 
-        let messages;
+        let messages: Awaited<ReturnType<typeof convertToModelMessages>>;
         try {
           messages = await convertToModelMessages(history);
         } catch {
