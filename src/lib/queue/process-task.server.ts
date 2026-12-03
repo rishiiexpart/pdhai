@@ -14,6 +14,9 @@ export async function runClaimedTask(
   options: RunnerOptions = {},
 ): Promise<QueueTask | null> {
   const label = task.kind === "dpp.extract" ? "extracting questions" : "writing solutions";
+  const heartbeat = store.heartbeat
+    ? setInterval(() => void store.heartbeat?.(task.id).catch(() => {}), 60_000)
+    : null;
 
   await store.update(task.id, {
     progress: { step: 1, total: 2, message: `Queued worker ${label}` },
@@ -55,5 +58,7 @@ export async function runClaimedTask(
         message: canRetry ? "Rate limited, retrying" : "Failed",
       },
     });
+  } finally {
+    if (heartbeat) clearInterval(heartbeat);
   }
 }
