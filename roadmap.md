@@ -1,5 +1,9 @@
 # Roadmap
 
+## Scoped fixes (2026-12-03)
+- [x] Fix the two speech keywords and connect topic lessons to existing rotation with safe English errors; preserve cache and student UI.
+- [x] Repair existing ask/chat compile errors without changing validation behavior; 158 tests pass, preview build OK, real topic opens and repeat returns the same master lesson. Provider failover verified with controlled tests, not live quota exhaustion.
+
 - [x] PadhAI HTML app ko project mein lana, students Mimi se doubt pooch saken
 - [x] "Ask Mimi" har screen par dikhe (upar header + neeche button), phone browser bar se upar
 - [x] Har screen par Mimi button dabakar jawab aata hai — 11 screens check kiye

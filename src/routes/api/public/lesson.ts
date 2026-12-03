@@ -21,10 +21,17 @@ export const Route = createFileRoute('/api/public/lesson')({
           return ready ? json({ text: ready.text, source: 'master' }) : json({ pending: true }, 202);
         }
       }
-      const { createOpenRouterCall } = await import('@/lib/ai/openrouter.server');
+      const { routeModelCall, MODEL_ORDER } = await import('@/lib/ai/model-router');
+      const { BUSY_LESSON_MESSAGE } = await import('@/lib/ai/student-messages');
       const { buildSystemPrompt, getModelForTask } = await import('@/lib/ai/study-agent');
-      const call = await createOpenRouterCall(request, [{ role: 'user', content: lessonPrompt(context, body.personal === true) }], buildSystemPrompt({ mode: 'chat', hinglish: context.lang === 'hinglish', chapter: context.chapter }), { models: getModelForTask('slides') });
-      if (call instanceof Response) { if (token) await releaseCache('topic', key, token); return json({ error: await call.text() }, call.status); }
+      const call = await routeModelCall(request, [{ role: 'user', content: lessonPrompt(context, body.personal === true) }], buildSystemPrompt({ mode: 'chat', hinglish: context.lang === 'hinglish', chapter: context.chapter }), {
+        task: 'mimi_chat',
+        models: [...getModelForTask('slides'), ...MODEL_ORDER.mimi_chat.filter(model => model.startsWith('gemini:'))],
+        providerOrder: ['openrouter', 'gemini'],
+        maxOutputTokens: 4000,
+        validate: text => { try { parseCompleteLesson(text); return true; } catch { return false; } },
+      });
+      if (call instanceof Response) { if (token) await releaseCache('topic', key, token); return json({ error: BUSY_LESSON_MESSAGE }, 503); }
       const text = await call.text;
       parseCompleteLesson(text);
       if (token) await finishCache('topic', key, token, { text });
@@ -32,7 +39,8 @@ export const Route = createFileRoute('/api/public/lesson')({
     } catch (error) {
       if (token) await releaseCache('topic', key, token).catch(() => {});
       console.error('Lesson generation failed', error instanceof Error ? error.message : 'unknown');
-      return json({ error: 'Mimi could not prepare a complete lesson. Please try again.' }, 503);
+      const { BUSY_LESSON_MESSAGE } = await import('@/lib/ai/student-messages');
+      return json({ error: BUSY_LESSON_MESSAGE }, 503);
     }
   } } },
 });

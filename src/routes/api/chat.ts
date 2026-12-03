@@ -17,18 +17,18 @@ function validMessages(value: unknown): value is UIMessage[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_MESSAGES) return false;
   let totalText = 0;
   for (const message of value) {
-    if (!isRecord(message) || (message.role !== "user" && message.role !== "assistant")) return false;
-    if (!Array.isArray(message.parts) || message.parts.length > MAX_PARTS_PER_MESSAGE) return false;
-    for (const part of message.parts) {
-      if (!isRecord(part) || typeof part.type !== "string") return false;
-      if (part.type === "text") {
-        if (typeof part.text !== "string") return false;
-        totalText += part.text.length;
+    if (!isRecord(message) || (message["role"] !== "user" && message["role"] !== "assistant")) return false;
+    if (!Array.isArray(message["parts"]) || message["parts"].length > MAX_PARTS_PER_MESSAGE) return false;
+    for (const part of message["parts"]) {
+      if (!isRecord(part) || typeof part["type"] !== "string") return false;
+      if (part["type"] === "text") {
+        if (typeof part["text"] !== "string") return false;
+        totalText += part["text"].length;
         if (totalText > MAX_TOTAL_TEXT) return false;
       }
     }
   }
-  return value.some((message) => isRecord(message) && message.role === "user");
+  return value.some((message) => isRecord(message) && message["role"] === "user");
 }
 
 export const Route = createFileRoute("/api/chat")({
@@ -39,10 +39,10 @@ export const Route = createFileRoute("/api/chat")({
         if (limited) return limited;
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
         if (!parsed.ok) return Response.json({ error: parsed.error }, { status: parsed.status });
-        if (!validMessages(parsed.value.messages)) {
+        if (!validMessages(parsed.value["messages"])) {
           return Response.json({ error: "Messages are missing or invalid." }, { status: 400 });
         }
-        const history = parsed.value.messages.slice(-30);
+        const history = parsed.value["messages"].slice(-30);
         const latestUser = [...history].reverse().find((message) => message.role === "user");
         const latestText = latestUser?.parts
           .map((part) => (part.type === "text" ? part.text : ""))

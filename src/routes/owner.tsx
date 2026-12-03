@@ -22,6 +22,11 @@ export const Route = createFileRoute("/owner")({
   head: () => ({
     meta: [
       { title: "Owner diagnostics — PadhAI" },
+      { name: "description", content: "Protected PadhAI owner diagnostics for Mimi provider health and failover activity." },
+      { property: "og:title", content: "Owner diagnostics — PadhAI" },
+      { property: "og:description", content: "Protected PadhAI owner diagnostics for Mimi provider health and failover activity." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

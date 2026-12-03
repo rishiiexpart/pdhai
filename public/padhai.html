@@ -1885,8 +1885,8 @@
       const voice = getMimiSpeechVoice(lang);
       if (voice) u.voice = voice;
       // Gentle prosody adjustments only; browser voices do not support true emotional acting.
-      const expressive = /!|\b(wow|excellent|great|correct|amazing|shabash|बहुत अच्छा)\b/i.test(clean);
-      const careful = /\b(step by step|carefully|ध्यान से|samjho|remember|important)\b/i.test(clean);
+      const expressive = /!|\b(wow|excellent|great|correct|amazing|shabash|bahut accha)\b/i.test(clean);
+      const careful = /\b(step by step|carefully|dhyan se|samjho|remember|important)\b/i.test(clean);
       u.rate = careful ? 0.91 : expressive ? 1.02 : 0.96;
       u.pitch = expressive ? 1.16 : 1.08;
       if (btn) {

@@ -28,24 +28,24 @@ const ALLOWED_FILE_TYPES = /^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/;
 const PROVIDER_ORDER = ["openrouter", "gemini"] as const;
 
 function parseAskBody(value: Record<string, unknown>): AskBody | null {
-  if (!Array.isArray(value.messages) || value.messages.length < 1 || value.messages.length > MAX_MESSAGES) return null;
+  if (!Array.isArray(value["messages"]) || value["messages"].length < 1 || value["messages"].length > MAX_MESSAGES) return null;
   const messages: AskMessage[] = [];
-  for (const item of value.messages) {
-    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant")) return null;
-    if (typeof item.content !== "string" || item.content.length > 4000) return null;
-    messages.push({ role: item.role, content: item.content });
+  for (const item of value["messages"]) {
+    if (!isRecord(item) || (item["role"] !== "user" && item["role"] !== "assistant")) return null;
+    if (typeof item["content"] !== "string" || item["content"].length > 4000) return null;
+    messages.push({ role: item["role"], content: item["content"] });
   }
   if (messages.at(-1)?.role !== "user") return null;
-  if (value.lang !== undefined && (typeof value.lang !== "string" || value.lang.length > 30)) return null;
-  if (value.mode !== undefined && (typeof value.mode !== "string" || value.mode.length > 40)) return null;
-  if (value.chapter !== undefined && (typeof value.chapter !== "string" || value.chapter.length > 200)) return null;
+  if (value["lang"] !== undefined && (typeof value["lang"] !== "string" || value["lang"].length > 30)) return null;
+  if (value["mode"] !== undefined && (typeof value["mode"] !== "string" || value["mode"].length > 40)) return null;
+  if (value["chapter"] !== undefined && (typeof value["chapter"] !== "string" || value["chapter"].length > 200)) return null;
 
   let file: AskBody["file"];
-  if (value.file === null || value.file === undefined) {
+  if (value["file"] === null || value["file"] === undefined) {
     file = null;
   } else {
-    if (!isRecord(value.file)) return null;
-    const { dataUrl, mediaType, name } = value.file;
+    if (!isRecord(value["file"])) return null;
+    const { dataUrl, mediaType, name } = value["file"];
     if (typeof dataUrl !== "string" || dataUrl.length > MAX_FILE_CHARS) return null;
     if (typeof mediaType !== "string" || !ALLOWED_FILE_TYPES.test(mediaType)) return null;
     if (typeof name !== "string" || name.length > 255) return null;
@@ -54,9 +54,9 @@ function parseAskBody(value: Record<string, unknown>): AskBody | null {
   }
   return {
     messages,
-    ...(typeof value.lang === "string" ? { lang: value.lang } : {}),
-    ...(typeof value.chapter === "string" ? { chapter: value.chapter } : {}),
-    ...(typeof value.mode === "string" ? { mode: value.mode } : {}),
+    ...(typeof value["lang"] === "string" ? { lang: value["lang"] } : {}),
+    ...(typeof value["chapter"] === "string" ? { chapter: value["chapter"] } : {}),
+    ...(typeof value["mode"] === "string" ? { mode: value["mode"] } : {}),
     file,
   };
 }
