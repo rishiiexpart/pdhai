@@ -1446,7 +1446,7 @@
         const g = el('div', 'tool-row');
         [
           { t: '📝 Chapter Tests', d: 'Instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: '📑 Create DPP', d: 'PDF/photo se timed practice', fn: () => { window.location.href = '/create-dpp'; } }
+          { t: '📑 Create DPP with Rishi', d: 'Rishi se accurate questions & solutions', fn: () => { window.location.href = '/create-dpp'; } }
         ].forEach(c => { const b = el('button', 'tool-card'); b.type = 'button'; b.append(el('b', null, c.t), el('small', null, c.d)); b.onclick = c.fn; g.appendChild(b); });
         main.appendChild(g);
         const ai = el('button', 'ai-banner'); ai.type = 'button';
