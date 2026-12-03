@@ -171,7 +171,7 @@ function isCompleteSolutionSet(
   if (!solutions || solutions.length !== expected) return false;
   return solutions.every((item, index) =>
     item.i === index &&
-    item.questionText.trim().length >= 8 &&
+    (item.questionText ?? "").trim().length >= 8 &&
     item.ownSolution.trim().length >= 100 &&
     [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(item.ownSolution)) &&
     item.cn.trim().length >= 8 &&
