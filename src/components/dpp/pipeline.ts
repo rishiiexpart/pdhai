@@ -317,7 +317,13 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   const incompleteSolutions = Q.filter((q, index) => {
     const source = merged.questions[index]!;
     const hasTeacherCrop = !!IMG[imgKey("s", source.p, source.n)];
-    return !hasTeacherCrop && q.own.trim().length < 20;
+    const hasCompleteFourStepSolution =
+      q.own.trim().length >= 100 &&
+      [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(q.own)) &&
+      !!q.k &&
+      q.a.length > 0 &&
+      q.a.every(Number.isFinite);
+    return !hasTeacherCrop && !hasCompleteFourStepSolution;
   });
   if (incompleteSolutions.length) {
     throw new Error(`${incompleteSolutions.length} question solution(s) are missing or incomplete. DPP was not finalized.`);
