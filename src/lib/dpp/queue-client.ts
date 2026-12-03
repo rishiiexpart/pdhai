@@ -45,10 +45,8 @@ export type QueueClientOptions = {
 
 const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
-// Allow enough time for provider rotation/retries. Timing out only stops browser polling;
-// it never cancels the persisted background task or triggers duplicate direct processing.
-const DEFAULT_TIMEOUT_MS = 10 * 60_000;
-
+// Background tasks may legitimately take a long time. By default keep polling until
+// the worker returns a terminal state; tests/callers may still supply an explicit timeout.
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function statusesThatMeanUnavailable(status: number): boolean {
@@ -100,7 +98,9 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
   const doFetch = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? defaultSleep;
   const interval = options.intervalMs ?? DEFAULT_INTERVAL_MS;
-  const deadline = Date.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const deadline = options.timeoutMs === undefined
+    ? Number.POSITIVE_INFINITY
+    : Date.now() + options.timeoutMs;
   const url = `${TASKS_PATH}/${encodeURIComponent(id)}`;
 
   for (;;) {
