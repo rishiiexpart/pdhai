@@ -23,9 +23,29 @@ export type RunnerOptions = {
 export type ExtractOutcome = { batch: BatchResult; provider: ProviderInfo };
 export type SolveOutcome = { solutions: SolutionItem[]; provider: ProviderInfo };
 
+/**
+ * Rishi has a completely separate credential namespace from Mimi.
+ *
+ * Add any number of keys as comma-separated values in the matching RISHI_*_API_KEYS
+ * secret. Only RISHI-prefixed variables are mapped into the DPP provider router;
+ * Mimi's unprefixed credentials are never read by this worker.
+ */
+export function rishiProviderEnv(source: EnvLike): EnvLike {
+  const mapped: EnvLike = {};
+  const supported = ["GROQ_", "GEMINI_", "HUGGINGFACE_", "OPENROUTER_"];
+  for (const [name, value] of Object.entries(source)) {
+    if (!name.startsWith("RISHI_") || !value?.trim()) continue;
+    const providerVariable = name.slice("RISHI_".length);
+    if (supported.some((prefix) => providerVariable.startsWith(prefix))) {
+      mapped[providerVariable] = value;
+    }
+  }
+  return mapped;
+}
+
 function envOf(options: RunnerOptions): EnvLike {
-  if (options.env) return options.env;
-  return (typeof process === "undefined" ? {} : process.env) as EnvLike;
+  const source = options.env ?? ((typeof process === "undefined" ? {} : process.env) as EnvLike);
+  return rishiProviderEnv(source);
 }
 
 function providerInfo(provider: string, model: string, keyIndex: number): ProviderInfo {
@@ -65,7 +85,7 @@ export async function extractDppBatch(images: string[], options: RunnerOptions =
       hasImages: true,
       maxTokens: 9000,
       timeoutMs: options.timeoutMs ?? 150_000,
-      ...(options.env ? { env: options.env } : {}),
+      env,
       ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
       ...(options.now ? { now: options.now } : {}),
     });
