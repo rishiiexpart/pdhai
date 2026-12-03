@@ -76,6 +76,18 @@
     #stage .ask-row textarea { min-width:0; }
     .row-title { font-weight:600; font-size:1.02rem; }
     .row-sub { font-size:.84rem; color:var(--muted); }
+    .study-materials { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+    .study-materials-head { margin-bottom:12px; }
+    .study-materials-head h2 { font-family:var(--display); font-size:1.25rem; margin:0 0 4px; color:var(--fg); }
+    .study-materials-head p { margin:0; color:var(--muted); font-size:.84rem; }
+    .material-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .material-card { min-width:0; min-height:112px; display:flex; flex-direction:column; align-items:flex-start; gap:7px; padding:14px; text-align:left; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--fg); }
+    .material-card:not(:disabled):hover { border-color:var(--accent); }
+    .material-icon { font-size:1.35rem; line-height:1; }
+    .material-title { font-weight:700; font-size:.94rem; }
+    .material-desc { color:var(--muted); font-size:.76rem; line-height:1.35; }
+    .material-status { margin-top:auto; font-size:.68rem; font-weight:700; color:var(--muted); }
+    @media (max-width:380px) { .material-grid { grid-template-columns:1fr; } }
 
     .bar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 16px; }
     .tab-btn {
@@ -1484,6 +1496,33 @@
           row.onclick = () => teachTopic(topic);
           main.appendChild(row);
         });
+
+        const materials = el('section', 'study-materials');
+        const materialsHead = el('div', 'study-materials-head');
+        materialsHead.append(el('h2', null, 'Study Materials'), el('p', null, 'Chapter ke notes aur practice resources ek hi jagah.'));
+        materials.appendChild(materialsHead);
+        const materialGrid = el('div', 'material-grid');
+        const materialItems = [
+          { icon: '📘', title: 'Chapter Notes', desc: 'Detailed explanations, diagrams, solved examples aur exam tricks.', status: 'NOTES COMING SOON', ready: false },
+          { icon: '📝', title: 'Practice Sheet', desc: 'Chapter-wise practice questions aur revision exercises.', status: 'COMING SOON', ready: false },
+          { icon: '🎯', title: 'PYQ Sheet', desc: 'Previous-year questions, exam-wise practice aur solutions.', status: 'COMING SOON', ready: false },
+          { icon: '⚡', title: 'Chapter Test', desc: 'Available chapter questions ke saath apni preparation check karo.', status: 'AVAILABLE NOW', ready: true }
+        ];
+        materialItems.forEach(item => {
+          const card = el('button', 'material-card');
+          card.type = 'button';
+          card.disabled = !item.ready;
+          card.append(
+            el('span', 'material-icon', item.icon),
+            el('span', 'material-title', item.title),
+            el('span', 'material-desc', item.desc),
+            el('span', 'material-status', item.status)
+          );
+          if (item.ready) card.onclick = () => { S.view = 'chaptertest'; render(); };
+          materialGrid.appendChild(card);
+        });
+        materials.appendChild(materialGrid);
+        main.appendChild(materials);
       } else if (S.view === 'chaptertest') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch + ' — Test'));
