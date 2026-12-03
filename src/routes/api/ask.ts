@@ -64,6 +64,8 @@ export const Route = createFileRoute("/api/ask")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const limited = enforceRateLimit(request, { scope: "mimi-ask", limit: 30, windowMs: 60_000 });
+        if (limited) return limited;
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
         if (!parsed.ok) return new Response(parsed.error, { status: parsed.status });
         const body = parseAskBody(parsed.value);
