@@ -67,7 +67,7 @@ export function isIncomplete(raw: unknown, batch: unknown): boolean {
   const seen = new Set<string>();
   for (const q of questions) {
     const fingerprint = typeof q.question_text === "string"
-      ? q.question_text.trim().toLowerCase().replace(/\\s+/g, " ")
+      ? q.question_text.trim().toLowerCase().replace(/\s+/g, " ")
       : "";
     if (fingerprint && seen.has(fingerprint)) return true;
     if (fingerprint) seen.add(fingerprint);
