@@ -1265,9 +1265,7 @@
       // Used for doubt answers: plain readout, not board-synced.
       stStop(); ST.sents = []; $('#stSpeech').textContent = 'Mimi: "' + text + '"';
       if (!ST.voice || !('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ''));
-      u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.rate = 0.98 * ST.speed; u.pitch = 1.1;
-      speechSynthesis.speak(u);
+      speakMimiText(text, null);
     }
     function stControls() {
       $('#stPrev').disabled = ST.busy || ST.i === 0;
