@@ -32,6 +32,8 @@ export type SolveOutcome = { solutions: SolutionItem[]; provider: ProviderInfo }
  */
 export function rishiProviderEnv(source: EnvLike): EnvLike {
   const mapped: EnvLike = {};
+  // The offline demo flag is not a credential, so it passes through unchanged.
+  if (source["DPP_OFFLINE_STUB"]) mapped["DPP_OFFLINE_STUB"] = source["DPP_OFFLINE_STUB"];
   const supported = ["GROQ_", "GEMINI_", "HUGGINGFACE_", "OPENROUTER_"];
   for (const [name, value] of Object.entries(source)) {
     if (!name.startsWith("RISHI_") || !value?.trim()) continue;

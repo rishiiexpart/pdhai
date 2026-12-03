@@ -73,7 +73,7 @@ describe("queue worker end to end", () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response(JSON.stringify({ error: "rate limited" }), { status: 429 }));
-    const options = { env: { GROQ_API_KEY: "k1" }, fetchImpl };
+    const options = { env: { RISHI_GROQ_API_KEY: "k1" }, fetchImpl };
 
     const first = await store.claimNext();
     expect(first?.attempts).toBe(1);
