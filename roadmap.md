@@ -21,11 +21,11 @@
 
 ### Phase 3 — Product Audit
 
-- [x] Batch 1 decisions: audit complete official ASSEB, CBSE, JEE and NEET syllabus coverage; preserve existing Notes/Practice features; audit tests and question-bank quality.
-- [x] Batch 2 decisions: preserve Mimi's current teaching approach; keep verified PYQs separate from AI-generated PYQ-style questions; strengthen content accuracy validation.
-- [ ] Batch 3: audit student navigation and learning journey, progress persistence, accessibility, and feedback/error states before proposing product changes.
+- [x] Batch 1 decisions: syllabus coverage = complete/audit official ASSEB, CBSE, JEE and NEET coverage; Notes/Practice = preserve; Tests = audit question-bank quality.
+- [x] Batch 2 decisions: Mimi teaching = preserve; PYQ system = separate verified PYQs from AI-generated PYQ-style questions; content accuracy = strengthen validation.
+- [x] Batch 3 decisions: student progress = evaluate cloud-sync readiness before implementation; accessibility = redesign with an accessibility-first student experience; student feedback = build a central feedback collection/review workflow.
 
-### Phase 3 — Batch 3 initial findings
+### Phase 3 — Batch 3 audit findings
 
 - The student dashboard in `public/padhai.html` shows overall progress and analysis entry points; progress is currently stored in browser localStorage.
 - DPP player answers/session state and question ratings also use localStorage, while generated DPP content/images use IndexedDB on the current device.
@@ -43,3 +43,43 @@
 - No student-specific auth/profile/progress schema or user-scoped RLS policies were found in the inspected repository paths/search. This is a repository-scope finding, not proof that no tables exist in the live Supabase project.
 - Recommendation: before cloud sync, inventory the live Supabase schema and Auth configuration; design per-user tables with ownership constraints and RLS; define what data syncs, retention/deletion, conflict resolution, backup/restore, and offline behavior; then test cross-account isolation.
 - No cloud-sync code, schema, or auth behavior was changed.
+
+## Phase 4 — Implementation & Quality Upgrade
+
+### Batch 1 — Approved plan required before implementation (plan only; no code changes)
+
+**Priority 1: API input validation and predictable errors**
+- Inspect the exact request/response contracts for `api/ask` and chat endpoints, including body parsing, type/length limits, required fields, and malformed JSON handling.
+- Validate inputs before expensive AI/provider work; keep error responses consistent and avoid exposing provider secrets or internal stack traces.
+- Add focused tests for valid requests, missing fields, wrong types, oversized input, malformed JSON, and provider failure.
+- Preserve current successful Mimi flows and response formats unless a compatibility fix is necessary.
+
+**Priority 2: Security and abuse controls**
+- Trace authentication/authorization and rate limiting on public AI endpoints, upload endpoints, and owner/admin-only actions.
+- Verify limits are enforced server-side and cannot be bypassed merely by changing browser state or opening another tab.
+- Review CSRF/origin protections where cookie-authenticated mutations exist; verify upload type/size checks and safe error handling.
+- Confirm `SUPABASE_SERVICE_ROLE_KEY` and all provider keys are server-only. Never log or expose secret values.
+- Add/adjust tests for unauthorized access, rate-limit behavior, and cross-user access boundaries. Do not introduce paid services or surprise usage charges.
+
+**Priority 3: DPP queue crash recovery**
+- Map queue state transitions, worker lifecycle, lock-file creation/release, and atomic file writes before editing.
+- Define safe recovery for stale locks, interrupted jobs, duplicate submissions, and worker restarts; ensure a job is not silently lost or processed concurrently twice.
+- Add deterministic tests for stale-lock recovery, interrupted processing, duplicate enqueue, and successful retry.
+- Preserve existing queue format and user-visible DPP behavior where possible.
+
+**Batch 1 implementation order**
+1. Read the current endpoint, middleware/auth, upload, and queue code plus existing tests; record exact files and risks.
+2. Agree on minimal changes and migration/backward-compatibility needs.
+3. Implement validation and security controls in small, testable changes.
+4. Implement queue recovery only after its state model is documented.
+5. Run targeted tests, then the full available test suite and build; report any unrun runtime/deployment checks honestly.
+
+**Acceptance criteria**
+- Invalid API input is rejected safely and consistently; valid existing Mimi requests still work.
+- Public endpoints have documented server-side abuse limits; privileged actions reject unauthorized users.
+- No secret key is included in client bundles, responses, or logs.
+- Queue recovery handles stale/interrupted work without data loss or unsafe duplicate processing.
+- Tests cover the critical success and failure paths; build/test results are recorded.
+- No cloud-sync, accessibility redesign, central feedback, or unrelated UI rewrite is included in Batch 1 unless separately approved.
+
+**Approval gate:** This is a proposed plan only. Do not edit application code, database schema, secrets, or deployment configuration until the user explicitly approves Phase 4 Batch 1 implementation scope.
