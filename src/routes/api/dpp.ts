@@ -82,12 +82,12 @@ export const Route = createFileRoute("/api/dpp")({
               " each with a valid bbox that includes the complete question, all options and any figure." +
               " Keep own_solution empty; solutions are generated in a separate stage.";
             const retry = await runExtract(request, images, note);
-            if (!(retry instanceof Response) && retry.batch && (retry.batch.questions.length > (batch?.questions.length ?? 0) || !batch)) {
-              batch = retry.batch;
-              model = retry.model;
-            }
+            if (retry instanceof Response) return retry;
+            if (!retry.batch || isIncomplete(retry.raw, retry.batch)) return plain(BAD_REPLY, 502);
+            batch = retry.batch;
+            model = retry.model;
           }
-          if (!batch) return plain(BAD_REPLY, 502);
+          if (!batch || isIncomplete(first.raw, first.batch) && batch === first.batch) return plain(BAD_REPLY, 502);
           return json({ data: batch, meta: { model } });
         }
 
