@@ -163,6 +163,20 @@ describe("FileTaskStore", () => {
     expect(failed?.finishedAt).toBe(now);
   });
 
+
+  it("keeps an active task claim alive when the worker heartbeats", async () => {
+    let now = Date.now();
+    const dir = await tempDir();
+    const store = new FileTaskStore(dir, () => now, 60_000);
+    const task = await store.create({ kind: "dpp.extract", payload, maxAttempts: 2 });
+    await store.claimNext();
+
+    now += 61_000;
+    await store.heartbeat(task.id);
+    expect(await store.claimNext()).toBeNull();
+    expect((await store.get(task.id))?.status).toBe("running");
+  });
+
   it("ignores ids that try to escape the queue directory", async () => {
     const dir = await tempDir();
     const store = new FileTaskStore(dir);
