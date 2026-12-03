@@ -199,7 +199,7 @@ export function DppApp() {
 
         {screen === "progress" && (
           <>
-            <div className="flex items-center gap-3 mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40"><CharacterAvatar character="rishi" className="h-14 w-14 shrink-0" /><div><p className="m-0 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Rishi is working</p><h1 className="m-0 text-xl font-bold">Creating your DPP</h1></div></div>
+            <div className="flex items-center gap-3 mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40"><CharacterAvatar character="rishi" className="rishi-thinking-avatar h-14 w-14 shrink-0" /><div><p className="m-0 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Rishi is working</p><h1 className="m-0 text-xl font-bold">Creating your DPP</h1></div></div>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}>
               <b style={{ width: `${Math.min(100, ((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}%` }} />
             </div>
