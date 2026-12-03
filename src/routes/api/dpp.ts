@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ModelMessage, UserContent } from "ai";
 import { modelOf, routeModelCall } from "@/lib/ai/model-router";
 import { buildDppAnalysisPrompt, buildDppExtractPrompt, buildDppSolvePrompt } from "@/lib/ai/dpp-agent";
-import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions, type BatchResult } from "@/lib/dpp/schema";
+import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions } from "@/lib/dpp/schema";
+import { isIncomplete, rawQuestionCount } from "@/lib/dpp/extract-guard";
 import { readJsonObject } from "@/lib/http/request-validation";
 import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
@@ -41,32 +42,18 @@ function imageContent(text: string, images: string[]): ModelMessage[] {
 
 const BAD_REPLY = "Mimi's reply could not be read. Please try again.";
 
-/** Raw question entries the model claimed to find, used to detect dropped questions. */
-function rawQuestionCount(raw: unknown): number {
-  if (typeof raw !== "object" || raw === null) return 0;
-  const list = (raw as { questions?: unknown }).questions;
-  return Array.isArray(list) ? list.length : 0;
-}
-
-/** Duplicate or gapped question numbers mean the model merged or skipped questions. */
-function sequenceProblem(raw: unknown): boolean {
-  if (typeof raw !== "object" || raw === null) return false;
-  const list = (raw as { questions?: unknown }).questions;
-  if (!Array.isArray(list) || !list.length) return false;
-  const numbers = list.map((item, index) => {
-    if (typeof item !== "object" || item === null) return index + 1;
-    const n = (item as { n?: unknown }).n;
-    return typeof n === "number" && Number.isFinite(n) ? Math.round(n) : index + 1;
-  });
-  return new Set(numbers).size !== numbers.length;
-}
-
-/** A batch is incomplete when the model sent entries that the validator had to drop. */
-function isIncomplete(raw: unknown, batch: BatchResult | null): boolean {
-  if (!batch) return true;
-  const claimed = rawQuestionCount(raw);
-  if (claimed === 0) return batch.questions.length > 0;
-  return batch.questions.length < claimed || sequenceProblem(raw);
+function completeSolutions(solutions: ReturnType<typeof normalizeSolutions>, expected: number): boolean {
+  if (!solutions || solutions.length !== expected) return false;
+  return solutions.every((item, index) =>
+    item.i === index &&
+    item.questionText.trim().length >= 8 &&
+    item.ownSolution.trim().length >= 100 &&
+    [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(item.ownSolution)) &&
+    item.cn.trim().length >= 8 &&
+    !!item.k &&
+    item.a.length > 0 &&
+    item.a.every(Number.isFinite)
+  );
 }
 
 async function runExtract(request: Request, images: string[], note: string) {
@@ -100,19 +87,20 @@ export const Route = createFileRoute("/api/dpp")({
 
           let batch = first.batch;
           let model = first.model;
+          const firstIncomplete = isIncomplete(first.raw, first.batch);
           // One corrective pass when questions were dropped, merged or had an unusable crop box.
-          if (isIncomplete(first.raw, batch)) {
+          if (firstIncomplete) {
             const missing = Math.max(rawQuestionCount(first.raw) - (batch?.questions.length ?? 0), 0);
             const note =
               ` The previous answer was incomplete${missing ? ` (${missing} question(s) missing)` : ""}.` +
               " Index every question on the pages first, then return exactly one entry per question, in order," +
-              " each with a valid bbox that includes all four options and the figure plus 5% padding." +
-              " Every question also needs the full 4-step own_solution.";
+              " each with a valid bbox that includes the complete question, all options and any figure." +
+              " Keep own_solution empty; solutions are generated in a separate stage.";
             const retry = await runExtract(request, images, note);
-            if (!(retry instanceof Response) && retry.batch && (retry.batch.questions.length > (batch?.questions.length ?? 0) || !batch)) {
-              batch = retry.batch;
-              model = retry.model;
-            }
+            if (retry instanceof Response) return retry;
+            if (!retry.batch || isIncomplete(retry.raw, retry.batch)) return plain(BAD_REPLY, 502);
+            batch = retry.batch;
+            model = retry.model;
           }
           if (!batch) return plain(BAD_REPLY, 502);
           return json({ data: batch, meta: { model } });
@@ -121,12 +109,23 @@ export const Route = createFileRoute("/api/dpp")({
         if (body.mode === "solve") {
           const images = readImages(body.images, 3);
           if (!images) return plain("The question images are invalid (maximum 3 at a time).", 400);
-          const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return the JSON object.`, images);
-          const call = await routeModelCall(request, messages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
-          if (call instanceof Response) return call;
-          const solutions = normalizeSolutions(extractJson(await call.text));
-          if (!solutions) return plain(BAD_REPLY, 502);
-          return json({ data: solutions, meta: { model: modelOf(call) } });
+          const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return exactly one complete solution per image.`, images);
+          const first = await routeModelCall(request, messages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
+          if (first instanceof Response) return first;
+          let solutions = normalizeSolutions(extractJson(await first.text));
+          let model = modelOf(first);
+          if (!completeSolutions(solutions, images.length)) {
+            const retryMessages = imageContent(
+              `Your previous response was incomplete. Correct it: provide exactly ${images.length} entries, indexes 0 to ${images.length - 1} exactly once and in order. Every entry needs a full four-step solution, concept explanation and question transcription. Return only the corrected JSON.`,
+              images,
+            );
+            const retry = await routeModelCall(request, retryMessages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
+            if (retry instanceof Response) return retry;
+            solutions = normalizeSolutions(extractJson(await retry.text));
+            model = modelOf(retry);
+          }
+          if (!completeSolutions(solutions, images.length)) return plain(BAD_REPLY, 502);
+          return json({ data: solutions, meta: { model } });
         }
 
         if (body.mode === "analysis") {

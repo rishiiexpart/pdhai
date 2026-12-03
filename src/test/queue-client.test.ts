@@ -47,9 +47,12 @@ describe("enqueueDppTask", () => {
     expect((error as Error).message).toMatch(/400/);
   });
 
-  it("reports an unreachable network as unavailable", async () => {
+  it("does not start a direct fallback when enqueue may have succeeded before a network drop", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"));
-    await expect(enqueueDppTask("dpp.solve", ["x"], { fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);
+    const error = await enqueueDppTask("dpp.solve", ["x"], { fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toMatch(/Could not confirm whether the DPP task was queued/);
   });
 });
 
@@ -88,7 +91,10 @@ describe("pollDppTask", () => {
     // A fresh Response per call: reusing one instance makes the second poll throw
     // "Body is unusable" instead of exercising the timeout branch.
     const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse(task("running")));
-    await expect(pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 })).rejects.toThrow(/longer than expected/);
+    const error = await pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toMatch(/still processing in the background/);
   });
 
   it("reports a vanished task as unavailable so the caller can fall back", async () => {
@@ -106,5 +112,17 @@ describe("runDppTask", () => {
 
     await expect(runDppTask("dpp.solve", ["img"], { ...fast, fetchImpl })).resolves.toEqual(["done"]);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not report a polling failure as an unavailable queue after enqueue succeeded", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ id: "t_77", status: "queued" }, 202))
+      .mockResolvedValueOnce(jsonResponse({ error: "temporarily missing" }, 404));
+
+    const error = await runDppTask("dpp.extract", ["img"], { ...fast, fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toContain("t_77");
   });
 });

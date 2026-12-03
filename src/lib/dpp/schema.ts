@@ -8,6 +8,8 @@ export type DppQuestion = {
   page: number;
   bbox: BBox;
   figBbox: BBox | null;
+  /** Page index containing the figure; defaults to the question page when omitted. */
+  figPage: number | null;
   src: string;
   k: string;
   a: number[];
@@ -56,7 +58,7 @@ const TEXT_LIMIT = 6000;
 type LooseKey =
   | "x" | "y" | "w" | "h" | "title" | "sub" | "sections" | "prim" | "questions" | "page" | "bbox" | "p" | "n" | "t"
   | "a" | "k" | "src" | "fig_bbox" | "sol_page" | "sol_bbox" | "own_solution" | "note" | "cn" | "kp" | "i"
-  | "solutions" | "summary" | "strong" | "weak" | "slow" | "careless" | "revise" | "practice";
+  | "solutions" | "fig_page" | "summary" | "strong" | "weak" | "slow" | "careless" | "revise" | "practice";
 type IdentityKey = "question_text" | "options" | "has_diagram";
 type Loose = Partial<Record<LooseKey | IdentityKey, unknown>>;
 
@@ -147,6 +149,9 @@ export function normalizeBatch(raw: unknown, pageCount: number): BatchResult | n
     const t: "m" | "n" = item.t === "n" ? "n" : "m";
     const solPage = typeof item.sol_page === "number" ? Math.round(item.sol_page) : null;
     const solBbox = solPage !== null && solPage >= 0 && solPage < pageCount ? normalizeBbox(item.sol_bbox) : null;
+    const figBbox = normalizeBbox(item.fig_bbox);
+    const requestedFigPage = typeof item.fig_page === "number" ? Math.round(item.fig_page) : page;
+    const figPage = figBbox ? (requestedFigPage >= 0 && requestedFigPage < pageCount ? requestedFigPage : page) : null;
     const kRaw = str(item.k, 40).trim();
 
     questions.push({
@@ -155,7 +160,8 @@ export function normalizeBatch(raw: unknown, pageCount: number): BatchResult | n
       t,
       page,
       bbox,
-      figBbox: normalizeBbox(item.fig_bbox),
+      figBbox,
+      figPage,
       src: str(item.src, 60).trim() || "Conceptual",
       k: kRaw || (a.length ? (t === "m" ? `(${a[0]})` : String(a[0])) : ""),
       a,

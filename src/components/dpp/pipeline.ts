@@ -37,6 +37,12 @@ const SOLVE_CONCURRENCY = 2;
 const SEND_WIDTH = 1100;
 const CROP_WIDTH = 900;
 
+function hasCompleteSolutionText(value: string): boolean {
+  return value.trim().length >= 100 &&
+    [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(value)) &&
+    !/unreadable|image (?:was |is )?unclear|cannot determine|not enough information/i.test(value);
+}
+
 const isPresentation = (f: File) => /\.(pptx?|odp|key)$/i.test(f.name) || /presentation|powerpoint/i.test(f.type);
 
 function makeCanvas(w: number, h: number) {
@@ -143,9 +149,8 @@ async function postDppSync<T>(body: unknown): Promise<T> {
 
 /**
  * Runs one LLM-bound stage through the background queue: enqueue the task, then poll until
- * the worker has saved a result. If the queue endpoints are not available (older
- * deployment, or a task that expired), it falls back to the synchronous route so DPP
- * creation never hard-fails.
+ * the worker has saved a result. Only a definite missing queue endpoint falls back to
+ * the synchronous route; an accepted or ambiguous task is never duplicated.
  */
 async function askDpp<T>(mode: "extract" | "solve", images: string[]): Promise<T> {
   try {
@@ -201,8 +206,13 @@ async function cropAll(pages: PageImage[], crops: Crop[], onProgress: (p: Progre
   return out;
 }
 
-const inside = (inner: BBox, outer: BBox) =>
-  inner.x >= outer.x - 0.02 && inner.y >= outer.y - 0.02 && inner.x + inner.w <= outer.x + outer.w + 0.02 && inner.y + inner.h <= outer.y + outer.h + 0.02;
+function unionBbox(a: BBox, b: BBox): BBox {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  const right = Math.max(a.x + a.w, b.x + b.w);
+  const bottom = Math.max(a.y + a.h, b.y + b.h);
+  return { x, y, w: right - x, h: bottom - y };
+}
 
 export type PipelineResult = { dpp: StoredDpp; warnings: string[] };
 
@@ -232,24 +242,61 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
       onProgress({ step: 1, fraction: done / total, message: `Batch ${done}/${total}` });
     }
   });
+  // Never build a partial DPP when even one page batch failed extraction.
+  if (warnings.length) {
+    throw new Error(`Question extraction was incomplete. ${warnings[0]} No DPP was finalized.`);
+  }
+
   // Batches finish out of order; mergeBatches expects them sorted by page offset.
   batches.sort((a, b) => a.offset - b.offset);
   onProgress({ step: 1, fraction: 1 });
   const merged = mergeBatches(batches);
   if (!merged.questions.length) throw new Error(lastError || "Is file mein koi question nahi mila. Saaf photo ya PDF try karein.");
 
+  // Catch exact duplicate transcriptions even when they occur on opposite sides of a batch boundary.
+  const seenQuestionFingerprints = new Set<string>();
+  for (const question of merged.questions) {
+    const fingerprint = [question.questionText ?? "", ...(question.options ?? [])]
+      .join(" ")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+    if (fingerprint && seenQuestionFingerprints.has(fingerprint)) {
+      throw new Error("Duplicate questions were detected across the uploaded pages. DPP was not finalized.");
+    }
+    if (fingerprint) seenQuestionFingerprints.add(fingerprint);
+  }
+
   // Step 3: crop questions, figures and sir's solutions.
   const crops: Crop[] = [];
   for (const q of merged.questions) {
-    crops.push({ key: imgKey("q", q.p, q.n), page: q.page, bbox: q.bbox });
-    if (q.figBbox && !inside(q.figBbox, q.bbox)) crops.push({ key: imgKey("f", q.p, q.n), page: q.page, bbox: q.figBbox });
+    const figureOnQuestionPage = q.figBbox && (q.figPage ?? q.page) === q.page;
+    // Keep a same-page figure inside the question image rather than displaying it
+    // as a detached image below the question.
+    const questionBbox = figureOnQuestionPage ? unionBbox(q.bbox, q.figBbox!) : q.bbox;
+    crops.push({ key: imgKey("q", q.p, q.n), page: q.page, bbox: questionBbox });
+    if (q.figBbox && q.figPage !== null && q.figPage !== q.page) {
+      crops.push({ key: imgKey("f", q.p, q.n), page: q.figPage, bbox: q.figBbox });
+    }
     if (q.solBbox && q.solPage !== null) crops.push({ key: imgKey("s", q.p, q.n), page: q.solPage, bbox: q.solBbox });
   }
   onProgress({ step: 2, fraction: 0 });
   const IMG = await cropAll(pages, crops, onProgress);
 
+  const missingTeacherCrops = merged.questions.filter(
+    (q) => q.solBbox && !IMG[imgKey("s", q.p, q.n)],
+  );
+  if (missingTeacherCrops.length) {
+    throw new Error(`${missingTeacherCrops.length} teacher solution crop(s) could not be attached. DPP was not finalized.`);
+  }
+
   // Step 4: Mimi writes solutions for questions that still have none.
-  const needSolution = merged.questions.filter((q) => !q.solBbox && q.ownSolution.trim().length < 20 && IMG[imgKey("q", q.p, q.n)]);
+  const needSolution = merged.questions.filter(
+    (q) =>
+      !q.solBbox &&
+      (!hasCompleteSolutionText(q.ownSolution) || !q.k || !q.a.length) &&
+      IMG[imgKey("q", q.p, q.n)],
+  );
   const solved = new Map<DppQuestion, SolutionItem>();
   const groups: DppQuestion[][] = [];
   for (let i = 0; i < needSolution.length; i += 3) groups.push(needSolution.slice(i, i + 3));
@@ -289,6 +336,22 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
       own: s?.ownSolution || q.ownSolution,
     };
   });
+
+  // Do not show a "successful" review screen with a question whose teacher crop
+  // and generated solution are both missing or incomplete.
+  const incompleteSolutions = Q.filter((q, index) => {
+    const source = merged.questions[index]!;
+    const hasTeacherCrop = !!IMG[imgKey("s", source.p, source.n)];
+    const hasCompleteFourStepSolution =
+      hasCompleteSolutionText(q.own) &&
+      !!q.k &&
+      q.a.length > 0 &&
+      q.a.every(Number.isFinite);
+    return !hasTeacherCrop && !hasCompleteFourStepSolution;
+  });
+  if (incompleteSolutions.length) {
+    throw new Error(`${incompleteSolutions.length} question solution(s) are missing or incomplete. DPP was not finalized.`);
+  }
 
   onProgress({ step: 4, fraction: 1 });
   const dpp: StoredDpp = {

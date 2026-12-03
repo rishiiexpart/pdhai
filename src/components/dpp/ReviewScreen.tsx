@@ -1,5 +1,10 @@
 import { Trash2 } from "lucide-react";
+import { sanitizeRichText } from "@/lib/dpp/sanitize";
 import { imgKey, type PlayerQ, type StoredDpp } from "./types";
+
+function Rich({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(html) }} />;
+}
 
 type Props = {
   dpp: StoredDpp;
@@ -35,6 +40,8 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
       {dpp.Q.map((q, i) => {
         counts[q.p] = (counts[q.p] ?? 0) + 1;
         const img = dpp.IMG[imgKey("q", q.p, q.n)];
+        const figure = dpp.IMG[imgKey("f", q.p, q.n)];
+        const teacherSolution = dpp.IMG[imgKey("s", q.p, q.n)];
         return (
           <div key={`${q.p}_${q.n}`} className="card rv">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -44,6 +51,19 @@ export function ReviewScreen({ dpp, warnings, onChange, onStart, onCancel }: Pro
               </button>
             </div>
             {img && <div className="qi" style={{ marginTop: 8 }}><img src={img} alt={`Question ${i + 1}`} /></div>}
+            {figure && <div className="qi"><img src={figure} alt={`Figure for question ${i + 1}`} /></div>}
+            <details style={{ marginTop: 10 }}>
+              <summary>{teacherSolution ? "Preview teacher's solution" : "Preview Mimi's solution"}</summary>
+              {teacherSolution ? (
+                <div className="qi" style={{ marginTop: 8 }}><img src={teacherSolution} alt={`Teacher solution for question ${i + 1}`} /></div>
+              ) : (
+                <div style={{ marginTop: 8 }}>
+                  {q.cn && <Rich html={q.cn} />}
+                  {q.own ? <Rich html={q.own} /> : <p className="hint">No generated solution is attached.</p>}
+                  {q.kp && <p className="hint"><b>Key point:</b> {q.kp}</p>}
+                </div>
+              )}
+            </details>
             <div className="ans">
               <span>Answer key:</span>
               {q.t === "m" ? (

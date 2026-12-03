@@ -36,7 +36,7 @@ export type QueueClientOptions = {
   fetchImpl?: typeof fetch;
   /** Delay between status checks. */
   intervalMs?: number;
-  /** Give up after this long and let the caller retry. */
+  /** Stop waiting after this long; the accepted background task is not cancelled. */
   timeoutMs?: number;
   sleep?: (ms: number) => Promise<void>;
   onTick?: (snapshot: TaskSnapshot) => void;
@@ -45,12 +45,14 @@ export type QueueClientOptions = {
 
 const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
-const DEFAULT_TIMEOUT_MS = 240_000;
-
+// Background tasks may legitimately take a long time. By default keep polling until
+// the worker returns a terminal state; tests/callers may still supply an explicit timeout.
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function statusesThatMeanUnavailable(status: number): boolean {
-  return status === 404 || status === 405 || status === 501 || status === 503;
+  // A 503 can be returned after a server has accepted work; only definite missing-route
+  // responses are safe to use as a reason for direct fallback.
+  return status === 404 || status === 405 || status === 501;
 }
 
 /** Creates a task and resolves with its id. Throws {@link QueueUnavailableError} when there is no queue. */
@@ -70,7 +72,9 @@ export async function enqueueDppTask(
       ...(options.signal ? { signal: options.signal } : {}),
     });
   } catch {
-    throw new QueueUnavailableError("The task queue could not be reached.");
+    // The server may have accepted the task before the connection dropped. Do not
+    // fall back to direct processing: that could create duplicate AI work.
+    throw new Error("Could not confirm whether the DPP task was queued. Please check before retrying.");
   }
 
   if (statusesThatMeanUnavailable(response.status)) {
@@ -83,7 +87,8 @@ export async function enqueueDppTask(
 
   const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
   if (!body || typeof body.id !== "string" || !body.id) {
-    throw new QueueUnavailableError("The queue did not return a task id.");
+    // A malformed acknowledgement is ambiguous: the server may still be processing it.
+    throw new Error("The queue accepted an unclear response. Check task status before retrying.");
   }
   return body.id;
 }
@@ -93,7 +98,9 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
   const doFetch = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? defaultSleep;
   const interval = options.intervalMs ?? DEFAULT_INTERVAL_MS;
-  const deadline = Date.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const deadline = options.timeoutMs === undefined
+    ? Number.POSITIVE_INFINITY
+    : Date.now() + options.timeoutMs;
   const url = `${TASKS_PATH}/${encodeURIComponent(id)}`;
 
   for (;;) {
@@ -125,7 +132,9 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
     if (task.status === "failed") throw new TaskFailedError(task.error ?? "The background task failed.", task.id);
 
     if (Date.now() > deadline) {
-      throw new Error("The background task is taking longer than expected. Please retry.");
+      // A timeout does not mean the worker stopped. Keep this distinct from an
+      // unavailable queue so the pipeline never starts a duplicate direct request.
+      throw new Error("DPP is still processing in the background. The task was not cancelled; check its status before retrying.");
     }
     await sleep(interval);
   }
@@ -138,5 +147,14 @@ export async function runDppTask<T>(
   options: QueueClientOptions = {},
 ): Promise<T> {
   const id = await enqueueDppTask(kind, images, options);
-  return pollDppTask<T>(id, options);
+  try {
+    return await pollDppTask<T>(id, options);
+  } catch (error) {
+    if (error instanceof QueueUnavailableError) {
+      // Once enqueue succeeds, a polling failure cannot safely trigger direct fallback:
+      // the original worker may still be running and may still persist its result.
+      throw new Error(`Background task ${id} was accepted, but its status could not be confirmed. Do not submit it again yet.`);
+    }
+    throw error;
+  }
 }

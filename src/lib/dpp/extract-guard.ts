@@ -27,7 +27,7 @@ export function readImages(input: unknown, max: number): ReadImagesResult {
   return { images };
 }
 
-type RawQuestion = { n?: unknown; src?: unknown; a?: unknown; ownSolution?: unknown; page?: unknown };
+type RawQuestion = { n?: unknown; src?: unknown; question_text?: unknown; page?: unknown; bbox?: unknown };
 
 function questionsOf(raw: unknown): RawQuestion[] {
   const questions = (raw as { questions?: unknown } | null)?.questions;
@@ -49,11 +49,35 @@ export function sequenceProblem(raw: unknown): string | null {
   return null;
 }
 
-/** True when the reply is structurally usable but suspiciously thin. */
+/** True when the reply is structurally usable but suspiciously thin.
+ * Extraction deliberately leaves own_solution empty; solutions are generated in a
+ * separate stage. Never use solution presence as an extraction completeness signal.
+ */
 export function isIncomplete(raw: unknown, batch: unknown): boolean {
-  if (!batch) return true;
+  if (!batch || typeof batch !== "object") return true;
   const questions = questionsOf(raw);
-  if (!questions.length) return true;
+  const normalized = (batch as { questions?: unknown }).questions;
+  if (!Array.isArray(normalized)) return true;
+  // A normalized question was dropped (usually because its page or crop box was invalid).
+  if (questions.length !== normalized.length) return true;
+  // An empty batch is valid for pages containing no questions; the full pipeline decides
+  // whether the entire upload contained anything useful.
+  if (!questions.length) return false;
   if (sequenceProblem(raw)) return true;
-  return questions.some((q) => !String(q.src ?? "").trim() || !String(q.ownSolution ?? "").trim());
+  const seen = new Set<string>();
+  for (const q of questions) {
+    const fingerprint = typeof q.question_text === "string"
+      ? q.question_text.trim().toLowerCase().replace(/\s+/g, " ")
+      : "";
+    if (fingerprint && seen.has(fingerprint)) return true;
+    if (fingerprint) seen.add(fingerprint);
+  }
+  return questions.some((q) =>
+    !String(q.src ?? "").trim() ||
+    typeof q.question_text !== "string" ||
+    q.question_text.trim().length < 4 ||
+    typeof q.page !== "number" ||
+    !q.bbox ||
+    typeof q.bbox !== "object"
+  );
 }

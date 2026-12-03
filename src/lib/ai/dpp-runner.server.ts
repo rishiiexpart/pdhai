@@ -82,12 +82,15 @@ export async function extractDppBatch(images: string[], options: RunnerOptions =
     const corrective = await attempt(
       "Your previous reply was incomplete or could not be parsed. Return complete extraction JSON, every question in order, with full transcription and crop boundaries. Do not solve questions. ",
     ).catch(() => null);
-    if (corrective?.batch && (!result.batch || !isIncomplete(corrective.raw, corrective.batch))) {
+    if (corrective?.batch && !isIncomplete(corrective.raw, corrective.batch)) {
       result = corrective;
+    } else {
+      // Never pass a known-incomplete extraction to the browser as a successful batch.
+      throw new Error(BAD_REPLY);
     }
   }
 
-  if (!result.batch) throw new Error(BAD_REPLY);
+  if (!result.batch || isIncomplete(result.raw, result.batch)) throw new Error(BAD_REPLY);
   if (!options.env && !options.fetchImpl) {
     const { enrichQuestionCache } = await import('@/lib/learning/questions.server');
     await enrichQuestionCache(result.batch);
@@ -95,33 +98,63 @@ export async function extractDppBatch(images: string[], options: RunnerOptions =
   return { batch: result.batch, provider: result.provider };
 }
 
-/** Writes Kota-style solutions for one batch of already-cropped question images. */
+/** Writes and validates one complete Kota-style solution for every cropped question. */
 export async function solveDppBatch(images: string[], options: RunnerOptions = {}): Promise<SolveOutcome> {
   const env = envOf(options);
 
   if (!configuredProviders(env).length && offlineStubEnabled(env)) {
+    const solutions = buildStubSolutions(images.length);
+    if (!isCompleteSolutionSet(solutions, images.length)) throw new Error(BAD_REPLY);
     return {
-      solutions: buildStubSolutions(images.length),
+      solutions,
       provider: { id: "offline-stub", model: "offline-stub", keyIndex: 0, stub: true },
     };
   }
 
-  const reply = await callWithRotation({
-    messages: imageMessages(
-      `The upload contains ${images.length} cropped question image(s), numbered 1 to ${images.length} in the order sent. Solve each one.`,
-      images,
-    ),
-    system: buildDppSolvePrompt(),
-    hasImages: true,
-    maxTokens: 9000,
-    timeoutMs: options.timeoutMs ?? 150_000,
-    ...(options.env ? { env: options.env } : {}),
-    ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
-    ...(options.now ? { now: options.now } : {}),
-  });
+  const attempt = async (correction: string) => {
+    const reply = await callWithRotation({
+      messages: imageMessages(
+        `${correction}The upload contains ${images.length} cropped question image(s), numbered 0 to ${images.length - 1} in the order sent. Return exactly one fully worked solution for every image.`,
+        images,
+      ),
+      system: buildDppSolvePrompt(),
+      hasImages: true,
+      maxTokens: 9000,
+      timeoutMs: options.timeoutMs ?? 150_000,
+      ...(options.env ? { env: options.env } : {}),
+      ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+      ...(options.now ? { now: options.now } : {}),
+    });
+    return {
+      solutions: normalizeSolutions(extractJson(reply.text)),
+      provider: providerInfo(reply.provider, reply.model, reply.keyIndex),
+    };
+  };
 
-  const solutions = normalizeSolutions(extractJson(reply.text));
-  if (!solutions) throw new Error(BAD_REPLY);
+  let result = await attempt("");
+  if (!isCompleteSolutionSet(result.solutions, images.length)) {
+    result = await attempt(
+      "Your previous response was incomplete. Correct it: include every image index exactly once, in order, and provide a complete four-step worked solution and concept explanation for each. ",
+    );
+  }
+  if (!isCompleteSolutionSet(result.solutions, images.length)) throw new Error(BAD_REPLY);
+  return { solutions: result.solutions!, provider: result.provider };
+}
 
-  return { solutions, provider: providerInfo(reply.provider, reply.model, reply.keyIndex) };
+/** Reject missing, duplicated, out-of-order or explanation-free solution entries. */
+function isCompleteSolutionSet(
+  solutions: SolutionItem[] | null,
+  expected: number,
+): solutions is SolutionItem[] {
+  if (!solutions || solutions.length !== expected) return false;
+  return solutions.every((item, index) =>
+    item.i === index &&
+    item.questionText.trim().length >= 8 &&
+    item.ownSolution.trim().length >= 100 &&
+    [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(item.ownSolution)) &&
+    item.cn.trim().length >= 8 &&
+    !!item.k &&
+    item.a.length > 0 &&
+    item.a.every(Number.isFinite)
+  );
 }
