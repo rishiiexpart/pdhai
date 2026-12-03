@@ -64,6 +64,14 @@ export function isIncomplete(raw: unknown, batch: unknown): boolean {
   // whether the entire upload contained anything useful.
   if (!questions.length) return false;
   if (sequenceProblem(raw)) return true;
+  const seen = new Set<string>();
+  for (const q of questions) {
+    const fingerprint = typeof q.question_text === "string"
+      ? q.question_text.trim().toLowerCase().replace(/\\s+/g, " ")
+      : "";
+    if (fingerprint && seen.has(fingerprint)) return true;
+    if (fingerprint) seen.add(fingerprint);
+  }
   return questions.some((q) =>
     !String(q.src ?? "").trim() ||
     typeof q.question_text !== "string" ||
