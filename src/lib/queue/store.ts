@@ -11,6 +11,8 @@ export interface TaskStore {
   create(input: { kind: DppTaskKind; payload: TaskPayload; maxAttempts?: number }): Promise<QueueTask>;
   get(id: string): Promise<QueueTask | null>;
   update(id: string, patch: Partial<Omit<QueueTask, "id">>): Promise<QueueTask | null>;
+  /** Refreshes the lease for a currently running file-backed task. */
+  heartbeat?(id: string): Promise<void>;
   /** Atomically moves the oldest queued task to `running`; null when the queue is empty. */
   claimNext(): Promise<QueueTask | null>;
   list(limit?: number): Promise<QueueTask[]>;
