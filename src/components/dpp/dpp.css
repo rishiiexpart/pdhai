@@ -51,3 +51,17 @@
 .dpp-root .ans input{width:110px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
 .dpp-root .an ul{margin:4px 0 10px;padding-left:18px}
 .dpp-root :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Cute illustrated mascot thinking states */
+.mimi-live-thinking{display:inline-flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;border:1px solid #f3b6d7;border-radius:18px;background:linear-gradient(135deg,#fff0f7,#f5efff);color:#55345f;box-shadow:0 5px 18px #d58bb533;animation:mascotPop .28s ease-out}
+.mimi-live-thinking-row{display:flex;width:max-content;max-width:100%;margin:4px 0}
+.mimi-live-avatar{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 4px #9b6b9b44);animation:mascotFloat 2.4s ease-in-out infinite}
+.mimi-live-thinking b{display:block;font-size:12px;font-weight:800;letter-spacing:.01em}
+.mimi-live-thinking i{display:flex;gap:4px;align-items:center;margin-top:5px}
+.mimi-live-thinking em{width:6px;height:6px;border-radius:50%;background:#d66aa6;animation:mascotDot 1s ease-in-out infinite}
+.mimi-live-thinking em:nth-child(2){animation-delay:.16s}.mimi-live-thinking em:nth-child(3){animation-delay:.32s}
+.rishi-thinking-avatar{filter:drop-shadow(0 3px 5px #4b8ac655);animation:mascotFloat 2.3s ease-in-out infinite}
+@keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes mascotDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+@keyframes mascotPop{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.mimi-live-avatar,.rishi-thinking-avatar,.mimi-live-thinking,.mimi-live-thinking em{animation:none}}
