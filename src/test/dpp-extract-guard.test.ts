@@ -36,6 +36,15 @@ describe("DPP extraction guard", () => {
     expect(isIncomplete(raw, batch)).toBe(true);
   });
 
+  it("rejects exact duplicate question transcriptions within one batch", () => {
+    const raw = {
+      sections: { s1: "Kinematics" },
+      questions: [rawQuestion({ n: 1 }), rawQuestion({ n: 2 })],
+    };
+    const batch = normalizeBatch(raw, 1);
+    expect(isIncomplete(raw, batch)).toBe(true);
+  });
+
   it("allows a genuinely empty page batch and reports its raw count", () => {
     const raw = { sections: {}, questions: [] };
     const batch = normalizeBatch(raw, 1);
