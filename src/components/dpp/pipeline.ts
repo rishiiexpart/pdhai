@@ -37,6 +37,12 @@ const SOLVE_CONCURRENCY = 2;
 const SEND_WIDTH = 1100;
 const CROP_WIDTH = 900;
 
+function hasCompleteSolutionText(value: string): boolean {
+  return value.trim().length >= 100 &&
+    [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(value)) &&
+    !/unreadable|image (?:was |is )?unclear|cannot determine|not enough information/i.test(value);
+}
+
 const isPresentation = (f: File) => /\.(pptx?|odp|key)$/i.test(f.name) || /presentation|powerpoint/i.test(f.type);
 
 function makeCanvas(w: number, h: number) {
@@ -247,6 +253,20 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   const merged = mergeBatches(batches);
   if (!merged.questions.length) throw new Error(lastError || "Is file mein koi question nahi mila. Saaf photo ya PDF try karein.");
 
+  // Catch exact duplicate transcriptions even when they occur on opposite sides of a batch boundary.
+  const seenQuestionFingerprints = new Set<string>();
+  for (const question of merged.questions) {
+    const fingerprint = [question.questionText ?? "", ...(question.options ?? [])]
+      .join(" ")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+    if (fingerprint && seenQuestionFingerprints.has(fingerprint)) {
+      throw new Error("Duplicate questions were detected across the uploaded pages. DPP was not finalized.");
+    }
+    if (fingerprint) seenQuestionFingerprints.add(fingerprint);
+  }
+
   // Step 3: crop questions, figures and sir's solutions.
   const crops: Crop[] = [];
   for (const q of merged.questions) {
@@ -271,7 +291,12 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   }
 
   // Step 4: Mimi writes solutions for questions that still have none.
-  const needSolution = merged.questions.filter((q) => !q.solBbox && q.ownSolution.trim().length < 20 && IMG[imgKey("q", q.p, q.n)]);
+  const needSolution = merged.questions.filter(
+    (q) =>
+      !q.solBbox &&
+      (!hasCompleteSolutionText(q.ownSolution) || !q.k || !q.a.length) &&
+      IMG[imgKey("q", q.p, q.n)],
+  );
   const solved = new Map<DppQuestion, SolutionItem>();
   const groups: DppQuestion[][] = [];
   for (let i = 0; i < needSolution.length; i += 3) groups.push(needSolution.slice(i, i + 3));
@@ -318,8 +343,7 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
     const source = merged.questions[index]!;
     const hasTeacherCrop = !!IMG[imgKey("s", source.p, source.n)];
     const hasCompleteFourStepSolution =
-      q.own.trim().length >= 100 &&
-      [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(q.own)) &&
+      hasCompleteSolutionText(q.own) &&
       !!q.k &&
       q.a.length > 0 &&
       q.a.every(Number.isFinite);
