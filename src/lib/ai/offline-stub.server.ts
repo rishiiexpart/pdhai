@@ -47,12 +47,18 @@ export function buildStubExtract(pageCount: number): BatchResult {
 export function buildStubSolutions(count: number): SolutionItem[] {
   const total = Math.max(1, Math.min(12, count || 1));
   return Array.from({ length: total }, (_, i) => ({
-    n: i + 1,
-    a: 0,
+    i,
+    questionText: "Offline demo question",
+    options: ["Option A", "Option B", "Option C", "Option D"],
+    hasDiagram: false,
+    k: "(1)",
+    a: [1],
     ownSolution:
       "Step 1 [Given & Concept]: Identify the known quantities and the principle involved.\n" +
       "Step 2 [Core Formula]: Write the standard relation with units.\n" +
       "Step 3 [Substitution]: Substitute the values and simplify step by step.\n" +
       "Step 4 [Answer & Speed Hack]: Option A. Use dimensional analysis to discard mismatched options.",
+    cn: "This is placeholder concept text used only to verify the offline demo pipeline.",
+    kp: "This is a demonstration key point, not a real academic solution.",
   })) as unknown as SolutionItem[];
 }
