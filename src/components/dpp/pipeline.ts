@@ -204,6 +204,14 @@ async function cropAll(pages: PageImage[], crops: Crop[], onProgress: (p: Progre
 const inside = (inner: BBox, outer: BBox) =>
   inner.x >= outer.x - 0.02 && inner.y >= outer.y - 0.02 && inner.x + inner.w <= outer.x + outer.w + 0.02 && inner.y + inner.h <= outer.y + outer.h + 0.02;
 
+function unionBbox(a: BBox, b: BBox): BBox {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  const right = Math.max(a.x + a.w, b.x + b.w);
+  const bottom = Math.max(a.y + a.h, b.y + b.h);
+  return { x, y, w: right - x, h: bottom - y };
+}
+
 export type PipelineResult = { dpp: StoredDpp; warnings: string[] };
 
 export async function buildDpp(pages: PageImage[], fileName: string, onProgress: (p: Progress) => void): Promise<PipelineResult> {
@@ -241,12 +249,25 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
   // Step 3: crop questions, figures and sir's solutions.
   const crops: Crop[] = [];
   for (const q of merged.questions) {
-    crops.push({ key: imgKey("q", q.p, q.n), page: q.page, bbox: q.bbox });
-    if (q.figBbox && !inside(q.figBbox, q.bbox)) crops.push({ key: imgKey("f", q.p, q.n), page: q.page, bbox: q.figBbox });
+    const figureOnQuestionPage = q.figBbox && (q.figPage ?? q.page) === q.page;
+    // Keep a same-page figure inside the question image rather than displaying it
+    // as a detached image below the question.
+    const questionBbox = figureOnQuestionPage ? unionBbox(q.bbox, q.figBbox!) : q.bbox;
+    crops.push({ key: imgKey("q", q.p, q.n), page: q.page, bbox: questionBbox });
+    if (q.figBbox && q.figPage !== null && q.figPage !== q.page) {
+      crops.push({ key: imgKey("f", q.p, q.n), page: q.figPage, bbox: q.figBbox });
+    }
     if (q.solBbox && q.solPage !== null) crops.push({ key: imgKey("s", q.p, q.n), page: q.solPage, bbox: q.solBbox });
   }
   onProgress({ step: 2, fraction: 0 });
   const IMG = await cropAll(pages, crops, onProgress);
+
+  const missingTeacherCrops = merged.questions.filter(
+    (q) => q.solBbox && !IMG[imgKey("s", q.p, q.n)],
+  );
+  if (missingTeacherCrops.length) {
+    throw new Error(`${missingTeacherCrops.length} teacher solution crop(s) could not be attached. DPP was not finalized.`);
+  }
 
   // Step 4: Mimi writes solutions for questions that still have none.
   const needSolution = merged.questions.filter((q) => !q.solBbox && q.ownSolution.trim().length < 20 && IMG[imgKey("q", q.p, q.n)]);
@@ -289,6 +310,17 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
       own: s?.ownSolution || q.ownSolution,
     };
   });
+
+  // Do not show a "successful" review screen with a question whose teacher crop
+  // and generated solution are both missing or incomplete.
+  const incompleteSolutions = Q.filter((q, index) => {
+    const source = merged.questions[index]!;
+    const hasTeacherCrop = !!IMG[imgKey("s", source.p, source.n)];
+    return !hasTeacherCrop && q.own.trim().length < 20;
+  });
+  if (incompleteSolutions.length) {
+    throw new Error(`${incompleteSolutions.length} question solution(s) are missing or incomplete. DPP was not finalized.`);
+  }
 
   onProgress({ step: 4, fraction: 1 });
   const dpp: StoredDpp = {
