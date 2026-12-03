@@ -113,4 +113,16 @@ describe("runDppTask", () => {
     await expect(runDppTask("dpp.solve", ["img"], { ...fast, fetchImpl })).resolves.toEqual(["done"]);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
+
+  it("does not report a polling failure as an unavailable queue after enqueue succeeded", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ id: "t_77", status: "queued" }, 202))
+      .mockResolvedValueOnce(jsonResponse({ error: "temporarily missing" }, 404));
+
+    const error = await runDppTask("dpp.extract", ["img"], { ...fast, fetchImpl }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toContain("t_77");
+  });
 });
