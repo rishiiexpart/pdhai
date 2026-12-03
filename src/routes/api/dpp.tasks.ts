@@ -4,6 +4,7 @@ import { resolveTaskStore } from "@/lib/queue/server-store.server";
 import { readImages } from "@/lib/dpp/extract-guard";
 import { scheduleInlineWorker } from "@/worker/inline.server";
 import { readJsonObject } from "@/lib/http/request-validation";
+import { enforceRateLimit } from "@/lib/http/rate-limit.server";
 
 /**
  * Guest-accessible enqueue endpoint for background DPP work.
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/api/dpp/tasks")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const limited = enforceRateLimit(request, { scope: "dpp-enqueue", limit: 12, windowMs: 60_000 });
+        if (limited) return limited;
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
         if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
         const body = parsed.value as EnqueueBody;
