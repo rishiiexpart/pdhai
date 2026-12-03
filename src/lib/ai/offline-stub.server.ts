@@ -17,9 +17,10 @@ export function buildStubExtract(pageCount: number): BatchResult {
   const questions = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
     t: "m" as const,
-    page: Math.min(i + 1, Math.max(1, pageCount)),
+    page: Math.min(i, Math.max(0, pageCount - 1)),
     bbox: { x: 0.05, y: 0.1 + i * 0.25, w: 0.9, h: 0.2 },
     figBbox: null,
+    figPage: null,
     src: `Offline demo question ${i + 1}: a body moves with constant acceleration 2 m/s^2 from rest. Find its velocity after 5 s.`,
     k: "Kinematics",
     a: [0, 1, 2, 3],
