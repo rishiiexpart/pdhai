@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rename, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isTerminal, type DppTaskKind, type QueueTask, type TaskPayload } from "./types";
 import { applyPatch, compareFifo, newTask, type TaskStore } from "./store";
@@ -70,6 +70,13 @@ export class FileTaskStore implements TaskStore {
     // A requeued task must be claimable again, so the lock goes away on every hand-off.
     if (next.status === "queued" || isTerminal(next.status)) await this.release(id);
     return next;
+  }
+
+  async heartbeat(id: string): Promise<void> {
+    const task = await this.get(id);
+    if (!task || task.status !== "running") return;
+    const time = new Date(this.now());
+    await utimes(this.lockPath(id), time, time).catch(() => {});
   }
 
   async claimNext(): Promise<QueueTask | null> {
