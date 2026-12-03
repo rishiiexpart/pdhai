@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { CharacterAvatar } from "@/components/ai/CharacterAvatar";
 
 export const Route = createFileRoute("/mimi")({
   head: () => ({
@@ -80,13 +81,13 @@ function Index() {
                     : "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-sm leading-relaxed shadow-soft"
                 }
               >
-                {text || <span className="animate-blink text-muted-foreground">Thinking…</span>}
+                {text || <span className="mimi-live-thinking"><CharacterAvatar character="mimi" className="mimi-live-avatar" /><span><b>Mimi is thinking</b><i><em /><em /><em /></i></span></span>}
               </div>
             </div>
           );
         })}
         {status === "submitted" && messages.at(-1)?.role === "user" && (
-          <div className="animate-blink text-sm text-muted-foreground">Thinking…</div>
+          <div className="mimi-live-thinking mimi-live-thinking-row"><CharacterAvatar character="mimi" className="mimi-live-avatar" /><span><b>Mimi is thinking</b><i><em /><em /><em /></i></span></div>
         )}
         {error && (
           <p className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive">
