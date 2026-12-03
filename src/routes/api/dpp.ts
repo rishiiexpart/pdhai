@@ -83,8 +83,9 @@ export const Route = createFileRoute("/api/dpp")({
 
           let batch = first.batch;
           let model = first.model;
+          const firstIncomplete = isIncomplete(first.raw, first.batch);
           // One corrective pass when questions were dropped, merged or had an unusable crop box.
-          if (isIncomplete(first.raw, batch)) {
+          if (firstIncomplete) {
             const missing = Math.max(rawQuestionCount(first.raw) - (batch?.questions.length ?? 0), 0);
             const note =
               ` The previous answer was incomplete${missing ? ` (${missing} question(s) missing)` : ""}.` +
@@ -97,7 +98,7 @@ export const Route = createFileRoute("/api/dpp")({
             batch = retry.batch;
             model = retry.model;
           }
-          if (!batch || isIncomplete(first.raw, first.batch) && batch === first.batch) return plain(BAD_REPLY, 502);
+          if (!batch) return plain(BAD_REPLY, 502);
           return json({ data: batch, meta: { model } });
         }
 
