@@ -45,7 +45,10 @@ export type QueueClientOptions = {
 
 const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
-// A queue worker may not be available in single-request/serverless deployments.\n// Fail over to the synchronous endpoint promptly instead of leaving Create DPP spinning\n// for four minutes before the pipeline can recover.\nconst DEFAULT_TIMEOUT_MS = 45_000;
+// A queue worker may not be available in single-request/serverless deployments.
+// Fail over to the synchronous endpoint promptly instead of leaving Create DPP spinning
+// for four minutes before the pipeline can recover.
+const DEFAULT_TIMEOUT_MS = 45_000;
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
