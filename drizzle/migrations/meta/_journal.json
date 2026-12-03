@@ -8,6 +8,13 @@
       "when": 1796103708042,
       "tag": "0000_build_two_shared_learning_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796220000000,
+      "tag": "0001_create_reviewed_chapter_notes",
+      "breakpoints": true
     }
   ]
 }
