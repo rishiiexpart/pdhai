@@ -45,7 +45,7 @@ export type QueueClientOptions = {
 
 const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
-const DEFAULT_TIMEOUT_MS = 240_000;
+// A queue worker may not be available in single-request/serverless deployments.\n// Fail over to the synchronous endpoint promptly instead of leaving Create DPP spinning\n// for four minutes before the pipeline can recover.\nconst DEFAULT_TIMEOUT_MS = 45_000;
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -125,7 +125,7 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
     if (task.status === "failed") throw new TaskFailedError(task.error ?? "The background task failed.", task.id);
 
     if (Date.now() > deadline) {
-      throw new Error("The background task is taking longer than expected. Please retry.");
+      throw new QueueUnavailableError("The background worker did not finish in time. Switching to direct processing.");
     }
     await sleep(interval);
   }
