@@ -143,9 +143,8 @@ async function postDppSync<T>(body: unknown): Promise<T> {
 
 /**
  * Runs one LLM-bound stage through the background queue: enqueue the task, then poll until
- * the worker has saved a result. If the queue endpoints are not available (older
- * deployment, or a task that expired), it falls back to the synchronous route so DPP
- * creation never hard-fails.
+ * the worker has saved a result. Only a definite missing queue endpoint falls back to
+ * the synchronous route; an accepted or ambiguous task is never duplicated.
  */
 async function askDpp<T>(mode: "extract" | "solve", images: string[]): Promise<T> {
   try {
