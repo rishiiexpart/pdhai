@@ -26,6 +26,7 @@ describe("notes admin session", () => {
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("SameSite=Strict");
     expect(cookie).toContain("Secure");
+    expect(cookie).toContain("Path=/api/owner");
     expect(readCookie(new Request("https://padhai.test", { headers: { cookie: "x=1; padhai_notes_admin=abc.def" } }))).toBe("abc.def");
   });
   it("requires exact same-origin writes", () => {
