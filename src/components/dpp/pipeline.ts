@@ -201,9 +201,6 @@ async function cropAll(pages: PageImage[], crops: Crop[], onProgress: (p: Progre
   return out;
 }
 
-const inside = (inner: BBox, outer: BBox) =>
-  inner.x >= outer.x - 0.02 && inner.y >= outer.y - 0.02 && inner.x + inner.w <= outer.x + outer.w + 0.02 && inner.y + inner.h <= outer.y + outer.h + 0.02;
-
 function unionBbox(a: BBox, b: BBox): BBox {
   const x = Math.min(a.x, b.x);
   const y = Math.min(a.y, b.y);
