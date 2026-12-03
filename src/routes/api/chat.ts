@@ -34,6 +34,8 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const limited = enforceRateLimit(request, { scope: "mimi-chat", limit: 30, windowMs: 60_000 });
+        if (limited) return limited;
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
         if (!parsed.ok) return Response.json({ error: parsed.error }, { status: parsed.status });
         if (!validMessages(parsed.value.messages)) {
