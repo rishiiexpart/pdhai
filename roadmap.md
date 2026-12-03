@@ -33,3 +33,13 @@
 - A DPP feedback interaction reports that feedback is saved, but the inspected evidence indicates browser-local rating storage rather than a verified central feedback workflow.
 - The standalone Mimi chat has a labelled message input. Full keyboard/screen-reader coverage and the complete mobile learning journey still require runtime testing.
 - No product code was changed as part of this audit.
+
+### Cloud sync readiness audit (approved scope: evaluate first; no implementation)
+
+- Supabase browser client is configured with a publishable key, persistent auth session, and auto-refresh. This confirms client auth plumbing, not a complete student account/progress sync implementation.
+- Server admin client uses `SUPABASE_SERVICE_ROLE_KEY` and its comments explicitly state it bypasses RLS; it must remain server-only and never be exposed to browser bundles.
+- The checked-in generated Supabase database types and migration currently describe only shared `topic_lessons` and `question_solutions` cache tables. They do not show student profile, progress, test-attempt, bookmark, or DPP-sync tables.
+- Both shared cache tables have RLS enabled. Anonymous/authenticated users can SELECT only rows with completed payloads; writes and cache-claim RPC execution are granted to service_role. This is a shared content cache, not per-student storage.
+- No student-specific auth/profile/progress schema or user-scoped RLS policies were found in the inspected repository paths/search. This is a repository-scope finding, not proof that no tables exist in the live Supabase project.
+- Recommendation: before cloud sync, inventory the live Supabase schema and Auth configuration; design per-user tables with ownership constraints and RLS; define what data syncs, retention/deletion, conflict resolution, backup/restore, and offline behavior; then test cross-account isolation.
+- No cloud-sync code, schema, or auth behavior was changed.
