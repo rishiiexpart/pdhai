@@ -4,7 +4,7 @@ import { checkOwnerPin } from "./auth.server";
 
 export const NOTES_ADMIN_COOKIE = "padhai_notes_admin";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
-const COOKIE_PATH = "/api/owner/notes";
+const COOKIE_PATH = "/api/owner";
 
 function sessionSecret(env: EnvLike): string {
   return (env["OWNER_SESSION_SECRET"] ?? "").trim();
