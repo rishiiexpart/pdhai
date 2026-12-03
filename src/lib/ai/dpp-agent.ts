@@ -20,7 +20,7 @@ const ZERO_SKIP = `Zero-skip protocol (mandatory, this is the most important rul
 2. Count that list. Your "questions" array must contain exactly that many entries - no fewer.
 3. Extract them in the same order, one entry per question: never merge two questions into one entry, never drop a question because it is long, cut off, at a page edge, or already solved by the teacher, and never stop early when the answer gets long.
 4. "n" is the running index of that question across the whole upload (1, 2, 3, ... with no gaps and no repeats). "page" is the image index where the question starts.
-5. When a question continues onto the next page, keep its full text, all four options and its figure; if the figure is on another page, still give fig_bbox for the page where it sits.
+5. When a question continues onto the next page, keep its full text, all four options and its figure; if the figure is on another page, give both fig_page (zero-based image index) and fig_bbox for that page. If it is on the question page, fig_page must equal page.
 6. This stage is extraction only. Do not solve questions or infer answer keys. Copy only answer keys actually printed on the page. Leave own_solution empty; a separate stage supplies solutions.`;
 
 /** Bounding box rule with the 5% outer padding. */
@@ -51,6 +51,7 @@ Schema:
       "page": 0,
       "bbox": { "x": 0.02, "y": 0.08, "w": 0.96, "h": 0.26 },
       "fig_bbox": null,
+      "fig_page": 0,
       "src": "PYQ ",
       "k": "(2)",
       "a": [2],
