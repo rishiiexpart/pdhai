@@ -36,7 +36,7 @@ export type QueueClientOptions = {
   fetchImpl?: typeof fetch;
   /** Delay between status checks. */
   intervalMs?: number;
-  /** Give up after this long and let the caller retry. */
+  /** Stop waiting after this long; the accepted background task is not cancelled. */
   timeoutMs?: number;
   sleep?: (ms: number) => Promise<void>;
   onTick?: (snapshot: TaskSnapshot) => void;
@@ -48,7 +48,7 @@ const DEFAULT_INTERVAL_MS = 1200;
 // A queue worker may not be available in single-request/serverless deployments.
 // Fail over to the synchronous endpoint promptly instead of leaving Create DPP spinning
 // for four minutes before the pipeline can recover.
-const DEFAULT_TIMEOUT_MS = 45_000;
+const DEFAULT_TIMEOUT_MS = 10 * 60_000;
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -73,7 +73,9 @@ export async function enqueueDppTask(
       ...(options.signal ? { signal: options.signal } : {}),
     });
   } catch {
-    throw new QueueUnavailableError("The task queue could not be reached.");
+    // The server may have accepted the task before the connection dropped. Do not
+    // fall back to direct processing: that could create duplicate AI work.
+    throw new Error("Could not confirm whether the DPP task was queued. Please check before retrying.");
   }
 
   if (statusesThatMeanUnavailable(response.status)) {
@@ -128,7 +130,9 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
     if (task.status === "failed") throw new TaskFailedError(task.error ?? "The background task failed.", task.id);
 
     if (Date.now() > deadline) {
-      throw new QueueUnavailableError("The background worker did not finish in time. Switching to direct processing.");
+      // A timeout does not mean the worker stopped. Keep this distinct from an
+      // unavailable queue so the pipeline never starts a duplicate direct request.
+      throw new Error("DPP is still processing in the background. The task was not cancelled; check its status before retrying.");
     }
     await sleep(interval);
   }
@@ -141,5 +145,14 @@ export async function runDppTask<T>(
   options: QueueClientOptions = {},
 ): Promise<T> {
   const id = await enqueueDppTask(kind, images, options);
-  return pollDppTask<T>(id, options);
+  try {
+    return await pollDppTask<T>(id, options);
+  } catch (error) {
+    if (error instanceof QueueUnavailableError) {
+      // Once enqueue succeeds, a polling failure cannot safely trigger direct fallback:
+      // the original worker may still be running and may still persist its result.
+      throw new Error(`Background task ${id} was accepted, but its status could not be confirmed. Do not submit it again yet.`);
+    }
+    throw error;
+  }
 }
