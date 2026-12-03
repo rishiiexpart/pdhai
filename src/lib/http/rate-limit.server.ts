@@ -37,6 +37,11 @@ export function enforceRateLimit(request: Request, policy: Policy, now = Date.no
       if (entry.resetAt <= now) buckets.delete(entryKey);
       if (buckets.size <= MAX_BUCKETS) break;
     }
+    while (buckets.size > MAX_BUCKETS) {
+      const oldest = buckets.keys().next().value;
+      if (oldest === undefined) break;
+      buckets.delete(oldest);
+    }
   }
   return null;
 }
