@@ -149,6 +149,7 @@ function isCompleteSolutionSet(
   if (!solutions || solutions.length !== expected) return false;
   return solutions.every((item, index) =>
     item.i === index &&
+    item.questionText.trim().length >= 8 &&
     item.ownSolution.trim().length >= 20 &&
     item.cn.trim().length >= 8
   );
