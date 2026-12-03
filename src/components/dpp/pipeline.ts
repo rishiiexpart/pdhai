@@ -237,6 +237,11 @@ export async function buildDpp(pages: PageImage[], fileName: string, onProgress:
       onProgress({ step: 1, fraction: done / total, message: `Batch ${done}/${total}` });
     }
   });
+  // Never build a partial DPP when even one page batch failed extraction.
+  if (warnings.length) {
+    throw new Error(`Question extraction was incomplete. ${warnings[0]} No DPP was finalized.`);
+  }
+
   // Batches finish out of order; mergeBatches expects them sorted by page offset.
   batches.sort((a, b) => a.offset - b.offset);
   onProgress({ step: 1, fraction: 1 });
