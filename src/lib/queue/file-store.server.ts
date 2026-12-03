@@ -123,8 +123,17 @@ export class FileTaskStore implements TaskStore {
       try {
         recoveryHandle = await open(recovery, "wx");
       } catch {
-        continue;
+        // A recovery process can itself crash; reclaim its marker after a short lease.
+        try {
+          if ((await stat(recovery)).mtimeMs <= this.now() - 60_000) {
+            await unlink(recovery);
+            recoveryHandle = await open(recovery, "wx");
+          }
+        } catch {
+          continue;
+        }
       }
+      if (!recoveryHandle) continue;
 
       try {
         const fresh = await this.get(task.id);
