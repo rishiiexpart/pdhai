@@ -17,6 +17,7 @@ import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDppRouteImport } from './routes/api/dpp'
 import { Route as ApiDppTasksRouteImport } from './routes/api/dpp.tasks'
+import { Route as ApiOwnerNotesSessionRouteImport } from './routes/api/owner/notes-session'
 import { Route as ApiOwnerStatusRouteImport } from './routes/api/owner/status'
 import { Route as ApiPublicLessonRouteImport } from './routes/api/public/lesson'
 import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
@@ -61,6 +62,11 @@ const ApiDppTasksRoute = ApiDppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => ApiDppRoute,
 } as any)
+const ApiOwnerNotesSessionRoute = ApiOwnerNotesSessionRouteImport.update({
+  id: '/api/owner/notes-session',
+  path: '/api/owner/notes-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOwnerStatusRoute = ApiOwnerStatusRouteImport.update({
   id: '/api/owner/status',
   path: '/api/owner/status',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDppRoute: typeof ApiDppRouteWithChildren
+  ApiOwnerNotesSessionRoute: typeof ApiOwnerNotesSessionRoute
   ApiOwnerStatusRoute: typeof ApiOwnerStatusRoute
   ApiPublicLessonRoute: typeof ApiPublicLessonRoute
 }
@@ -229,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDppTasksRouteImport
       parentRoute: typeof ApiDppRoute
     }
+    '/api/owner/notes-session': {
+      id: '/api/owner/notes-session'
+      path: '/api/owner/notes-session'
+      fullPath: '/api/owner/notes-session'
+      preLoaderRoute: typeof ApiOwnerNotesSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/owner/status': {
       id: '/api/owner/status'
       path: '/api/owner/status'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDppRoute: ApiDppRouteWithChildren,
+  ApiOwnerNotesSessionRoute: ApiOwnerNotesSessionRoute,
   ApiOwnerStatusRoute: ApiOwnerStatusRoute,
   ApiPublicLessonRoute: ApiPublicLessonRoute,
 }
