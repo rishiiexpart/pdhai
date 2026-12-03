@@ -141,7 +141,7 @@ export async function solveDppBatch(images: string[], options: RunnerOptions = {
       hasImages: true,
       maxTokens: 9000,
       timeoutMs: options.timeoutMs ?? 150_000,
-      ...(options.env ? { env: options.env } : {}),
+      env,
       ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
       ...(options.now ? { now: options.now } : {}),
     });
