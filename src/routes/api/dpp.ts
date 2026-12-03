@@ -42,6 +42,16 @@ function imageContent(text: string, images: string[]): ModelMessage[] {
 
 const BAD_REPLY = "Mimi's reply could not be read. Please try again.";
 
+function completeSolutions(solutions: ReturnType<typeof normalizeSolutions>, expected: number): boolean {
+  if (!solutions || solutions.length !== expected) return false;
+  return solutions.every((item, index) =>
+    item.i === index &&
+    item.questionText.trim().length >= 8 &&
+    item.ownSolution.trim().length >= 20 &&
+    item.cn.trim().length >= 8
+  );
+}
+
 async function runExtract(request: Request, images: string[], note: string) {
   const messages = imageContent(
     `Attached: ${images.length} page image(s), indexes 0 to ${images.length - 1}.${note} Return the JSON object.`,
@@ -94,12 +104,23 @@ export const Route = createFileRoute("/api/dpp")({
         if (body.mode === "solve") {
           const images = readImages(body.images, 3);
           if (!images) return plain("The question images are invalid (maximum 3 at a time).", 400);
-          const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return the JSON object.`, images);
-          const call = await routeModelCall(request, messages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
-          if (call instanceof Response) return call;
-          const solutions = normalizeSolutions(extractJson(await call.text));
-          if (!solutions) return plain(BAD_REPLY, 502);
-          return json({ data: solutions, meta: { model: modelOf(call) } });
+          const messages = imageContent(`Attached: ${images.length} question image(s), indexes 0 to ${images.length - 1}. Return exactly one complete solution per image.`, images);
+          const first = await routeModelCall(request, messages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
+          if (first instanceof Response) return first;
+          let solutions = normalizeSolutions(extractJson(await first.text));
+          let model = modelOf(first);
+          if (!completeSolutions(solutions, images.length)) {
+            const retryMessages = imageContent(
+              `Your previous response was incomplete. Correct it: provide exactly ${images.length} entries, indexes 0 to ${images.length - 1} exactly once and in order. Every entry needs a full four-step solution, concept explanation and question transcription. Return only the corrected JSON.`,
+              images,
+            );
+            const retry = await routeModelCall(request, retryMessages, buildDppSolvePrompt(), { ...CALL_OPTIONS, task: "dpp_solve" });
+            if (retry instanceof Response) return retry;
+            solutions = normalizeSolutions(extractJson(await retry.text));
+            model = modelOf(retry);
+          }
+          if (!completeSolutions(solutions, images.length)) return plain(BAD_REPLY, 502);
+          return json({ data: solutions, meta: { model } });
         }
 
         if (body.mode === "analysis") {
