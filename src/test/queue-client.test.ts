@@ -88,7 +88,10 @@ describe("pollDppTask", () => {
     // A fresh Response per call: reusing one instance makes the second poll throw
     // "Body is unusable" instead of exercising the timeout branch.
     const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse(task("running")));
-    await expect(pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 })).rejects.toBeInstanceOf(QueueUnavailableError);
+    const error = await pollDppTask("t_1", { ...fast, fetchImpl, timeoutMs: 0 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(QueueUnavailableError);
+    expect((error as Error).message).toMatch(/still processing in the background/);
   });
 
   it("reports a vanished task as unavailable so the caller can fall back", async () => {
