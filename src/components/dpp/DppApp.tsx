@@ -6,6 +6,7 @@ import { ReviewScreen } from "./ReviewScreen";
 import { buildDpp, filesToPages, PIPELINE_STEPS, type Progress } from "./pipeline";
 import { deleteDpp, listDpps, loadDpp, saveDpp } from "./storage";
 import type { DppMeta, StoredDpp } from "./types";
+import { CharacterAvatar } from "@/components/ai/CharacterAvatar";
 
 type Screen = "home" | "progress" | "review" | "player";
 type Theme = "system" | "light" | "dark";
@@ -136,8 +137,11 @@ export function DppApp() {
 
         {screen === "home" && (
           <>
-            <h1>Create Custom DPP</h1>
-            <p className="mu">Upload PDFs, photos or class notes. Mimi will extract the questions, crop them and write the solutions.</p>
+            <div className="flex items-center gap-3 mt-5 mb-2 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
+              <CharacterAvatar character="rishi" className="h-16 w-16 shrink-0" />
+              <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Your DPP specialist</p><h1 className="m-0 text-2xl font-bold text-slate-900 dark:text-slate-100">Create DPP with Rishi</h1><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Accurate question extraction, solutions and practice sheets.</p></div>
+            </div>
+            <p className="mu">Upload PDFs, photos or class notes. Rishi will extract the questions, crop them and prepare verified solutions.</p>
             <label className="drop">
               <FileUp size={28} aria-hidden="true" />
               <b>PDF ya photos chuno</b>
@@ -195,7 +199,7 @@ export function DppApp() {
 
         {screen === "progress" && (
           <>
-            <h1>Creating the DPP</h1>
+            <div className="flex items-center gap-3 mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40"><CharacterAvatar character="rishi" className="h-14 w-14 shrink-0" /><div><p className="m-0 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Rishi is working</p><h1 className="m-0 text-xl font-bold">Creating your DPP</h1></div></div>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}>
               <b style={{ width: `${Math.min(100, ((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}%` }} />
             </div>

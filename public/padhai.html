@@ -1111,25 +1111,24 @@
       const subtitle = mimiEscape(sub == null ? 'Kota mentor mode on' : sub);
       return `<div class="mimi-thinking-card">
   <div class="mimi-avatar-wrap">
-    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimi is thinking">
-      <circle cx="32" cy="32" r="22" fill="#3B82F6"/>
-      <circle cx="32" cy="32" r="19" fill="#1E293B"/>
-      <ellipse cx="25" cy="30" rx="3" ry="4.5" fill="#38BDF8">
-        <animate attributeName="ry" values="4.5;0.5;4.5" dur="3s" repeatCount="indefinite"/>
-      </ellipse>
-      <ellipse cx="39" cy="30" rx="3" ry="4.5" fill="#38BDF8">
-        <animate attributeName="ry" values="4.5;0.5;4.5" dur="3s" repeatCount="indefinite"/>
-      </ellipse>
-      <circle cx="21" cy="35" r="2" fill="#F43F5E" opacity="0.6"/>
-      <circle cx="43" cy="35" r="2" fill="#F43F5E" opacity="0.6"/>
-      <path d="M28 36 Q32 39 36 36" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M12 32 A20 20 0 0 1 52 32" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
-      <rect x="9" y="27" width="5" height="10" rx="2.5" fill="#60A5FA"/>
-      <rect x="50" y="27" width="5" height="10" rx="2.5" fill="#60A5FA"/>
-      <line x1="32" y1="12" x2="32" y2="6" stroke="#60A5FA" stroke-width="2"/>
-      <circle cx="32" cy="5" r="3" fill="#F59E0B">
-        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.5s" repeatCount="indefinite"/>
-      </circle>
+    <svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimi, AI teacher">
+      <circle cx="48" cy="48" r="44" fill="#FCE7F3"/>
+      <path d="M15 94c2-20 14-29 33-29s31 9 33 29" fill="#E98AB8"/>
+      <path d="M20 48C16 22 29 8 48 8s33 15 28 43l-7 17H26z" fill="#3B245F"/>
+      <path d="M29 42c0-16 8-25 19-25s19 9 19 25v14c0 14-8 23-19 23S29 70 29 56z" fill="#F8CDAE"/>
+      <path d="M28 45C19 27 27 10 42 9c-3 10-1 15 3 20 8-8 17-12 27-10 4 8 4 18-1 29-5-5-8-12-9-19-8 8-19 12-34 12z" fill="#3B245F"/>
+      <path d="M25 24C10 18 11 7 18 5c8 7 11 11 17 12M70 22C82 14 84 7 78 4c-7 8-10 11-15 14" stroke="#3B245F" stroke-width="8" stroke-linecap="round"/>
+      <path d="M37 53q4-4 8 0M52 53q4-4 8 0" stroke="#51352D" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="54" r="1.6" fill="#34231F"/><circle cx="57" cy="54" r="1.6" fill="#34231F"/>
+      <path d="M45 65q3 3 7 0" stroke="#A94F58" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="34" cy="62" rx="5" ry="2.5" fill="#F28B91" opacity=".45"/><ellipse cx="63" cy="62" rx="5" ry="2.5" fill="#F28B91" opacity=".45"/>
+      <g stroke="#26364A" stroke-width="2.7" fill="none">
+        <rect x="31" y="47" width="19" height="15" rx="6"/><rect x="50" y="47" width="19" height="15" rx="6"/>
+        <path d="M50 54h0M31 52l-5-2M69 52l5-2"/>
+      </g>
+      <path d="M68 16l5-7 2 9 8 4-9 2-4 8-2-9-8-4z" fill="#EC78B7"/>
+      <path d="M36 80l12 8 12-8" fill="white" opacity=".95"/>
+      <circle cx="48" cy="5" r="3" fill="#F59E0B"><animate attributeName="opacity" values=".4;1;.4" dur="1.5s" repeatCount="indefinite"/></circle>
     </svg>
   </div>
   <div class="mimi-think-msg">
@@ -1447,7 +1446,7 @@
         const g = el('div', 'tool-row');
         [
           { t: '📝 Chapter Tests', d: 'Instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: '📑 Create DPP', d: 'PDF/photo se timed practice', fn: () => { window.location.href = '/create-dpp'; } }
+          { t: '📑 Create DPP with Rishi', d: 'Rishi se accurate questions & solutions', fn: () => { window.location.href = '/create-dpp'; } }
         ].forEach(c => { const b = el('button', 'tool-card'); b.type = 'button'; b.append(el('b', null, c.t), el('small', null, c.d)); b.onclick = c.fn; g.appendChild(b); });
         main.appendChild(g);
         const ai = el('button', 'ai-banner'); ai.type = 'button';
