@@ -1803,11 +1803,7 @@
     $('#stExit').onclick = stClose;
     $('#stNext').onclick = () => { if (ST.busy || !ST.slides.length) return; if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } else stClose(); };
     $('#stAsk').onclick = stOpenDoubt;
-    $('#stResetBoard').onclick = () => {
-      if (!ST.slides[ST.i]) return;
-      slSend('render', { title: $('#stTitle').textContent, lines: ST.slides[ST.i].points.split('\n').map(x => x.trim()).filter(Boolean).slice(0,3), visual: ST.slides[ST.i].visual || 'auto' });
-      slCall('idle');
-    };
+    $('#stResetBoard').onclick = () => { slCall('reset'); };
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
