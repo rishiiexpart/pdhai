@@ -65,3 +65,12 @@
 @keyframes mascotDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 @keyframes mascotPop{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.mimi-live-avatar,.rishi-thinking-avatar,.mimi-live-thinking,.mimi-live-thinking em{animation:none}}
+
+/* Rishi avatar layout: fixed image column, independent text column. */
+.dpp-root .rishi-avatar-row{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;column-gap:12px;width:100%;min-width:0;}
+.dpp-root .rishi-avatar-frame{position:relative;display:block;flex:none;aspect-ratio:1/1;overflow:hidden;border-radius:50%;isolation:isolate;}
+.dpp-root .rishi-avatar-home{width:64px;height:64px;}
+.dpp-root .rishi-avatar-progress{width:56px;height:56px;}
+.dpp-root .rishi-avatar-frame img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;border-radius:50%;}
+.dpp-root .rishi-avatar-row>div:last-child{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:360px){.dpp-root .rishi-avatar-row{grid-template-columns:52px minmax(0,1fr);column-gap:9px}.dpp-root .rishi-avatar-home{width:52px;height:52px}.dpp-root .rishi-avatar-progress{width:48px;height:48px}}
