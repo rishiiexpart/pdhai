@@ -1305,6 +1305,7 @@
       $('#stRetry').hidden = true;
     }
     function stShow() {
+      slQuizToken++; slQuizKey = '';
       const sl = ST.slides[ST.i]; if (!sl) return;
       $('#stCount').textContent = `${ST.topic} · Slide ${ST.i + 1} / ${ST.slides.length}`;
       $('#stTitle').textContent = sl.title;
