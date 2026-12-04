@@ -57,6 +57,24 @@
     if (s.trap) out += '<aside class="pnotes-trap"><b>COMMON TRAP</b><p>' + esc(s.trap) + '</p></aside>';
     return out + '</section>';
   }
+  function graphHTML(g) {
+    const points = Array.isArray(g.points) ? g.points : [];
+    if (points.length < 2) return '<article class="pnotes-graph"><h3>' + esc(g.title) + '</h3><p>' + esc(g.description || "") + '</p></article>';
+    const xs = points.map(p => Number(p.x)), ys = points.map(p => Number(p.y));
+    if (![...xs, ...ys].every(Number.isFinite)) return "";
+    let minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    if (minX === maxX) maxX = minX + 1;
+    if (minY === maxY) maxY = minY + 1;
+    const x = v => 54 + ((v - minX) / (maxX - minX)) * 420;
+    const y = v => 132 - ((v - minY) / (maxY - minY)) * 100;
+    const path = points.map((p, i) => (i ? "L" : "M") + x(Number(p.x)).toFixed(2) + " " + y(Number(p.y)).toFixed(2)).join(" ");
+    return '<article class="pnotes-graph"><h3>' + esc(g.title) + '</h3><svg viewBox="0 0 520 176" role="img" aria-label="' + esc(g.title) + '">' +
+      '<path d="M54 20V132H480" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<path d="' + path + '" fill="none" stroke="#0891b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      points.map(p => '<circle cx="' + x(Number(p.x)).toFixed(2) + '" cy="' + y(Number(p.y)).toFixed(2) + '" r="3.5" fill="#0891b2"/>').join("") +
+      '<text x="265" y="164" text-anchor="middle" fill="currentColor" font-size="11">' + esc(g.xAxisLabel) + '</text>' +
+      '<text x="12" y="16" fill="currentColor" font-size="11">' + esc(g.yAxisLabel) + '</text></svg><p>' + esc(g.description || "") + '</p></article>';
+  }
   function mountStyles() {
     if (document.getElementById("padhai-notes-styles")) return;
     const style = document.createElement("style"); style.id = "padhai-notes-styles";
@@ -147,9 +165,7 @@
     if (content.graphs?.length) {
       const graphWrap = document.createElement("section");
       graphWrap.className = "pnotes-section";
-      graphWrap.innerHTML = '<h2>Graph interpretation</h2>' + content.graphs.map(g =>
-        '<article class="pnotes-graph"><h3>' + esc(g.title) + '</h3><p>' + esc(g.detail || g.description || "") + '</p></article>'
-      ).join("");
+      graphWrap.innerHTML = '<h2>Graph interpretation</h2>' + content.graphs.map(graphHTML).join("");
       wrap.append(graphWrap);
     }
     const revision = document.createElement("section"); revision.className = "pnotes-revision"; revision.innerHTML = '<h2>Final revision checklist</h2><ul>'+content.revision.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'; wrap.append(revision);
