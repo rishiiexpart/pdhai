@@ -55,6 +55,13 @@ describe("SmartLearn board mode", () => {
     expect(localStorage.getItem("padhai-board-mode")).toBe('"simple"');
   });
 
+  it("passes AI-selected visual metadata to the supplied classroom iframe", () => {
+    expect(html).toContain("visual: ST.slides[ST.i]?.visual || 'auto'");
+    expect(html).toContain("visualMatch?.[1] || 'auto'");
+    expect(html).toContain("frame.src = '/mimi-classroom.html'");
+    expect(html).toContain('data.visual) ? data.visual : "concept"');
+  });
+
   it("never injects a bare <script> tag that would break the page tests", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });

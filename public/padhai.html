@@ -1203,7 +1203,7 @@
       lines.forEach((ln, i) => { let n = 0; bdWords(ln).forEach(x => { if (w.has(x)) n++; }); if (n > score) { score = n; best = i; } });
       return best >= 0 ? best : Math.min(lines.length - 1, Math.floor(idx * lines.length / Math.max(total, 1)));
     }
-    function bdRender(points) {
+    function bdRender(points, visual = 'auto') {
       const box = $('#stBody'); box.textContent = '';
       box.className = 'bd' + (ST.visual ? ' visual' : '');
       const lines = String(points).split('\n').map(l => l.trim()).filter(Boolean);
@@ -1215,7 +1215,7 @@
         });
         box.appendChild(d);
       });
-      slBoard(lines);
+      slBoard(lines, visual);
       return lines;
     }
     function stStop() {
@@ -1271,7 +1271,7 @@
       const sl = ST.slides[ST.i]; if (!sl) return;
       $('#stCount').textContent = `${ST.topic} · Slide ${ST.i + 1} / ${ST.slides.length}`;
       $('#stTitle').textContent = sl.title;
-      bdRender(sl.points);
+      bdRender(sl.points, sl.visual || 'auto');
       ST.sents = bdSentences(sl.say);
       $('#stDoubt').hidden = true;
       stControls();
@@ -1296,7 +1296,7 @@
     function slSync() {
       if (!slActive()) return;
       const lines = [...document.querySelectorAll('#stBody .bd-line')].map(l => l.textContent).slice(0, 3);
-      slSend('render', { title: $('#stTitle').textContent, lines });
+      slSend('render', { title: $('#stTitle').textContent, lines, visual: ST.slides[ST.i]?.visual || 'auto' });
       if (ST.si < ST.sents.length && !ST.paused) slSend('point', { index: bdMatch(ST.sents[ST.si], ST.si, ST.sents.length, lines), text: ST.sents[ST.si] });
     }
     function slLoad() {
@@ -1319,9 +1319,9 @@
       });
       return SL.promise;
     }
-    function slBoard(lines) {
+    function slBoard(lines, visual = 'auto') {
       if (ST.mode !== 'smartlearn') return;
-      if (slActive()) slSend('render', { title: $('#stTitle').textContent, lines });
+      if (slActive()) slSend('render', { title: $('#stTitle').textContent, lines, visual });
       else slLoad();
     }
     // ---- end SmartLearn adapter ----
@@ -1329,7 +1329,10 @@
       const slides = txt.split(/^(?:SLIDE:\s*|##\s*)/mi).slice(1).map(blk => {
         const lines = blk.trim().split('\n'); const title = (lines.shift() || '').trim();
         const parts = lines.join('\n').split(/^SAY:\s*/mi);
-        return { title, points: (parts[0] || '').replace(/^POINTS:\s*/i, '').trim(), say: (parts[1] || '').trim() };
+        const content = parts[0] || '';
+        const visualMatch = content.match(/^VISUAL:\s*(auto|projectile|graph|wave|circuit|atom|cell|timeline|geometry|concept)\s*$/mi);
+        const points = content.replace(/^POINTS:\s*/i, '').replace(/^VISUAL:\s*[^\n]+\n?/mi, '').trim();
+        return { title, points, say: (parts[1] || '').trim(), visual: visualMatch?.[1] || 'auto' };
       });
       if (slides.length < 2 || slides.length > 3 || slides.some(sl => !sl.title || !sl.points || !sl.say)) {
         throw new Error('The lesson did not load completely. Please try again.');
@@ -1338,7 +1341,7 @@
     }
     function topicPrompt(topic) {
       const level = S.exam === 'board' ? `${S.board.toUpperCase()} Class ${S.cls}, ${S.stream}` : (S.exam || 'board').toUpperCase();
-      return `Teach ONLY the topic "${topic}" from chapter "${S.ch}" in ${S.sub.name} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: explain the concept, work through a concrete example step by step, then consolidate with a misconception and takeaway. Be concise but complete. Each slide must have 2-4 short points and 2-3 spoken sentences. Use plain-text formulas and units where relevant. Follow this exact plain-text format for every slide, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <short points or formula>\nSAY: <spoken explanation>`;
+      return `Teach ONLY the topic "${topic}" from chapter "${S.ch}" in ${S.sub.name} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: concept and intuition, worked example or process, then misconception and exam takeaway. Give exactly 3 concise whiteboard lines and 3-5 natural spoken sentences per slide. Include correct formulas, symbol meanings and units when relevant. Add VISUAL with one of: projectile, graph, wave, circuit, atom, cell, timeline, geometry, concept; choose only a visual that genuinely fits the topic. Never invent facts or unsupported diagrams. Follow this exact format, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <3 short whiteboard lines>\nVISUAL: <visual type>\nSAY: <spoken explanation>`;
     }
     function lessonContext(topic) {
       return { exam: S.exam, board: S.board, cls: S.cls == null ? null : String(S.cls), stream: S.stream, subject: S.sub.name, chapter: S.ch, topic, lang: S.lang };
@@ -1733,7 +1736,7 @@
       if (ST.paused) stPlayFrom(ST.si >= ST.sents.length ? 0 : ST.si);
       else { stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play'; }
     };
-    $('#stReplay').onclick = () => { if (ST.slides[ST.i]) { bdRender(ST.slides[ST.i].points); ST.sents = bdSentences(ST.slides[ST.i].say); stPlayFrom(0); } };
+    $('#stReplay').onclick = () => { if (ST.slides[ST.i]) { bdRender(ST.slides[ST.i].points, ST.slides[ST.i].visual || 'auto'); ST.sents = bdSentences(ST.slides[ST.i].say); stPlayFrom(0); } };
     $('#stSpeed').onclick = () => { ST.speed = ST.speed === 1 ? 1.25 : ST.speed === 1.25 ? 1.5 : 1; $('#stSpeed').textContent = ST.speed + 'x'; if (ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
     const stModeLabel = () => { $('#stMode').textContent = ST.mode === 'smartlearn' ? '✨ SmartLearn' : '🎬 Visual'; };
     stModeLabel();

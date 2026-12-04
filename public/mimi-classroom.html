@@ -45,6 +45,10 @@ body.embedded{padding:0;background:#CFE8E2}
 body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
 body.embedded .wrap{max-width:none;gap:0}
 body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
+body.embedded{padding:0;background:#CFE8E2}
+body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
+body.embedded .wrap{max-width:none;gap:0}
+body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
 </style>
 
 <div class="wrap">
@@ -367,48 +371,64 @@ function arrow(x1,y1,x2,y2,col,w){
   const an=Math.atan2(y2-y1,x2-x1); cx.beginPath(); cx.moveTo(x2,y2);
   cx.lineTo(x2-12*Math.cos(an-.45),y2-12*Math.sin(an-.45)); cx.lineTo(x2-12*Math.cos(an+.45),y2-12*Math.sin(an+.45)); cx.closePath(); cx.fill();
 }
+function drawGenericDiagram(type){
+  const b=LY.bd,x=b.x+b.w*.78,y=b.y+b.h*.66,w=Math.min(190,b.w*.25),h=Math.min(130,b.h*.32);
+  cx.save();cx.lineCap="round";cx.lineJoin="round";
+  if(type==="graph"||type==="projectile"){
+    cx.strokeStyle=C.ink;cx.lineWidth=2;cx.beginPath();cx.moveTo(x-w*.5,y);cx.lineTo(x+w*.5,y);cx.moveTo(x-w*.42,y+h*.4);cx.lineTo(x-w*.42,y-h*.48);cx.stroke();
+    cx.strokeStyle=type==="projectile"?C.red:C.blue;cx.lineWidth=4;cx.beginPath();
+    for(let i=0;i<=36;i++){const q=i/36,px=x-w*.38+q*w*.8,py=type==="projectile"?y+h*.32-Math.sin(q*Math.PI)*h*.72:y+h*.25-q*q*h*.65;i?cx.lineTo(px,py):cx.moveTo(px,py);}cx.stroke();
+    if(type==="projectile"){cx.fillStyle=C.sun;cx.beginPath();cx.arc(x,y-h*.39,6,0,7);cx.fill();}
+  }else if(type==="wave"){
+    cx.strokeStyle=C.blue;cx.lineWidth=4;cx.beginPath();for(let i=0;i<=48;i++){const q=i/48,px=x-w*.48+q*w*.96,py=y-Math.sin(q*Math.PI*4)*h*.3;i?cx.lineTo(px,py):cx.moveTo(px,py);}cx.stroke();
+    cx.strokeStyle=C.red;cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(x-w*.25,y-h*.4);cx.lineTo(x-w*.25,y+h*.4);cx.moveTo(x+w*.25,y-h*.4);cx.lineTo(x+w*.25,y+h*.4);cx.stroke();cx.setLineDash([]);
+  }else if(type==="circuit"){
+    cx.strokeStyle=C.blue;cx.lineWidth=3;cx.strokeRect(x-w*.45,y-h*.28,w*.9,h*.56);
+    cx.fillStyle="#fff";cx.fillRect(x-w*.12,y-h*.38,w*.24,h*.2);cx.strokeStyle=C.red;cx.strokeRect(x-w*.12,y-h*.38,w*.24,h*.2);
+    cx.fillStyle=C.ink;cx.font="bold 15px "+BODYF;cx.textAlign="center";cx.fillText("R",x,y-h*.23);cx.fillStyle=C.green;cx.fillText("I →",x+w*.28,y+h*.08);
+  }else if(type==="atom"){
+    cx.strokeStyle=C.purple;cx.lineWidth=2;for(let a=0;a<3;a++){cx.beginPath();cx.ellipse(x,y,w*.38,h*.25,a*Math.PI/3,0,Math.PI*2);cx.stroke();}
+    cx.fillStyle=C.red;cx.beginPath();cx.arc(x,y,7,0,7);cx.fill();cx.fillStyle=C.blue;cx.beginPath();cx.arc(x+w*.31,y-h*.1,5,0,7);cx.fill();
+  }else if(type==="cell"){
+    cx.fillStyle="#DDF4DF";cx.strokeStyle=C.green;cx.lineWidth=3;cx.beginPath();cx.ellipse(x,y,w*.44,h*.35,0,0,7);cx.fill();cx.stroke();
+    cx.fillStyle=C.purple;cx.beginPath();cx.arc(x,y,Math.min(w,h)*.12,0,7);cx.fill();
+    cx.fillStyle=C.orange;cx.beginPath();cx.ellipse(x+w*.22,y-h*.1,10,5,.5,0,7);cx.fill();
+  }else if(type==="timeline"){
+    arrow(x-w*.46,y,x+w*.46,y,C.blue,4);cx.fillStyle=C.red;for(let i=0;i<4;i++){const px=x-w*.34+i*w*.22;cx.beginPath();cx.arc(px,y,5,0,7);cx.fill();cx.beginPath();cx.moveTo(px,y-6);cx.lineTo(px,y-25);cx.stroke();}
+  }else if(type==="geometry"){
+    cx.strokeStyle=C.blue;cx.lineWidth=4;cx.beginPath();cx.moveTo(x-w*.38,y+h*.32);cx.lineTo(x+w*.38,y+h*.32);cx.lineTo(x,y-h*.4);cx.closePath();cx.stroke();
+    cx.fillStyle=C.red;cx.font="bold 16px "+BODYF;cx.fillText("A",x,y-h*.44);cx.fillText("B",x-w*.43,y+h*.38);cx.fillText("C",x+w*.34,y+h*.38);
+  }else{
+    cx.fillStyle="#FFF7CC";cx.strokeStyle=C.frame;cx.lineWidth=3;rr(x-w*.42,y-h*.3,w*.84,h*.6,12);cx.fill();cx.stroke();
+    cx.fillStyle=C.blue;cx.font="bold 18px "+BODYF;cx.textAlign="center";cx.fillText("KEY IDEA",x,y+5);
+  }
+  cx.restore();
+}
 function drawDiagram(t){
-  const gy=LY.gy, ox=LY.ox, b=LY.bd, gx1=b.x+b.w-22;
-  /* ground */
-  cx.strokeStyle=C.ink; cx.lineWidth=4; cx.lineCap="round"; cx.beginPath(); cx.moveTo(ox-70,gy); cx.lineTo(gx1,gy); cx.stroke();
-  cx.lineWidth=2; for(let x=ox-60;x<gx1;x+=16){ cx.beginPath(); cx.moveTo(x,gy+3); cx.lineTo(x-8,gy+12); cx.stroke(); }
-  /* vectors (slide 1) */
+  const type=String(SL[S.sc]?.visual||"projectile");
+  if(type!=="projectile"){drawGenericDiagram(type);return;}
+  const gy=LY.gy,ox=LY.ox,b=LY.bd,gx1=b.x+b.w-22;
+  cx.strokeStyle=C.ink;cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(ox-70,gy);cx.lineTo(gx1,gy);cx.stroke();
+  cx.lineWidth=2;for(let x=ox-60;x<gx1;x+=16){cx.beginPath();cx.moveTo(x,gy+3);cx.lineTo(x-8,gy+12);cx.stroke();}
   const vp=clamp((t-Wd.vecT)/1,0,1);
   if(vp>0&&S.sc===0){
-    const r=50*Math.PI/180; VX=U*Math.cos(r)*6; VY=U*Math.sin(r)*6;
-    const px=ox,py=gy-8;
+    const r=50*Math.PI/180;VX=U*Math.cos(r)*6;VY=U*Math.sin(r)*6;const px=ox,py=gy-8;
     arrow(px,py,px+VX*vp,py,C.blue,4);
-    cx.setLineDash([7,6]); cx.strokeStyle=C.green; cx.lineWidth=3.5; cx.beginPath(); cx.moveTo(px+VX,py); cx.lineTo(px+VX,py-VY*vp); cx.stroke(); cx.setLineDash([]);
+    cx.setLineDash([7,6]);cx.strokeStyle=C.green;cx.lineWidth=3.5;cx.beginPath();cx.moveTo(px+VX,py);cx.lineTo(px+VX,py-VY*vp);cx.stroke();cx.setLineDash([]);
     arrow(px,py,px+VX*vp,py-VY*vp,C.red,4);
-    if(vp>.7){ cx.font="24px "+HAND; ltxt("u cosθ",px+VX*.3,py+34,C.blue); ltxt("u sinθ",px+VX+10,py-VY*.5,C.green); ltxt("u",px+VX*.4-20,py-VY*.62,C.red); }
+    if(vp>.7){cx.font="24px "+HAND;ltxt("u cosθ",px+VX*.3,py+34,C.blue);ltxt("u sinθ",px+VX+10,py-VY*.5,C.green);ltxt("u",px+VX*.4-20,py-VY*.62,C.red);}
   }
-  /* trajectories */
   Wd.shots.forEach(s=>{
-    const el=(t-s.t0)*SIM, tt=clamp(el,0,s.Tf), n=Math.max(2,Math.round(48*tt/s.Tf));
-    cx.strokeStyle=s.col; cx.lineWidth=4; cx.lineCap="round"; cx.setLineDash([1,10]); cx.beginPath();
-    for(let i=0;i<=n;i++){ const p=shotPos(s,s.Tf*i/48*(tt/s.Tf)*(48/n)); i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y); }
-    cx.stroke(); cx.setLineDash([]);
-    if(el>=s.Tf){
-      if(!s.landed){ s.landed=true; for(let k=0;k<6;k++) Wd.puffs.push({x:LY.ox+s.R*LY.s,y:gy-4,r:5,vx:(Math.random()-.5)*90,vy:-10-Math.random()*40,t:t}); }
-      const lx=LY.ox+s.R*LY.s;
-      cx.strokeStyle=s.col; cx.lineWidth=4; cx.beginPath(); cx.moveTo(lx-8,gy-10); cx.lineTo(lx+8,gy+6); cx.moveTo(lx+8,gy-10); cx.lineTo(lx-8,gy+6); cx.stroke();
-      cx.font="23px "+HAND; cx.textAlign="center"; ltxt(s.ang+"°  R = "+s.R.toFixed(1)+" m",clamp(lx,LY.bd.x+80,LY.bd.x+LY.bd.w-80),gy+LY.lab+14+26*((Wd.shots.indexOf(s))%2),s.col); cx.textAlign="left";
-    } else {
-      const p=shotPos(s,tt); cx.fillStyle=C.sun; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.arc(p.x,p.y,8,0,7); cx.fill(); cx.stroke();
-      cx.strokeStyle=C.red; cx.lineWidth=2; cx.beginPath(); cx.arc(p.x,p.y,5,.3,2.4); cx.stroke();
-    }
+    const el=(t-s.t0)*SIM,tt=clamp(el,0,s.Tf),n=Math.max(2,Math.round(48*tt/s.Tf));
+    cx.strokeStyle=s.col;cx.lineWidth=4;cx.lineCap="round";cx.setLineDash([1,10]);cx.beginPath();
+    for(let i=0;i<=n;i++){const p=shotPos(s,s.Tf*i/48*(tt/s.Tf)*(48/n));i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y);}cx.stroke();cx.setLineDash([]);
+    if(el>=s.Tf){if(!s.landed){s.landed=true;for(let k=0;k<6;k++)Wd.puffs.push({x:LY.ox+s.R*LY.s,y:gy-4,r:5,vx:(Math.random()-.5)*90,vy:-10-Math.random()*40,t:t});}
+      const lx=LY.ox+s.R*LY.s;cx.strokeStyle=s.col;cx.lineWidth=4;cx.beginPath();cx.moveTo(lx-8,gy-10);cx.lineTo(lx+8,gy+6);cx.moveTo(lx+8,gy-10);cx.lineTo(lx-8,gy+6);cx.stroke();
+      cx.font="23px "+HAND;cx.textAlign="center";ltxt(s.ang+"°  R = "+s.R.toFixed(1)+" m",clamp(lx,LY.bd.x+80,LY.bd.x+LY.bd.w-80),gy+LY.lab+14+26*((Wd.shots.indexOf(s))%2),s.col);cx.textAlign="left";
+    }else{const p=shotPos(s,tt);cx.fillStyle=C.sun;cx.strokeStyle=C.ink;cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,8,0,7);cx.fill();cx.stroke();cx.strokeStyle=C.red;cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,5,.3,2.4);cx.stroke();}
   });
   drawCannon(t);
-  /* tick */
-  if(Wd.tick){
-    const p=clamp((t-Wd.tick.t)/.7,0,1), fade=clamp(1-(t-Wd.tick.t-3.5)/1,0,1);
-    if(fade>0){ const cxp=b.x+b.w*(LY.port?.5:.3), cyp=b.y+b.h*(LY.port?.78:.62);
-      cx.save(); cx.globalAlpha=fade; cx.strokeStyle=C.green; cx.lineWidth=14; cx.lineCap="round"; cx.lineJoin="round"; cx.beginPath();
-      const pts=[[-40,0],[-12,30],[46,-44]]; const tot=2*p; cx.moveTo(cxp+pts[0][0],cyp+pts[0][1]);
-      if(tot>0){ const f=Math.min(1,tot); cx.lineTo(cxp+pts[0][0]+(pts[1][0]-pts[0][0])*f,cyp+pts[0][1]+(pts[1][1]-pts[0][1])*f); }
-      if(tot>1){ const f=tot-1; cx.lineTo(cxp+pts[1][0]+(pts[2][0]-pts[1][0])*f,cyp+pts[1][1]+(pts[2][1]-pts[1][1])*f); }
-      cx.stroke(); cx.restore(); }
-  }
+  if(Wd.tick){const p=clamp((t-Wd.tick.t)/.7,0,1),fade=clamp(1-(t-Wd.tick.t-3.5)/1,0,1);if(fade>0){const cxp=b.x+b.w*(LY.port?.5:.3),cyp=b.y+b.h*(LY.port?.78:.62);cx.save();cx.globalAlpha=fade;cx.strokeStyle=C.green;cx.lineWidth=14;cx.lineCap="round";cx.lineJoin="round";cx.beginPath();const pts=[[-40,0],[-12,30],[46,-44]],tot=2*p;cx.moveTo(cxp+pts[0][0],cyp+pts[0][1]);if(tot>0){const f=Math.min(1,tot);cx.lineTo(cxp+pts[0][0]+(pts[1][0]-pts[0][0])*f,cyp+pts[0][1]+(pts[1][1]-pts[0][1])*f);}if(tot>1){const f=tot-1;cx.lineTo(cxp+pts[1][0]+(pts[2][0]-pts[1][0])*f,cyp+pts[1][1]+(pts[2][1]-pts[1][1])*f);}cx.stroke();cx.restore();}}
 }
 function drawCannon(t){
   const ox=LY.ox, gy=LY.gy; CN.a+=(CN.t-CN.a)*.14;
@@ -547,17 +567,21 @@ if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"
 
 /* PadhAI host bridge: exact uploaded classroom design, driven by live lesson data. */
 window.addEventListener("message", event => {
-  if (event.source !== window.parent || !event.data || event.data.type !== "PADHAI_SMARTLEARN") return;
+  if (event.source !== window.parent || event.origin !== location.origin || !event.data || event.data.type !== "PADHAI_SMARTLEARN") return;
   const data = event.data;
   if (data.action === "render") {
     document.body.classList.add("embedded");
     S.run++; stopSpeech(); S.voice = false; S.playing = false; S.paused = true;
-    const lines = (Array.isArray(data.lines) ? data.lines : []).slice(0, 3).map((t, i) => ({ t: String(t || ""), c: [C.blue, C.green, C.coral][i] }));
-    SL[0] = { title: String(data.title || "Mimi Classroom"), lines, init: [], say: [] };
-    S.sc = 0; S.i = 0; loadScene(0, "rest"); M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+    document.body.classList.add("embedded");
+    const lines = (Array.isArray(data.lines) ? data.lines : []).slice(0, 3).map((t, i) => ({ t: String(t || "").slice(0, 120), c: [C.blue, C.green, C.coral][i] }));
+    const allowed = ["projectile","graph","wave","circuit","atom","cell","timeline","geometry","concept"];
+    const visual = allowed.includes(data.visual) ? data.visual : "concept";
+    SL[0] = { title: String(data.title || "Mimi Classroom").slice(0, 80), lines, init: [], say: [], visual };
+    S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play"); M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
   } else if (data.action === "point") {
     const index = Number.isInteger(data.index) ? data.index : 0;
-    revealLine(index, true); M.act = "point"; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
+    const activeLine = Wd.lines[index]; if (!activeLine) return;
+    revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
   } else if (data.action === "pause") {
     S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn();
   } else if (data.action === "idle") {

@@ -5,7 +5,7 @@ type Catalogue = { boards: Record<string, { classes: Record<string, Record<strin
 type StudentApp = {
   DB: Catalogue;
   TOPICS: Record<string, string[]>;
-  parseSlides: (text: string) => { title: string; points: string; say: string }[];
+  parseSlides: (text: string) => { title: string; points: string; say: string; visual: string }[];
   topicPrompt: (topic: string) => string;
   S: { exam: string; sub: { name: string }; ch: string; lang: string };
 };
@@ -45,9 +45,12 @@ describe("Build 1 topic lessons", () => {
   });
 
   it("accepts only complete lessons of 2–3 slides", () => {
-    const slide = (n: number) => `SLIDE: Concept ${n}\nPOINTS: F = ma\nSAY: A force changes velocity.`;
+    const slide = (n: number) => `SLIDE: Concept ${n}\nPOINTS: F = ma\nVISUAL: graph\nSAY: A force changes velocity.`;
     expect(app.parseSlides([slide(1), slide(2)].join("\n"))).toHaveLength(2);
-    expect(app.parseSlides([slide(1), slide(2), slide(3)].join("\n"))).toHaveLength(3);
+    const parsed = app.parseSlides([slide(1), slide(2), slide(3)].join("\n"));
+    expect(parsed).toHaveLength(3);
+    expect(parsed[0].visual).toBe("graph");
+    expect(parsed[0].points).toBe("F = ma");
     expect(() => app.parseSlides(slide(1))).toThrow();
     expect(() => app.parseSlides([1, 2, 3, 4].map(slide).join("\n"))).toThrow();
     expect(() => app.parseSlides("SLIDE: One\nPOINTS: Incomplete\nSLIDE: Two\nPOINTS: Incomplete")).toThrow();
@@ -59,6 +62,7 @@ describe("Build 1 topic lessons", () => {
     expect(prompt).toContain('Teach ONLY the topic "Newton’s second law: F = ma"');
     expect(prompt).toContain('chapter "Laws of Motion" in Physics for JEE');
     expect(prompt).toContain("exactly 3 focused slides");
+    expect(prompt).toContain("VISUAL with one of");
     expect(prompt).toContain("Roman-script Hinglish");
   });
 });
