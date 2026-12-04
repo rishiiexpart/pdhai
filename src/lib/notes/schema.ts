@@ -31,6 +31,18 @@ export const NotesDiagramSchema = z.object({
   labels: z.array(shortText(100)).min(1).max(20),
 }).strict();
 
+export const NotesGraphSchema = z.object({
+  title: shortText(180),
+  description: paragraph,
+  xAxisLabel: shortText(80),
+  yAxisLabel: shortText(80),
+  // Numeric data only. The client draws the graph; model-supplied SVG is never accepted.
+  points: z.array(z.object({
+    x: z.number().finite().min(-1_000_000).max(1_000_000),
+    y: z.number().finite().min(-1_000_000).max(1_000_000),
+  }).strict()).min(2).max(40),
+}).strict();
+
 export const ChapterNotesContentSchema = z.object({
   title: shortText(180),
   subtitle: z.string().trim().max(300).default(""),
@@ -39,6 +51,7 @@ export const ChapterNotesContentSchema = z.object({
   sections: z.array(NotesSectionSchema).min(1).max(40),
   formulas: z.array(NotesFormulaSchema).max(80),
   diagrams: z.array(NotesDiagramSchema).max(24),
+  graphs: z.array(NotesGraphSchema).max(16).default([]),
   examples: z.array(NotesExampleSchema).max(40),
   examTricks: z.array(shortText(1_000)).max(40),
   commonMistakes: z.array(shortText(1_000)).max(40),
