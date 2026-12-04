@@ -43,7 +43,7 @@
   async function cacheWrite(key, content) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const request = db.transaction(STORE, "readwrite").objectStore(STORE).put({ key, content, savedAt: Date.now(), source: "bundled-reviewed-content" });
+      const request = db.transaction(STORE, "readwrite").objectStore(STORE).put({ key, content, savedAt: Date.now(), source: "bundled-pilot-content" });
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
     });
@@ -83,7 +83,7 @@
       wrap.append(hero, info); main.append(wrap); return;
     }
     const key = keyFor(exam, subject, chapter);
-    let content = null, cacheStatus = "Bundled reviewed pilot";
+    let content = null, cacheStatus = "Bundled pilot content";
     try { content = await cacheRead(key); } catch {}
     if (!content) {
       content = rotational;
