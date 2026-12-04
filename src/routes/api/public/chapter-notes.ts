@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { NotesChapterRequestSchema } from "@/lib/notes/schema";
 
 const HEADERS = {
@@ -27,6 +26,7 @@ export const Route = createFileRoute("/api/public/chapter-notes")({
         });
         if (!parsed.success) return json({ ok: false, error: "Invalid chapter selection." }, 400);
         try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const q = parsed.data;
           let query = supabaseAdmin.from("chapter_notes").select("id, content, content_version, updated_at")
             .eq("exam", q.exam).eq("subject", q.subject).eq("chapter", q.chapter)
