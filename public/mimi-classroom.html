@@ -94,11 +94,15 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port,aspect=16/9){
-  /* Use the landscape viewport efficiently: larger board, tight margins,
-     and Mimi standing fully outside the board on its right side. */
+  /* Match the landscape reference: fill the left scene vertically, enlarge the
+     board, and reserve a clear strip on its right for Mimi to stand outside it. */
   const W=960*Math.max(1,aspect/(16/9)), sx=W/960;
-  return {port,aspect,W,H:540,bd:{x:12,y:8,w:760*sx,h:455},floorY:500,ms:.84,stand:850*sx,
-    title:{x:40,y:58,fs:33},fs:22,lines:[{x:50,y:132},{x:50,y:195},{x:50,y:258}],gy:390,ox:500*sx,s:7.5,lab:18};
+  const H=Math.max(540,W/Math.max(.8,aspect)), sy=H/540;
+  const boardY=Math.round(H*.02), boardH=Math.round(H*.82);
+  return {port,aspect,W,H,bd:{x:12*sx,y:boardY,w:790*sx,h:boardH},floorY:H*.94,
+    ms:Math.min(1.2,.84*sy),stand:890*sx,
+    title:{x:40*sx,y:H*.12,fs:Math.min(40,33*sy)},fs:Math.min(27,22*sy),
+    lines:[{x:50*sx,y:H*.25},{x:50*sx,y:H*.38},{x:50*sx,y:H*.51}],gy:H*.72,ox:500*sx,s:7.5,lab:18};
 }
 let LY=null,K=1;
 const cv=$("#c"),cx=cv.getContext("2d");
@@ -620,7 +624,7 @@ function resize(){
   if(!LY||LY.port!==port||Math.abs((LY.aspect||16/9)-aspect)>.025){
     LY=mkLayout(port,aspect);
     if(Wd.lines.length){relayLines();cacheBoardMetrics();}
-    M.x=M.tx=LY.W*(port?.86:.88);
+    M.x=M.tx=LY.stand;
   }
   const dpr=Math.min(1.5,window.devicePixelRatio||1), scale=Math.min(w/LY.W,h/LY.H);
   const ox=(w-LY.W*scale)/2, oy=(h-LY.H*scale)/2;
@@ -631,7 +635,7 @@ function resize(){
   roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
   roomCache.getContext("2d").drawImage(cv,0,0);
 }
-LY=mkLayout(false); resize(); M.x=M.tx=810; M.fd=M.fv=-1;
+LY=mkLayout(false); resize(); M.x=M.tx=LY.stand; M.fd=M.fv=-1;
 loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
 setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
 window.addEventListener("resize",()=>{resize();wakeScene();});
