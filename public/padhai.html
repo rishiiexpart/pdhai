@@ -76,12 +76,12 @@
     #stage .ask-row textarea { min-width:0; }
     /* Doubt mode is a true full-screen sheet above the classroom, not an inline row that steals board space. */
     #stDoubt[hidden]{display:none!important}
-    #stage .doubt-screen{position:fixed;inset:0;z-index:1400;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;
+    #stDoubt.doubt-screen{position:fixed;inset:0;z-index:1400;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;
       padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));
       background:var(--bg);color:var(--fg);border:0;border-radius:0;box-shadow:0 0 0 100vmax rgba(8,18,35,.35);
       transform:translateY(105%);opacity:.96;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease;
       overflow-y:auto;overscroll-behavior:contain}
-    #stage .doubt-screen.is-open{transform:translateY(0);opacity:1}
+    #stDoubt.doubt-screen.is-open{transform:translateY(0);opacity:1}
     .doubt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;max-width:900px;width:100%;margin:0 auto}
     .doubt-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--accent)}
     .doubt-head h2{font-family:var(--display);font-size:clamp(1.45rem,4vw,2rem);margin:5px 0;color:var(--fg)}
@@ -91,14 +91,14 @@
       margin:0 auto;padding:clamp(16px,4vw,28px);border:1px solid var(--line);border-radius:18px;
       background:var(--surface);font-size:clamp(1rem,2.8vw,1.15rem);line-height:1.65}
     .doubt-compose{width:100%;max-width:900px;margin:0 auto;display:flex;align-items:stretch;gap:9px}
-    #stage .doubt-compose textarea{flex:1;min-width:0;min-height:58px;max-height:28vh;resize:vertical;border:1px solid var(--line);
+    #stDoubt .doubt-compose textarea{flex:1;min-width:0;min-height:58px;max-height:28vh;resize:vertical;border:1px solid var(--line);
       border-radius:14px;background:var(--surface);color:var(--fg);padding:13px;font:inherit}
     .doubt-compose .mic-btn{align-self:flex-end}
     .doubt-compose .send-btn{min-height:48px;align-self:flex-end;white-space:nowrap}
-    @media(max-width:520px){#stage .doubt-screen{gap:12px;padding-left:12px;padding-right:12px}.doubt-head p{max-width:230px}
+    @media(max-width:520px){#stDoubt.doubt-screen{gap:12px;padding-left:12px;padding-right:12px}.doubt-head p{max-width:230px}
       .doubt-compose{display:grid;grid-template-columns:minmax(0,1fr) auto}.doubt-compose textarea{grid-column:1/-1}
       .doubt-compose .mic-btn,.doubt-compose .send-btn{align-self:stretch}}
-    @media(prefers-reduced-motion:reduce){#stage .doubt-screen{transition:none}}
+    @media(prefers-reduced-motion:reduce){#stDoubt.doubt-screen{transition:none}}
     .row-title { font-weight:600; font-size:1.02rem; }
     .row-sub { font-size:.84rem; color:var(--muted); }
     .study-materials { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
@@ -448,7 +448,12 @@
       <p id="stBody"></p>
     </div>
     <div class="st-bottom-bar"><div class="st-sub" id="stSpeech">🔊 Mimi: "One second, preparing the lesson…"</div><div class="st-controls-panel"><div class="st-nav"><button class="pill" id="stPrev" type="button">← Previous</button><button class="send-btn" id="stPlay" type="button">⏸ Pause / ▶ Play</button><button class="send-btn" id="stNext" type="button">Next →</button></div><div class="st-actions"><button class="pill" id="stAsk" type="button">💬 Doubt</button><button class="pill" id="stReplay" type="button">↺ Replay</button><button class="pill" id="stVoice" type="button">🔊 Voice</button><button class="pill" id="stMode" type="button">✨ SmartLearn</button></div><div class="st-tools"><button class="pill" id="stResetBoard" type="button">↻ Reset</button><button class="pill" id="stReset" type="button">↻ Re-explain</button><button class="pill" id="stSpeed" type="button">1x</button></div></div></div>
-    <form class="ask-row doubt-screen" id="stDoubt" hidden aria-label="Mimi doubt screen">
+
+    <button class="tab-btn" id="stRetry" type="button" hidden>↻ Try again</button>
+  </section>
+
+  <!-- Separate overlay layer: not part of the classroom/board layout. Hidden until the student taps Doubt. -->
+    <form class="ask-row doubt-screen" id="stDoubt" hidden role="dialog" aria-modal="true" aria-label="Mimi doubt screen">
       <div class="doubt-head">
         <div><span class="doubt-eyebrow">MIMI · DOUBT HELP</span><h2>Ask your doubt</h2><p>Your classroom is paused. Ask Mimi, then return to the same board.</p></div>
         <button class="doubt-exit" id="stDoubtExit" type="button" aria-label="Exit doubt screen">↓ Exit</button>
@@ -460,8 +465,7 @@
         <button class="send-btn" type="submit">Ask Mimi ↑</button>
       </div>
     </form>
-    <button class="tab-btn" id="stRetry" type="button" hidden>↻ Try again</button>
-  </section>
+
 
   <script>
     const DB = {
@@ -1517,13 +1521,16 @@
     function stOpenDoubt() {
       if (ST.busy || !ST.slides.length) return;
       stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play';
+      /* The doubt sheet is a sibling overlay outside #stage; it never occupies board layout space. */
       const sheet=$('#stDoubt'); sheet.hidden=false;
+      document.body.classList.add('mimi-doubt-open');
       sheet.classList.remove('is-open');
       requestAnimationFrame(()=>{sheet.classList.add('is-open');$('#stDoubtIn').focus({preventScroll:true});});
     }
     function stCloseDoubt(immediate=false) {
       const sheet=$('#stDoubt'); if(!sheet || sheet.hidden) return;
       sheet.classList.remove('is-open');
+      document.body.classList.remove('mimi-doubt-open');
       if(immediate){sheet.hidden=true;return;}
       const finish=e=>{if(e.target!==sheet)return;sheet.hidden=true;sheet.removeEventListener('transitionend',finish);};
       sheet.addEventListener('transitionend',finish);
