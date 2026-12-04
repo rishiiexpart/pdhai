@@ -9,7 +9,7 @@ import { TEXT_MODELS, VISION_MODELS } from "./openrouter-config";
  * `<ID>_TEXT_MODELS` (comma separated) without touching code.
  */
 
-export type ProviderId = "groq" | "gemini" | "huggingface" | "openrouter";
+export type ProviderId = "groq" | "gemini" | "huggingface" | "openrouter" | "openai";
 
 export type ProviderSpec = {
   id: ProviderId;
@@ -25,6 +25,7 @@ export type ProviderSpec = {
   numberedAliases?: string[];
   vision: readonly string[];
   text: readonly string[];
+  requiresExplicitPaidOptIn?: boolean;
 };
 
 export const PROVIDERS: readonly ProviderSpec[] = [
@@ -69,6 +70,17 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     keysEnv: "OPENROUTER_API_KEYS",
     vision: [...VISION_MODELS],
     text: [...TEXT_MODELS],
+  },
+  {
+    id: "openai",
+    label: "OpenAI",
+    baseUrl: "https://api.openai.com/v1",
+    keyEnv: "OPENAI_API_KEY",
+    keysEnv: "OPENAI_API_KEYS",
+    // No model is selected automatically; this paid provider is dormant by default.
+    vision: [],
+    text: [],
+    requiresExplicitPaidOptIn: true,
   },
 ];
 
@@ -151,6 +163,13 @@ export function readProviderKeys(env: EnvLike, spec: ProviderSpec): string[] {
   return providerKeySlots(env, spec).map((slot) => slot.key);
 }
 
+/** Paid providers are excluded unless both owner opt-ins are explicitly true. */
+export function providerEnabled(env: EnvLike, spec: ProviderSpec): boolean {
+  if (!spec.requiresExplicitPaidOptIn) return true;
+  return readEnvValue(env, "OPENAI_ENABLED")?.toLowerCase() === "true" &&
+    readEnvValue(env, "ALLOW_PAID_API")?.toLowerCase() === "true";
+}
+
 export function providerSpec(id: ProviderId): ProviderSpec | undefined {
   return PROVIDERS.find((spec) => spec.id === id);
 }
@@ -179,6 +198,7 @@ export function planCandidates(env: EnvLike, hasImages: boolean): RotationCandid
   const out: RotationCandidate[] = [];
 
   for (const spec of PROVIDERS) {
+    if (!providerEnabled(env, spec)) continue;
     const keys = readProviderKeys(env, spec);
     if (!keys.length) continue;
     const models = modelsFor(env, spec, kind);
@@ -202,7 +222,7 @@ export function planCandidates(env: EnvLike, hasImages: boolean): RotationCandid
 }
 
 export function configuredProviders(env: EnvLike): { id: ProviderId; label: string; keys: number }[] {
-  return PROVIDERS.map((spec) => ({
+  return PROVIDERS.filter((spec) => providerEnabled(env, spec)).map((spec) => ({
     id: spec.id,
     label: spec.label,
     keys: readProviderKeys(env, spec).length,
