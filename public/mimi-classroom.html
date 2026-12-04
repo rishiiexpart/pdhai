@@ -93,9 +93,11 @@ const colFor=a=>({20:C.orange,30:C.red,40:C.purple,45:C.green,50:C.blue,60:C.blu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
-function mkLayout(port){
-  return {port,W:960,H:540,bd:{x:20,y:16,w:700,h:420},floorY:480,ms:.84,stand:810,
-    title:{x:50,y:64,fs:32},fs:22,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470,s:7.5,lab:18};
+function mkLayout(port,aspect=16/9){
+  /* Keep the 16:9 teaching composition, but widen its virtual world on short landscape screens. */
+  const W=960*Math.max(1,aspect/(16/9)), sx=W/960;
+  return {port,aspect,W,H:540,bd:{x:20,y:16,w:700*sx,h:420},floorY:480,ms:.84,stand:810*sx,
+    title:{x:50,y:64,fs:32},fs:22,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470*sx,s:7.5,lab:18};
 }
 let LY=null,K=1;
 const cv=$("#c"),cx=cv.getContext("2d");
@@ -152,7 +154,7 @@ function cacheBoardMetrics(){
   Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
   cx.font=LY.fs+"px "+HAND;
   let cursor=LY.lines[0]?.y||140;
-  Wd.lines.forEach(l=>{l.wrapped=wrapText(cx,l.t,580);l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28,w:cx.measureText(text).width}));l.y=cursor;l.w=Math.max(1,...l.rows.map(row=>row.w));cursor+=l.rows.length*28+12;});
+  Wd.lines.forEach(l=>{l.wrapped=wrapText(cx,l.t,Math.max(260,LY.bd.w-100));l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28,w:cx.measureText(text).width}));l.y=cursor;l.w=Math.max(1,...l.rows.map(row=>row.w));cursor+=l.rows.length*28+12;});
 }
 function loadScene(n,mode){
   S.sc=n; const sc=SL[n];
@@ -611,9 +613,14 @@ function frame(nowMs){
 /* ---------- sizing ---------- */
 function resize(){
   const stage=$("#stagewrap"), w=Math.max(280,stage.clientWidth), port=w<620;
-  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length){relayLines();cacheBoardMetrics();} M.x=M.tx=LY.W*(port?.86:.88); }
   const embedded=document.body.classList.contains("embedded");
-  const h=embedded?Math.max(1,stage.clientHeight):w*LY.H/LY.W;
+  const h=embedded?Math.max(1,stage.clientHeight):w*540/960;
+  const aspect=w/h;
+  if(!LY||LY.port!==port||Math.abs((LY.aspect||16/9)-aspect)>.025){
+    LY=mkLayout(port,aspect);
+    if(Wd.lines.length){relayLines();cacheBoardMetrics();}
+    M.x=M.tx=LY.W*(port?.86:.88);
+  }
   const dpr=Math.min(1.5,window.devicePixelRatio||1), scale=Math.min(w/LY.W,h/LY.H);
   const ox=(w-LY.W*scale)/2, oy=(h-LY.H*scale)/2;
   cv.style.width=w+"px"; cv.style.height=h+"px";
