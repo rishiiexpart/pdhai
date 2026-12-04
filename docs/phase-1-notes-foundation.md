@@ -39,3 +39,14 @@ Generation queue, model calls, admin review UI, approval/publish endpoints, PDF 
 - Cookie flags and exact-origin enforcement.
 
 Run `npm test -- src/lib/notes/schema.test.ts src/lib/owner/notes-session.server.test.ts` and `npm run build` in the project environment before deployment.
+
+
+## Shared database integration added (code only)
+- GET `/api/public/chapter-notes` reads only published rows from `public.chapter_notes`; it returns no draft/review content.
+- The chapter Notes reader checks the shared published version first, then falls back to IndexedDB, then the bundled Rotational Motion pilot.
+- POST `/api/owner/notes/save-draft` requires the existing signed owner session and exact same-origin request. It validates metadata/content with the strict Zod schemas and inserts a new `needs_review` version; it never overwrites a published version.
+- POST `/api/owner/notes/publish` requires the owner session and exact same-origin request. It only publishes a row already in `needs_review`, and sets both review and publication timestamps.
+- These endpoints use the existing server-only Supabase admin client. The service-role key is never sent to browser code.
+
+## Deployment gate — not completed by GitHub commits
+The SQL migration still must be applied to the connected Supabase project. Verify that `chapter_notes` and `notes_batches` exist and the RLS/policy/grants match the migration before considering the shared flow live. Also confirm the deployment has `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OWNER_PIN`, and `OWNER_SESSION_SECRET` server-side. Do not merge/deploy until build and endpoint tests pass.
