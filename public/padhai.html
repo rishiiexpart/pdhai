@@ -1743,7 +1743,15 @@
             el('span', 'material-desc', item.desc),
             el('span', 'material-status', item.status)
           );
-          if (item.title === 'Chapter Notes') card.onclick = () => window.PadhAINotes?.open(S.ch, S.sub.name, S.exam || 'JEE Main', main, () => render());
+          if (item.title === 'Chapter Notes') card.onclick = () => {
+            const examName = S.exam === 'jee' ? 'JEE Main' : S.exam === 'neet' ? 'NEET' : 'Board';
+            window.PadhAINotes?.open(S.ch, S.sub.name, examName, main, () => render(), {
+              board: S.board ? String(S.board).toUpperCase() : null,
+              classLevel: S.cls ? String(S.cls) : null,
+              stream: S.stream || null,
+              language: S.lang === 'hi' ? 'hinglish' : 'english'
+            });
+          };
           else if (item.ready) card.onclick = () => { S.view = 'chaptertest'; render(); };
           materialGrid.appendChild(card);
         });
