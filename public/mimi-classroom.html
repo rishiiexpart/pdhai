@@ -41,6 +41,10 @@ h1{margin:0;font:400 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:.01
 .sp{flex:1}
 .foot{margin:0;font-size:13px;color:var(--muted);max-width:72ch}
 @media (max-width:640px){.sp{display:none}.cap p{font-size:15px}}
+body.embedded{padding:0;background:#CFE8E2}
+body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
+body.embedded .wrap{max-width:none;gap:0}
+body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
 </style>
 
 <div class="wrap">
@@ -546,6 +550,7 @@ window.addEventListener("message", event => {
   if (event.source !== window.parent || !event.data || event.data.type !== "PADHAI_SMARTLEARN") return;
   const data = event.data;
   if (data.action === "render") {
+    document.body.classList.add("embedded");
     S.run++; stopSpeech(); S.voice = false; S.playing = false; S.paused = true;
     const lines = (Array.isArray(data.lines) ? data.lines : []).slice(0, 3).map((t, i) => ({ t: String(t || ""), c: [C.blue, C.green, C.coral][i] }));
     SL[0] = { title: String(data.title || "Mimi Classroom"), lines, init: [], say: [] };
