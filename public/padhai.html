@@ -596,7 +596,12 @@
 
     const STUDENT_PROFILE_KEY = 'padhai-student-profile-v1';
     const EXAM_PROGRESS_KEY = 'padhai-exam-progress-v1';
-    const storedProfile = lsGet(STUDENT_PROFILE_KEY, null);
+    const rawStudentProfile = lsGet(STUDENT_PROFILE_KEY, null);
+    const storedProfile = rawStudentProfile && (
+      ['jee', 'neet'].includes(rawStudentProfile.exam) ||
+      (rawStudentProfile.exam === 'board' && ['asseb', 'cbse'].includes(rawStudentProfile.board) &&
+        [11, 12].includes(Number(rawStudentProfile.cls)) && ['Science', 'Commerce', 'Arts'].includes(rawStudentProfile.stream))
+    ) ? rawStudentProfile : null;
     function examScope(profile) {
       if (!profile) return '';
       return profile.exam === 'board' ? ['board', profile.board, profile.cls, profile.stream].join(':') : profile.exam;
@@ -1252,7 +1257,7 @@
         b.onclick = () => { S.view = 'home'; render(); };
         left.appendChild(b);
       } else if (S.view.startsWith('profile')) {
-        const b = el('button', 'brand', 'PadhAI'); b.type = 'button'; b.onclick = () => { S.view = S.profile ? 'home' : 'profile'; render(); }; left.appendChild(b);
+        const b = el('button', 'back', '← Back'); b.type = 'button'; b.onclick = goBack; left.appendChild(b);
       } else {
         const b = el('button', 'back', '← Back');
         b.type = 'button';
@@ -1577,9 +1582,10 @@
       if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){sheet.hidden=true;sheet.removeEventListener('transitionend',finish);}
     }
 
-    function allChapters() { return activeExamSubjects().flatMap(sb => sb.chapters); }
+    function chapterProgressKey(ch, subject = S.sub?.name || '') { return subject + '::' + ch; }
+    function allChapters() { return activeExamSubjects().flatMap(sb => sb.chapters.map(ch => chapterProgressKey(ch, sb.name))); }
     function subjectStats() {
-      return activeExamSubjects().map(sb => ({ name: sb.name, total: sb.chapters.length, done: sb.chapters.filter(ch => S.prog.doneCh.includes(ch)).length }));
+      return activeExamSubjects().map(sb => ({ name: sb.name, total: sb.chapters.length, done: sb.chapters.filter(ch => S.prog.doneCh.includes(chapterProgressKey(ch, sb.name))).length }));
     }
     function closeAnalysis() { $('#anSheet').hidden = true; $('#anBack').hidden = true; }
     function openAnalysis() {
@@ -1640,12 +1646,12 @@
         const selectedName = S.exam === 'board' ? DB.boards[S.board].name + ' · Class ' + S.cls + ' · ' + S.stream : DB.exams[S.exam].name;
         main.appendChild(el('p', 'eyebrow', 'Student Dashboard · ' + selectedName));
         main.appendChild(el('h1', null, 'PadhAI Learning Hub'));
-        main.appendChild(el('p', 'lead', 'Board Education (ASSEB & CBSE), NEET, JEE aur Chapter-wise Tests.'));
+        main.appendChild(el('p', 'lead', 'Apne selected exam ke chapters, lessons aur tests ka progress ek jagah dekhein.'));
 
         const tot = allChapters().length;
         const pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
         const pc = el('button', 'prog-card'); pc.type = 'button';
-        pc.innerHTML = `<div class="prog-top"><span>${S.exam.toUpperCase()} Progress · ${pct}%</span><span>📊 View Analysis →</span></div><div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests</div>`;
+        pc.innerHTML = `<div class="prog-top"><span>${S.exam.toUpperCase()} Progress · ${pct}%</span><span>📊 View Analysis →</span></div><div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests · ${S.prog.dppOpened} DPP opens</div>`;
         pc.onclick = openAnalysis; main.appendChild(pc);
 
         const last = lsGet(lastStudyKey(), null);
@@ -1689,11 +1695,12 @@
       } else if (S.view === 'chapters') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, 'Chapter chuno'));
-        tiles(S.sub.chapters.map(ch => ({ t: ch, d: S.prog.doneCh.includes(ch) ? '✓ Studied' : '', fn: () => {
+        tiles(S.sub.chapters.map(ch => ({ t: ch, d: S.prog.doneCh.includes(chapterProgressKey(ch)) ? '✓ Studied' : '', fn: () => {
           S.ch = ch;
           S.topic = null;
           S.view = 'chapter';
-          if (!S.prog.doneCh.includes(ch)) { S.prog.doneCh.push(ch); saveProg(); }
+          const chapterKey = chapterProgressKey(ch);
+          if (!S.prog.doneCh.includes(chapterKey)) { S.prog.doneCh.push(chapterKey); saveProg(); }
           render();
         } })));
       } else if (S.view === 'chapter') {
