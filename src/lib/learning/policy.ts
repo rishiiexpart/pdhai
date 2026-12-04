@@ -23,7 +23,7 @@ export function validateTopic(value: unknown): TopicContext {
 }
 
 export function topicKey(c: TopicContext): string {
-  return JSON.stringify(["topic-v2", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
+  return JSON.stringify(["topic-v3", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
 }
 
 export function parseCompleteLesson(text: string): Slide[] {

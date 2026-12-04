@@ -371,7 +371,7 @@ function arrow(x1,y1,x2,y2,col,w){
   const an=Math.atan2(y2-y1,x2-x1); cx.beginPath(); cx.moveTo(x2,y2);
   cx.lineTo(x2-12*Math.cos(an-.45),y2-12*Math.sin(an-.45)); cx.lineTo(x2-12*Math.cos(an+.45),y2-12*Math.sin(an+.45)); cx.closePath(); cx.fill();
 }
-function drawGenericDiagram(type){
+function drawGenericDiagram(type,t){
   const b=LY.bd,x=b.x+b.w*.78,y=b.y+b.h*.66,w=Math.min(190,b.w*.25),h=Math.min(130,b.h*.32);
   cx.save();cx.lineCap="round";cx.lineJoin="round";
   if(type==="graph"||type==="projectile"){
@@ -380,14 +380,14 @@ function drawGenericDiagram(type){
     for(let i=0;i<=36;i++){const q=i/36,px=x-w*.38+q*w*.8,py=type==="projectile"?y+h*.32-Math.sin(q*Math.PI)*h*.72:y+h*.25-q*q*h*.65;i?cx.lineTo(px,py):cx.moveTo(px,py);}cx.stroke();
     if(type==="projectile"){cx.fillStyle=C.sun;cx.beginPath();cx.arc(x,y-h*.39,6,0,7);cx.fill();}
   }else if(type==="wave"){
-    cx.strokeStyle=C.blue;cx.lineWidth=4;cx.beginPath();for(let i=0;i<=48;i++){const q=i/48,px=x-w*.48+q*w*.96,py=y-Math.sin(q*Math.PI*4)*h*.3;i?cx.lineTo(px,py):cx.moveTo(px,py);}cx.stroke();
+    cx.strokeStyle=C.blue;cx.lineWidth=4;cx.beginPath();for(let i=0;i<=48;i++){const q=i/48,px=x-w*.48+q*w*.96,py=y-Math.sin(q*Math.PI*4-(t||0)*.004)*h*.3;i?cx.lineTo(px,py):cx.moveTo(px,py);}cx.stroke();
     cx.strokeStyle=C.red;cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(x-w*.25,y-h*.4);cx.lineTo(x-w*.25,y+h*.4);cx.moveTo(x+w*.25,y-h*.4);cx.lineTo(x+w*.25,y+h*.4);cx.stroke();cx.setLineDash([]);
   }else if(type==="circuit"){
     cx.strokeStyle=C.blue;cx.lineWidth=3;cx.strokeRect(x-w*.45,y-h*.28,w*.9,h*.56);
     cx.fillStyle="#fff";cx.fillRect(x-w*.12,y-h*.38,w*.24,h*.2);cx.strokeStyle=C.red;cx.strokeRect(x-w*.12,y-h*.38,w*.24,h*.2);
     cx.fillStyle=C.ink;cx.font="bold 15px "+BODYF;cx.textAlign="center";cx.fillText("R",x,y-h*.23);cx.fillStyle=C.green;cx.fillText("I →",x+w*.28,y+h*.08);
   }else if(type==="atom"){
-    cx.strokeStyle=C.purple;cx.lineWidth=2;for(let a=0;a<3;a++){cx.beginPath();cx.ellipse(x,y,w*.38,h*.25,a*Math.PI/3,0,Math.PI*2);cx.stroke();}
+    cx.strokeStyle=C.purple;cx.lineWidth=2;for(let a=0;a<3;a++){cx.beginPath();cx.ellipse(x,y,w*.38,h*.25,a*Math.PI/3+(t||0)*.00035,0,Math.PI*2);cx.stroke();}
     cx.fillStyle=C.red;cx.beginPath();cx.arc(x,y,7,0,7);cx.fill();cx.fillStyle=C.blue;cx.beginPath();cx.arc(x+w*.31,y-h*.1,5,0,7);cx.fill();
   }else if(type==="cell"){
     cx.fillStyle="#DDF4DF";cx.strokeStyle=C.green;cx.lineWidth=3;cx.beginPath();cx.ellipse(x,y,w*.44,h*.35,0,0,7);cx.fill();cx.stroke();
@@ -406,7 +406,7 @@ function drawGenericDiagram(type){
 }
 function drawDiagram(t){
   const type=String(SL[S.sc]?.visual||"projectile");
-  if(type!=="projectile"){drawGenericDiagram(type);return;}
+  if(type!=="projectile"){drawGenericDiagram(type,t);return;}
   const gy=LY.gy,ox=LY.ox,b=LY.bd,gx1=b.x+b.w-22;
   cx.strokeStyle=C.ink;cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(ox-70,gy);cx.lineTo(gx1,gy);cx.stroke();
   cx.lineWidth=2;for(let x=ox-60;x<gx1;x+=16){cx.beginPath();cx.moveTo(x,gy+3);cx.lineTo(x-8,gy+12);cx.stroke();}
@@ -577,7 +577,9 @@ window.addEventListener("message", event => {
     const allowed = ["projectile","graph","wave","circuit","atom","cell","timeline","geometry","concept"];
     const visual = allowed.includes(data.visual) ? data.visual : "concept";
     SL[0] = { title: String(data.title || "Mimi Classroom").slice(0, 80), lines, init: [], say: [], visual };
-    S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play"); M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+    S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play");
+    if (visual === "projectile") { Wd.vecT = now(); Wd.shots = [mkShot(50, now())]; }
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
   } else if (data.action === "point") {
     const index = Number.isInteger(data.index) ? data.index : 0;
     const activeLine = Wd.lines[index]; if (!activeLine) return;
