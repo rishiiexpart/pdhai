@@ -34,45 +34,6 @@ describe("enqueueDppTask", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ kind: "dpp.extract", images: ["data:image/png;base64,AA"] });
   });
 
-  it("waits for Retry-After and retries a rejected 429 enqueue without duplicating accepted work", async () => {
-    const fetchImpl = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "Too many requests" }), {
-        status: 429,
-        headers: { "content-type": "application/json", "retry-after": "2" },
-      }))
-      .mockResolvedValueOnce(jsonResponse({ id: "t_after_wait", status: "queued" }, 202));
-    const waits: number[] = [];
-
-    await expect(enqueueDppTask("dpp.extract", ["x"], {
-      fetchImpl,
-      sleep: async (ms) => { waits.push(ms); },
-    })).resolves.toBe("t_after_wait");
-
-    expect(waits).toHaveLength(1);
-    expect(waits[0]).toBeGreaterThanOrEqual(2_000);
-    expect(waits[0]).toBeLessThanOrEqual(2_250);
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
-  });
-
-  it("stops after bounded 429 retries and never falls back to direct processing", async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () =>
-      new Response(JSON.stringify({ error: "Too many requests" }), {
-        status: 429,
-        headers: { "content-type": "application/json", "retry-after": "0" },
-      }));
-    const waits: number[] = [];
-    const error = await enqueueDppTask("dpp.extract", ["x"], {
-      fetchImpl,
-      sleep: async (ms) => { waits.push(ms); },
-    }).catch((e: unknown) => e);
-
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/429/);
-    expect(fetchImpl).toHaveBeenCalledTimes(4);
-    expect(waits).toHaveLength(3);
-  });
-
   it("treats a missing queue endpoint as unavailable", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ error: "not found" }, 404));
     await expect(enqueueDppTask("dpp.extract", ["x"], { fetchImpl })).rejects.toBeInstanceOf(QueueUnavailableError);

@@ -36,10 +36,9 @@ export type QueueClientOptions = {
   fetchImpl?: typeof fetch;
   /** Delay between status checks. */
   intervalMs?: number;
-  /** Injectable wait used by enqueue backoff tests. */
-  sleep?: (ms: number) => Promise<void>;
   /** Stop waiting after this long; the accepted background task is not cancelled. */
   timeoutMs?: number;
+  /** Injectable wait used by polling and enqueue backoff tests. */
   sleep?: (ms: number) => Promise<void>;
   onTick?: (snapshot: TaskSnapshot) => void;
   signal?: AbortSignal;
