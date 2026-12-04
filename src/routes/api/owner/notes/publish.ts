@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { isSameOriginRequest, readCookie, verifyNotesAdminSession } from "@/lib/owner/notes-session.server";
 import type { EnvLike } from "@/lib/ai/providers";
 
@@ -17,6 +16,7 @@ export const Route = createFileRoute("/api/owner/notes/publish")({
       try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON." }, 400); }
       if (typeof body.noteId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.noteId)) return json({ ok: false, error: "Valid noteId required." }, 400);
       try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const now = new Date().toISOString();
         const { data, error } = await supabaseAdmin.from("chapter_notes")
           .update({ status: "published", reviewed_at: now, published_at: now, updated_at: now })
