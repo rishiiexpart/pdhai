@@ -81,6 +81,29 @@ describe("SmartLearn board mode", () => {
     expect(html).toContain("screen.orientation?.lock?.('landscape')");
   });
 
+  it("wraps long chalkboard points inside the board and targets the first wrapped line", () => {
+    const classroom = readFileSync("public/mimi-classroom.html", "utf8");
+    expect(classroom).toContain("function wrapText(ctx,text,maxWidth=580)");
+    expect(classroom).toContain("l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28");
+    expect(classroom).toContain("title:{x:50,y:64,fs:32},fs:22");
+  });
+
+  it("keeps the mobile iframe visible and stacks subtitle and classroom controls", () => {
+    expect(html).toContain("#slHost { width:100%; aspect-ratio:16/9; max-height:52vh;");
+    expect(html).toContain(".st-bottom-bar{display:flex;flex-direction:column");
+    expect(html).toContain(".st-sub{width:100%;min-height:42px;max-height:none;font-size:.82rem");
+    expect(html).toContain('id="stVoice"');
+    expect(html).toContain('id="stMode"');
+  });
+
+  it("uses a forward relaxed hand and a short pointer aimed at the board target", () => {
+    const classroom = readFileSync("public/mimi-classroom.html", "utf8");
+    expect(classroom).toContain("hf={x:22,y:-80};");
+    expect(classroom).toContain('hf={x:68,y:-130};tool="stick";toolLen=80;');
+    expect(classroom).toContain("dx=.5;dy=.866;");
+    expect(classroom).not.toContain("clamp(d-.85*108,30,300)");
+  });
+
   it("never injects a bare <script> tag that would break the page tests", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });
