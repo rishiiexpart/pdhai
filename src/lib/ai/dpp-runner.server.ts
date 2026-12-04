@@ -32,6 +32,8 @@ export type SolveOutcome = { solutions: SolutionItem[]; provider: ProviderInfo }
  */
 export function rishiProviderEnv(source: EnvLike): EnvLike {
   const mapped: EnvLike = {};
+  // The offline demo flag is not a credential, so it passes through unchanged.
+  if (source["DPP_OFFLINE_STUB"]) mapped["DPP_OFFLINE_STUB"] = source["DPP_OFFLINE_STUB"];
   const supported = ["GROQ_", "GEMINI_", "HUGGINGFACE_", "OPENROUTER_"];
   for (const [name, value] of Object.entries(source)) {
     if (!name.startsWith("RISHI_") || !value?.trim()) continue;
@@ -169,7 +171,7 @@ function isCompleteSolutionSet(
   if (!solutions || solutions.length !== expected) return false;
   return solutions.every((item, index) =>
     item.i === index &&
-    item.questionText.trim().length >= 8 &&
+    (item.questionText ?? "").trim().length >= 8 &&
     item.ownSolution.trim().length >= 100 &&
     [1, 2, 3, 4].every((step) => new RegExp(`Step\\s*${step}\\b`, "i").test(item.ownSolution)) &&
     item.cn.trim().length >= 8 &&

@@ -226,9 +226,6 @@
     .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
     @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
     #slHost:empty, .st-slide:not(.sl-on) #slHost, .st-slide.sl-on #stBody { display:none; }
-    #slHost { width:100%; min-height:300px; overflow:hidden; border-radius:12px; }
-    #slHost canvas { display:block; max-width:100%; margin:0 auto; }
-    @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     .hd-left { display:flex; gap:6px; align-items:center; }
@@ -381,7 +378,7 @@
     <div class="st-slide" id="stSlide">
       <span class="badge" id="stCount"></span>
       <h2 id="stTitle">Mimi is preparing the lesson…</h2>
-      <div id="slHost" aria-label="Mimi animated SmartLearn classroom"></div>
+      <div id="slHost"></div>
       <p id="stBody"></p>
     </div>
     <div class="st-sub" id="stSpeech">Mimi: "One second, preparing the lesson…"</div>
@@ -399,7 +396,7 @@
       <button class="pill" id="stPlay" type="button">⏸ Pause</button>
       <button class="pill" id="stReplay" type="button">↺ Replay</button>
       <button class="pill" id="stSpeed" type="button">1x</button>
-      <button class="pill" id="stMode" type="button">🎬 Visual</button>
+      <button class="pill" id="stMode" type="button">✨ SmartLearn</button>
     </div>
     <button class="pill" id="stAsk" type="button">💬 Doubt</button>
     <button class="pill" id="stReset" type="button">↻ Re-explain</button>
@@ -1262,7 +1259,7 @@
     function stControls() {
       $('#stPrev').disabled = ST.busy || ST.i === 0;
       $('#stNext').disabled = ST.busy || !ST.slides.length;
-      $('#stNext').textContent = ST.i === ST.slides.length - 1 ? '✓ Topics' : 'Agla →';
+      $('#stNext').textContent = ST.i === ST.slides.length - 1 ? '✓ Topics' : 'Next →';
       $('#stAsk').disabled = ST.busy || !ST.slides.length;
       $('#stReset').disabled = ST.busy || !ST.slides.length;
       $('#stRetry').hidden = true;
@@ -1280,12 +1277,7 @@
     // ---- SmartLearn adapter (classroom code lives in /mimi-classroom.js; keep this block small) ----
     const SL = { state: 'idle', promise: null };
     function slActive() { return ST.mode === 'smartlearn' && SL.state === 'ready' && !!window.MimiClassroom; }
-    function slOff() {
-      SL.state = 'failed'; $('#stSlide')?.classList.remove('sl-on');
-      ST.mode = 'visual'; ST.visual = true; lsSet('padhai-board-mode-v2', 'visual');
-      $('#stBody')?.classList.add('visual'); if ($('#stMode')) $('#stMode').textContent = '🎬 Visual';
-      try { window.MimiClassroom?.destroy?.(); } catch (_) {}
-    }
+    function slOff() { SL.state = 'failed'; $('#stSlide')?.classList.remove('sl-on'); try { window.MimiClassroom?.destroy?.(); } catch (_) {} }
     function slCall(fn, ...args) { if (!slActive()) return; try { window.MimiClassroom[fn]?.(...args); } catch (_) { slOff(); } }
     function slSync() {
       const lines = [...document.querySelectorAll('#stBody .bd-line')].map(l => l.textContent);
@@ -1736,6 +1728,7 @@
       ST.visual = ST.mode === 'visual';
       lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
       $('#stBody').classList.toggle('visual', ST.visual);
+      lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
       if (ST.mode === 'visual') { $('#stSlide').classList.remove('sl-on'); try { window.MimiClassroom?.pause?.(); } catch (_) {} return; }
       if (SL.state === 'ready') { $('#stSlide').classList.add('sl-on'); slSync(); } else if (ST.slides.length) slLoad();
     };
@@ -1970,7 +1963,7 @@
       const lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
       const voice = getMimiSpeechVoice(lang);
       // Queue sentence-sized pieces so the system voice has natural breathing pauses.
-      const parts = clean.match(/[^.!?।]+[.!?।]*/g) || [clean];
+      const parts = clean.match(/[^.!?\u0964]+[.!?\u0964]*/g) || [clean];
       const utterances = parts.map(part => part.trim()).filter(Boolean);
       if (btn) { btn.dataset.speaking = '1'; btn.textContent = '⏹ Stop'; }
       utterances.forEach((part, index) => {
