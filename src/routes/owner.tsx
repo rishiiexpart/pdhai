@@ -52,6 +52,11 @@ function OwnerPage() {
   const [drafts, setDrafts] = useState<NotesDraft[]>([]);
   const [notesMessage, setNotesMessage] = useState("");
   const [notesBusy, setNotesBusy] = useState(false);
+  const [noteExam, setNoteExam] = useState("JEE Main");
+  const [noteClass, setNoteClass] = useState("12");
+  const [noteStream, setNoteStream] = useState("Science");
+  const [noteSubject, setNoteSubject] = useState("Physics");
+  const [noteChapter, setNoteChapter] = useState("");
 
   const load = useCallback(
     async (candidate: string, action?: "ping") => {
@@ -245,6 +250,33 @@ function OwnerPage() {
                   finally { setNotesBusy(false); }
                 }} className="rounded-lg border border-slate-700 px-3 py-2 text-xs hover:bg-slate-800 disabled:opacity-50">{notesBusy ? "Loading…" : "Refresh queue"}</button>
               </div>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input value={noteExam} onChange={(event) => setNoteExam(event.target.value)} placeholder="Exam / Board (e.g. JEE Main)" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <input value={noteClass} onChange={(event) => setNoteClass(event.target.value)} placeholder="Class (e.g. 12)" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <select value={noteStream} onChange={(event) => setNoteStream(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
+                  <option>Science</option><option>Arts</option><option>Commerce</option><option>General</option>
+                </select>
+                <input value={noteSubject} onChange={(event) => setNoteSubject(event.target.value)} placeholder="Subject" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <input value={noteChapter} onChange={(event) => setNoteChapter(event.target.value)} placeholder="Chapter name" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm sm:col-span-2" />
+              </div>
+              <button type="button" disabled={notesBusy || !noteSubject.trim() || !noteChapter.trim()} onClick={async () => {
+                setNotesBusy(true); setNotesMessage("Generating notes and validating content…");
+                try {
+                  const response = await fetch("/api/owner/notes/generate", {
+                    method: "POST", credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chapter: { exam: noteExam, board: null, classLevel: noteClass || null, stream: noteStream, subject: noteSubject, chapter: noteChapter, language: "english" } }),
+                  });
+                  const data = await response.json();
+                  if (!data.ok) throw new Error(data.error || "Generation failed.");
+                  setNotesMessage("Generated and saved " + noteChapter + " (v" + data.note.content_version + ") for review.");
+                  setNoteChapter("");
+                  const queueResponse = await fetch("/api/owner/notes/review-queue", { credentials: "same-origin" });
+                  const queueData = await queueResponse.json();
+                  if (queueData.ok) setDrafts(queueData.drafts as NotesDraft[]);
+                } catch (error) { setNotesMessage(error instanceof Error ? error.message : "Generation failed."); }
+                finally { setNotesBusy(false); }
+              }} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">{notesBusy ? "Please wait…" : "Generate chapter notes"}</button>
               {notesMessage ? <p className="mt-3 text-sm text-amber-300">{notesMessage}</p> : null}
               {drafts.length === 0 ? <p className="mt-3 text-sm text-slate-400">No notes waiting for review.</p> : (
                 <ul className="mt-3 space-y-3">
