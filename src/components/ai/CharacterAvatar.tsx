@@ -8,7 +8,7 @@ export function CharacterAvatar({ character, className, alt, ...props }: Charact
     <img
       src={isMimi ? "/images/mimi-avatar.jpg" : "/images/rishi-avatar.jpg"}
       alt={alt ?? (isMimi ? "Mimi, AI teacher" : "Rishi, DPP specialist")}
-      className={[className, "object-contain object-center rounded-xl"].filter(Boolean).join(" ")}
+      className={[className, "block aspect-square overflow-hidden rounded-full object-cover object-center"].filter(Boolean).join(" ")}
       loading="eager"
       decoding="async"
       {...props}
