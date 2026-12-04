@@ -571,13 +571,16 @@ function drawFx(t,dt){
 }
 
 /* ---------- main loop ---------- */
-let last=performance.now();
+let last=performance.now(), lastPaint=0, roomCache=null;
 function frame(nowMs){
-  const dt=Math.min(.033,Math.max(0,(nowMs-last)/1000)); last=nowMs; const t=nowMs/1000;
+  if(nowMs-lastPaint<32){ requestAnimationFrame(frame); return; }
+  const dt=Math.min(.05,Math.max(0,(nowMs-last)/1000)); last=nowMs; lastPaint=nowMs; const t=nowMs/1000;
   cx.setTransform(K,0,0,K,0,0); cx.textAlign="left";
   Wd.lines.forEach(l=>{ if(l.prog<l.tgt) l.prog=Math.min(l.tgt,l.prog+l.rate*dt); });
   updateMimi(dt,t);
-  drawRoom(); drawBoardContent(t); drawMimi(t); drawFx(t,dt); drawBubble(t);
+  if(roomCache) cx.drawImage(roomCache,0,0);
+  else drawRoom();
+  drawBoardContent(t); drawMimi(t); drawFx(t,dt); drawBubble(t);
   requestAnimationFrame(frame);
 }
 
@@ -585,15 +588,18 @@ function frame(nowMs){
 function resize(){
   const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
   if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.86:.88); }
-  const dpr=Math.min(2,window.devicePixelRatio||1), h=w*LY.H/LY.W;
+  const dpr=Math.min(1.5,window.devicePixelRatio||1), h=w*LY.H/LY.W;
   cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
+  cx.setTransform(K,0,0,K,0,0); cx.textAlign="left"; drawRoom();
+  roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
+  roomCache.getContext("2d").drawImage(cv,0,0);
 }
 LY=mkLayout(false); resize();
 loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
 setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
 window.addEventListener("resize",resize);
 if(window.ResizeObserver) new ResizeObserver(resize).observe($("#stagewrap"));
-if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').catch(()=>{});
+if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').then(()=>{ Wd.lines.forEach(l=>{cx.font=LY.fs+"px "+HAND;l.w=cx.measureText(l.t).width;}); }).catch(()=>{});
 
 /* PadhAI host bridge: exact uploaded classroom design, driven by live lesson data. */
 window.addEventListener("message", event => {
