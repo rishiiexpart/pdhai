@@ -139,13 +139,19 @@ function mkShot(ang,t0){
 }
 const shotPos=(s,tt)=>({x:LY.ox+s.ux*tt*LY.s,y:LY.gy-8-(s.uy*tt-.5*G*tt*tt)*LY.s});
 
+function cacheBoardMetrics(){
+  const title=SL[S.sc]?.title||"";
+  cx.font=LY.title.fs+"px "+HAND; const titleWidth=cx.measureText(title).width;
+  Wd.titleWidth=titleWidth;
+  Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
+  cx.font=LY.fs+"px "+HAND;
+  Wd.lines.forEach(l=>{l.w=cx.measureText(l.t).width;});
+}
 function loadScene(n,mode){
   S.sc=n; const sc=SL[n];
-  cx.font=LY.title.fs+"px "+HAND; const titleWidth=cx.measureText(sc.title).width;
-  Wd.titleWidth=titleWidth; Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
-  cx.font=LY.fs+"px "+HAND;
   Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[k].x,y:LY.lines[k].y,w:cx.measureText(l.t).width,prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
   Wd.shots=mode==="rest"?sc.init.map(a=>mkShot(a,-100)):[];
+  cacheBoardMetrics();
   Wd.puffs=[]; Wd.sparks=[]; Wd.tick=null; Wd.vecT=mode==="rest"&&n===0?-50:-99;
   CN.a=CN.t=sc.init.length?sc.init[sc.init.length-1]:45;
   $("#prev").disabled=n===0; $("#next").disabled=n===SL.length-1;
@@ -592,14 +598,15 @@ function frame(nowMs){
   updateMimi(dt,t);
   if(roomCache)cx.drawImage(roomCache,0,0);else drawRoom();
   drawBoardContent(t);drawMimi(t);drawFx(t,dt);drawBubble(t);
-  if(isSceneActive()||idleFrames<15){idleFrames++;rafId=requestAnimationFrame(frame);}
+  if(isSceneActive()){idleFrames=0;rafId=requestAnimationFrame(frame);}
+  else if(++idleFrames<15){rafId=requestAnimationFrame(frame);}
 }
 
 
 /* ---------- sizing ---------- */
 function resize(){
   const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
-  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.86:.88); }
+  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length){relayLines();cacheBoardMetrics();} M.x=M.tx=LY.W*(port?.86:.88); }
   const dpr=Math.min(1.25,window.devicePixelRatio||1), h=w*LY.H/LY.W;
   cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
   cx.setTransform(K,0,0,K,0,0); cx.textAlign="left"; drawRoom();
