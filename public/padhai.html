@@ -226,9 +226,9 @@
     .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
     @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
     #slHost:empty, .st-slide:not(.sl-on) #slHost, .st-slide.sl-on #stBody { display:none; }
-    #slHost { width:100%; min-height:300px; overflow:hidden; border-radius:12px; }
-    #slHost iframe { display:block;width:100%;height:820px;border:0;border-radius:12px;background:#DDF0EB; }
-    @media (max-width:640px) { #slHost iframe { height:980px; } }
+    #slHost { width:100%; min-height:300px; overflow:hidden; border-radius:12px; will-change:transform; transform:translateZ(0); }
+    #slHost iframe { display:block;width:100%;height:820px;border:0;border-radius:12px;background:#DDF0EB;will-change:transform;transform:translateZ(0); }
+    @media (max-width:640px) { #slHost iframe { height:clamp(520px,75vh,620px); } }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-controls-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
     .st-actions{display:flex;gap:7px;min-width:0}
@@ -1348,7 +1348,7 @@
         frame.src = '/mimi-classroom.html';
         frame.style.cssText = 'display:block;width:100%;height:clamp(580px,72vw,680px);border:0;border-radius:12px;background:#DDF0EB';
         frame.onload = () => {
-          SL.frame = frame; SL.ready = true; SL.state = 'ready'; $('#slHost').replaceChildren(frame);
+          SL.frame = frame; SL.ready = true; SL.state = 'ready';
           $('#stSlide').classList.add('sl-on'); slSync(); resolve(true);
         };
         frame.onerror = () => { slOff(); resolve(false); };
