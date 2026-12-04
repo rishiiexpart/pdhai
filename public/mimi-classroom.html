@@ -94,10 +94,11 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port,aspect=16/9){
-  /* Keep the 16:9 teaching composition, but widen its virtual world on short landscape screens. */
+  /* Use the landscape viewport efficiently: larger board, tight margins,
+     and Mimi standing fully outside the board on its right side. */
   const W=960*Math.max(1,aspect/(16/9)), sx=W/960;
-  return {port,aspect,W,H:540,bd:{x:20,y:16,w:700*sx,h:420},floorY:480,ms:.84,stand:810*sx,
-    title:{x:50,y:64,fs:32},fs:22,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470*sx,s:7.5,lab:18};
+  return {port,aspect,W,H:540,bd:{x:12,y:8,w:760*sx,h:455},floorY:500,ms:.84,stand:850*sx,
+    title:{x:40,y:58,fs:33},fs:22,lines:[{x:50,y:132},{x:50,y:195},{x:50,y:258}],gy:390,ox:500*sx,s:7.5,lab:18};
 }
 let LY=null,K=1;
 const cv=$("#c"),cx=cv.getContext("2d");
