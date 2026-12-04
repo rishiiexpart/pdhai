@@ -241,6 +241,7 @@ $("#speed").onclick=()=>{ S.speed=SPD[(SPD.indexOf(S.speed)+1)%SPD.length]; $("#
 /* ---------- targets ---------- */
 function targetWorld(id){
   if(!id) return null;
+  if(id.startsWith("line:")) { const l=Wd.lines[Number(id.slice(5))]; if(l) return {x:l.x+Math.min(l.w*l.prog,l.w*.72),y:l.y-12}; }
   if(id==="cannon") return {x:LY.ox-34,y:LY.gy-16};
   if(id==="arc"){ const s=Wd.shots[Wd.shots.length-1]; if(!s) return {x:LY.ox+150,y:LY.gy-120};
     return {x:LY.ox+s.R/2*LY.s,y:LY.gy-8-s.H*LY.s-10}; }
