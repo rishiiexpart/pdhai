@@ -17,6 +17,7 @@ Create complete, accurate, student-friendly chapter notes as STRICT JSON matchin
 "sections":[{"heading":"...","explanation":"...","keyPoints":["..."]}],
 "formulas":[{"name":"...","expression":"LaTeX...","explanation":"...","units":"..."}],
 "diagrams":[{"title":"...","description":"...","labels":["..."]}],
+"graphs":[{"title":"...","description":"...","xAxisLabel":"time","yAxisLabel":"value","points":[{"x":0,"y":0},{"x":1,"y":1}]}],
 "examples":[{"title":"...","question":"...","steps":["..."],"answer":"...","examTip":"..."}],
 "examTricks":["..."], "commonMistakes":["..."], "quickRevision":["..."]
 }
@@ -26,7 +27,7 @@ Requirements:
 - Arts/Humanities: prioritize key theories, thinkers, chronology where relevant, definitions, cause-effect, comparisons, case examples and text mind-map descriptions.
 - Commerce: prioritize concepts, accounting/business/economics principles, journal/formula formats where relevant, worked examples, comparisons and exam traps.
 - Use 6-10 substantial sections, not a one-page summary. Aim for comprehensive multi-page study notes.
-- Diagrams are declarative descriptions only; never output HTML, SVG, code, or image URLs.
+- Diagrams and graphs are declarative data only; never output HTML, SVG, code, or image URLs. For graphs provide meaningful numeric sample points and correctly labelled axes; do not invent measured data—label conceptual curves as illustrative.
 - Never invent exam frequency or PYQ counts. Clearly label general exam relevance instead.
 - All factual claims must be careful and internally consistent. If uncertain, qualify instead of inventing.
 - Return JSON only, with no Markdown fences or extra text.`;
