@@ -31,6 +31,7 @@
     }
     button, select, textarea, input { font:inherit; color:inherit; }
     button { cursor:pointer; touch-action:manipulation; }
+    .profile-note{color:var(--muted);font-size:.85rem;text-align:center;margin:18px auto;max-width:560px}
     .col { max-width:760px; margin:0 auto; position:relative; z-index:1; }
 
     .hd {
@@ -593,18 +594,41 @@
       }
     };
 
+    const STUDENT_PROFILE_KEY = 'padhai-student-profile-v1';
+    const EXAM_PROGRESS_KEY = 'padhai-exam-progress-v1';
+    const storedProfile = lsGet(STUDENT_PROFILE_KEY, null);
+    function examScope(profile) {
+      if (!profile) return '';
+      return profile.exam === 'board' ? ['board', profile.board, profile.cls, profile.stream].join(':') : profile.exam;
+    }
+    function emptyProgress() {
+      return { tests: 0, correct: 0, totalQ: 0, doneCh: [], lessonsStarted: [], lessonsCompleted: [], dppOpened: 0, notesViewed: 0, testHistory: [] };
+    }
+    function loadExamProgress(profile) {
+      const all = lsGet(EXAM_PROGRESS_KEY, {});
+      const saved = profile ? all[examScope(profile)] : null;
+      return { ...emptyProgress(), ...(saved && typeof saved === 'object' ? saved : {}) };
+    }
+    function activeExamSubjects() {
+      if (!S.profile) return [];
+      if (S.exam === 'board') return DB.boards[S.board]?.classes[S.cls]?.[S.stream] || [];
+      return DB.exams[S.exam]?.subjects || [];
+    }
+    function saveStudentProfile(profile) {
+      S.profile = profile; S.exam = profile.exam; S.board = profile.board || null;
+      S.cls = profile.cls || null; S.stream = profile.stream || null;
+      S.sub = null; S.ch = null; S.topic = null; S.prog = loadExamProgress(profile);
+      lsSet(STUDENT_PROFILE_KEY, profile); S.view = 'home'; render();
+    }
+    function selectExam(exam, board = null, cls = null, stream = null) {
+      saveStudentProfile({ exam, board, cls, stream, updatedAt: new Date().toISOString() });
+    }
     const S = {
-      view: 'home',
-      exam: null,
-      board: null,
-      cls: null,
-      stream: null,
-      sub: null,
-      ch: null,
-      topic: null,
-      lang: 'english',
-      theme: 'dark',
-      prog: JSON.parse(localStorage.getItem('padhai-prog-v1') || '{"tests":0,"correct":0,"totalQ":0,"doneCh":[]}')
+      view: storedProfile ? 'home' : 'profile', profile: storedProfile,
+      exam: storedProfile?.exam || null, board: storedProfile?.board || null,
+      cls: storedProfile?.cls || null, stream: storedProfile?.stream || null,
+      sub: null, ch: null, topic: null, lang: 'english', theme: 'dark',
+      prog: loadExamProgress(storedProfile)
     };
     try { const th = localStorage.getItem('padhai-theme'); if (th === 'light' || th === 'dark') S.theme = th; } catch (_) {}
     function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }
@@ -1134,11 +1158,21 @@
     ];
 
     function saveProg() {
-      try { localStorage.setItem('padhai-prog-v1', JSON.stringify(S.prog)); } catch (_) {}
+      if (!S.profile) return;
+      const all = lsGet(EXAM_PROGRESS_KEY, {});
+      all[examScope(S.profile)] = S.prog; lsSet(EXAM_PROGRESS_KEY, all);
+    }
+    function lastStudyKey() { return 'padhai-last:' + examScope(S.profile); }
+    function markTopicProgress(topic, completed = false) {
+      if (!S.profile) return;
+      const key = [S.sub?.name || '', S.ch || '', topic].join('::');
+      const field = completed ? 'lessonsCompleted' : 'lessonsStarted';
+      if (!S.prog[field].includes(key)) S.prog[field].push(key);
+      saveProg();
     }
 
     function getChapterQuestions(chName, subName) {
-      const bank = PYQ_BANK.filter(x => x.ch.toLowerCase() === chName.toLowerCase() || x.sub.toLowerCase() === subName.toLowerCase());
+      const bank = PYQ_BANK.filter(x => x.ch.toLowerCase() === chName.toLowerCase() && x.sub.toLowerCase() === subName.toLowerCase());
       if (bank.length >= 2) return bank;
       return [
         {
@@ -1196,7 +1230,8 @@
     }
 
     function goBack() {
-      if (S.view === 'chaptertest') S.view = 'tests';
+      if (S.view === 'profileBoard' || S.view === 'profileClass' || S.view === 'profileStream') S.view = S.view === 'profileBoard' ? 'profile' : S.view === 'profileClass' ? 'profileBoard' : 'profileClass';
+      else if (S.view === 'chaptertest') S.view = 'tests';
       else if (S.view === 'chapter') S.view = 'chapters';
       else if (S.view === 'chapters') S.view = 'subjects';
       else if (S.view === 'subjects') S.view = S.exam === 'board' ? 'stream' : 'home';
@@ -1216,17 +1251,20 @@
         b.type = 'button';
         b.onclick = () => { S.view = 'home'; render(); };
         left.appendChild(b);
+      } else if (S.view.startsWith('profile')) {
+        const b = el('button', 'brand', 'PadhAI'); b.type = 'button'; b.onclick = () => { S.view = S.profile ? 'home' : 'profile'; render(); }; left.appendChild(b);
       } else {
         const b = el('button', 'back', '← Back');
         b.type = 'button';
         b.onclick = goBack;
         const h = el('button', 'back', '🏠 Home');
         h.type = 'button';
-        h.onclick = () => { S.view = 'home'; window.scrollTo(0, 0); render(); };
+        h.onclick = () => { S.view = S.profile ? 'home' : 'profile'; window.scrollTo(0, 0); render(); };
         left.append(b, h);
       }
 
       const right = el('div', 'controls');
+      if (S.profile) { const change = el('button', 'pill', 'Change exam'); change.type = 'button'; change.onclick = () => { S.view = 'profile'; render(); }; right.appendChild(change); }
       const lBtn = el('button', 'pill' + (S.lang === 'hinglish' ? ' on' : ''), S.lang === 'hinglish' ? 'Hinglish' : 'English');
       lBtn.type = 'button';
       lBtn.onclick = () => { S.lang = S.lang === 'english' ? 'hinglish' : 'english'; render(); };
@@ -1246,7 +1284,7 @@
     function tiles(items) {
       const g = el('div', 'tiles');
       items.forEach(it => {
-        const b = el('button', 'tile');
+        const b = el('button', S.view.startsWith('profile') ? 'tile profile-choice' : 'tile');
         b.type = 'button';
         b.innerHTML = `<b>${it.t}</b>${it.d ? `<small>${it.d}</small>` : ''}`;
         b.onclick = it.fn;
@@ -1490,7 +1528,8 @@
       ST.controller = new AbortController();
       const requestId = ++ST.requestId;
       ST.topic = topic; S.topic = topic; ST.slides = []; ST.i = 0; ST.busy = true;
-      lsSet('padhai-last', { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub.name, ch: S.ch, topic });
+      lsSet(lastStudyKey(), { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub.name, ch: S.ch, topic });
+      markTopicProgress(topic, false);
       bumpStreak();
       $('#stage').hidden = false; $('#stDoubt').hidden = true;
       $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
@@ -1500,7 +1539,7 @@
       try {
         const full = await loadTopicLesson(lessonContext(topic), personal, ST.controller.signal);
         if (requestId !== ST.requestId) return;
-        ST.slides = parseSlides(full); ST.busy = false; stShow();
+        ST.slides = parseSlides(full); ST.busy = false; markTopicProgress(topic, true); stShow();
       } catch (e) {
         if (requestId !== ST.requestId || e.name === 'AbortError') return;
         ST.busy = false; stControls(); $('#stRetry').hidden = false;
@@ -1538,18 +1577,9 @@
       if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){sheet.hidden=true;sheet.removeEventListener('transitionend',finish);}
     }
 
-    function allChapters() {
-      const set = new Set();
-      Object.values(DB.boards).forEach(bd => Object.values(bd.classes).forEach(c => Object.values(c).forEach(subs => subs.forEach(sb => sb.chapters.forEach(ch => set.add(ch))))));
-      Object.values(DB.exams).forEach(ex => ex.subjects.forEach(sb => sb.chapters.forEach(ch => set.add(ch))));
-      return [...set];
-    }
+    function allChapters() { return activeExamSubjects().flatMap(sb => sb.chapters); }
     function subjectStats() {
-      const m = {};
-      const add = sb => { m[sb.name] = m[sb.name] || new Set(); sb.chapters.forEach(ch => m[sb.name].add(ch)); };
-      Object.values(DB.boards).forEach(bd => Object.values(bd.classes).forEach(c => Object.values(c).forEach(subs => subs.forEach(add))));
-      Object.values(DB.exams).forEach(ex => ex.subjects.forEach(add));
-      return Object.entries(m).map(([name, set]) => { const all = [...set]; return { name, total: all.length, done: all.filter(ch => S.prog.doneCh.includes(ch)).length }; });
+      return activeExamSubjects().map(sb => ({ name: sb.name, total: sb.chapters.length, done: sb.chapters.filter(ch => S.prog.doneCh.includes(ch)).length }));
     }
     function closeAnalysis() { $('#anSheet').hidden = true; $('#anBack').hidden = true; }
     function openAnalysis() {
@@ -1559,7 +1589,7 @@
       const top = el('div', 'prog-top'); top.append(el('strong', null, '📊 Study Analysis'));
       const x = el('button', 'pill', '✕ Close'); x.type = 'button'; x.onclick = closeAnalysis; top.appendChild(x); sh.appendChild(top);
       const g = el('div', 'an-grid');
-      [[done, 'Chapters Studied'], [Math.max(0, tot - done), 'Chapters Pending'], [S.prog.tests, 'Tests Taken'], [acc + '%', 'Quiz Accuracy']].forEach(([n, l]) => {
+      [[done, 'Chapters Studied'], [Math.max(0, tot - done), 'Chapters Pending'], [S.prog.lessonsCompleted.length, 'Lessons Completed'], [S.prog.tests, 'Tests Taken'], [acc + '%', 'Quiz Accuracy']].forEach(([n, l]) => {
         const c = el('div', 'stat'); c.append(el('div', 'stat-n', String(n)), el('div', 'stat-l', l)); g.appendChild(c);
       });
       sh.appendChild(g); sh.appendChild(el('p', 'sec-t', 'Subject-wise'));
@@ -1575,7 +1605,7 @@
       S.exam = l.exam; S.board = l.board; S.cls = l.cls; S.stream = l.stream;
       const subs = l.exam === 'board' ? DB.boards[l.board]?.classes[l.cls]?.[l.stream] : DB.exams[l.exam]?.subjects;
       const sub = (subs || []).find(x => x.name === l.sub);
-      if (!sub) { lsSet('padhai-last', null); render(); return; }
+      if (!sub) { lsSet(lastStudyKey(), null); render(); return; }
       S.sub = sub; S.ch = l.ch; S.view = 'chapter'; render(); teachTopic(l.topic);
     }
 
@@ -1584,38 +1614,54 @@
       renderHeader();
       main.textContent = '';
 
-      if (S.view === 'home') {
-        main.appendChild(el('p', 'eyebrow', 'Student Dashboard · Class 11 & 12'));
+      if (S.view === 'profile') {
+        main.appendChild(el('p', 'eyebrow', 'Student Profile'));
+        main.appendChild(el('h1', null, 'Aap kis exam ki preparation kar rahe hain?'));
+        main.appendChild(el('p', 'lead', 'Ek exam select karein. Dashboard aur progress sirf isi exam ke liye rahega.'));
+        tiles([
+          { t: '⚡ JEE', d: 'Physics · Chemistry · Mathematics', fn: () => selectExam('jee') },
+          { t: '🩺 NEET', d: 'Physics · Chemistry · Biology', fn: () => selectExam('neet') },
+          { t: '🏫 Board', d: 'ASSEB ya CBSE · Class · Stream', fn: () => { S.view = 'profileBoard'; render(); } }
+        ]);
+        if (S.profile) main.appendChild(el('p', 'profile-note', 'Exam change karne par purane exam ka progress delete nahi hoga. Wapas select karne par wahi progress milega.'));
+      } else if (S.view === 'profileBoard') {
+        main.appendChild(el('p', 'eyebrow', 'Student Profile · Board'));
+        main.appendChild(el('h1', null, 'Apna board chuno'));
+        tiles(['asseb', 'cbse'].map(id => ({ t: id.toUpperCase(), d: DB.boards[id].name, fn: () => { S.board = id; S.view = 'profileClass'; render(); } })));
+      } else if (S.view === 'profileClass') {
+        main.appendChild(el('p', 'eyebrow', 'Student Profile · ' + DB.boards[S.board].name));
+        main.appendChild(el('h1', null, 'Class chuno'));
+        tiles([11, 12].map(cls => ({ t: 'Class ' + cls, fn: () => { S.cls = cls; S.view = 'profileStream'; render(); } })));
+      } else if (S.view === 'profileStream') {
+        main.appendChild(el('p', 'eyebrow', 'Student Profile · Class ' + S.cls));
+        main.appendChild(el('h1', null, 'Stream chuno'));
+        tiles(Object.keys(DB.boards[S.board].classes[S.cls]).map(stream => ({ t: stream, d: 'Board subjects aur chapters', fn: () => selectExam('board', S.board, S.cls, stream) })));
+      } else if (S.view === 'home') {
+        const selectedName = S.exam === 'board' ? DB.boards[S.board].name + ' · Class ' + S.cls + ' · ' + S.stream : DB.exams[S.exam].name;
+        main.appendChild(el('p', 'eyebrow', 'Student Dashboard · ' + selectedName));
         main.appendChild(el('h1', null, 'PadhAI Learning Hub'));
         main.appendChild(el('p', 'lead', 'Board Education (ASSEB & CBSE), NEET, JEE aur Chapter-wise Tests.'));
 
         const tot = allChapters().length;
         const pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
         const pc = el('button', 'prog-card'); pc.type = 'button';
-        pc.innerHTML = `<div class="prog-top"><span>Overall Progress · ${pct}%</span><span>📊 View Analysis →</span></div><div class="prog-bar"><i style="width:${pct}%"></i></div>`;
+        pc.innerHTML = `<div class="prog-top"><span>${S.exam.toUpperCase()} Progress · ${pct}%</span><span>📊 View Analysis →</span></div><div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests</div>`;
         pc.onclick = openAnalysis; main.appendChild(pc);
 
-        const last = lsGet('padhai-last', null);
+        const last = lsGet(lastStudyKey(), null);
         if (last && last.topic) {
           const r = el('button', 'resume'); r.type = 'button';
           const t = el('div'); t.append(el('small', null, 'Continue studying'), el('b', null, last.topic), el('small', null, `${last.sub} · ${last.ch}`));
           r.append(t, el('span', 'go', '▶ Continue')); r.onclick = () => resumeLast(last); main.appendChild(r);
         }
 
-        main.appendChild(el('p', 'sec-t', 'Exam tracks'));
-        const er = el('div', 'exam-row');
-        [
-          { ic: '🏫', t: 'Boards', d: 'ASSEB & CBSE', fn: () => { S.exam = 'board'; S.view = 'board'; render(); } },
-          { ic: '🩺', t: 'NEET', d: 'Phy · Chem · Bio', fn: () => { S.exam = 'neet'; S.view = 'subjects'; render(); } },
-          { ic: '⚡', t: 'JEE', d: 'Phy · Chem · Maths', fn: () => { S.exam = 'jee'; S.view = 'subjects'; render(); } }
-        ].forEach(c => { const b = el('button', 'exam-card'); b.type = 'button'; b.append(el('span', 'ic', c.ic), el('b', null, c.t), el('small', null, c.d)); b.onclick = c.fn; er.appendChild(b); });
-        main.appendChild(er);
+        const active = el('button', 'resume'); active.type = 'button'; active.append(el('div', null, '📚 ' + selectedName), el('span', 'go', 'Open →')); active.onclick = () => { S.view = 'subjects'; render(); }; main.appendChild(active);
 
         main.appendChild(el('p', 'sec-t', 'Practice tools'));
         const g = el('div', 'tool-row');
         [
           { t: '📝 Chapter Tests', d: 'Instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: '📑 Create DPP with Rishi', d: 'Rishi se accurate questions & solutions', fn: () => { window.location.href = '/create-dpp'; } }
+          { t: '📑 Create DPP with Rishi', d: 'Rishi se accurate questions & solutions', fn: () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; } }
         ].forEach(c => { const b = el('button', 'tool-card'); b.type = 'button'; b.append(el('b', null, c.t), el('small', null, c.d)); b.onclick = c.fn; g.appendChild(b); });
         main.appendChild(g);
         const ai = el('button', 'ai-banner'); ai.type = 'button';
@@ -1717,7 +1763,7 @@
                 } else {
                   ob.classList.add('bad');
                 }
-                if (answered === qs.length) S.prog.tests++;
+                if (answered === qs.length) { S.prog.tests++; S.prog.testHistory.push({ exam: examScope(S.profile), subject: S.sub.name, chapter: S.ch, score, total: qs.length, at: new Date().toISOString() }); }
                 saveProg();
                 const ex = el('div', 'row-sub');
                 ex.style.marginTop = '8px';
@@ -1732,12 +1778,7 @@
       } else if (S.view === 'tests') {
         main.appendChild(el('p', 'eyebrow', 'Practice & Assessment'));
         main.appendChild(el('h1', null, 'Chapter-wise Tests'));
-        const sampleChapters = [
-          { ch: 'Laws of Motion', sub: 'Physics' },
-          { ch: 'Current Electricity', sub: 'Physics' },
-          { ch: 'Cell: The Unit of Life', sub: 'Biology' },
-          { ch: 'Solutions', sub: 'Chemistry' }
-        ];
+        const sampleChapters = activeExamSubjects().flatMap(subject => subject.chapters.map(ch => ({ ch, sub: subject.name }))).slice(0, 8);
         sampleChapters.forEach(x => {
           const r = el('button', 'row');
           r.type = 'button';
