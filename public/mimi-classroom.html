@@ -210,12 +210,42 @@ function finish(){
   $("#play").textContent="Dobara samjhao";
   if(S.sc<SL.length-1){ const run=S.run; S.auto=setTimeout(()=>{ if(run===S.run&&!S.playing) startScene(S.sc+1); },1800); }
 }
+let hostQuiz=null;
+function openHostQuiz(data){
+  const question=String(data?.question||"").trim();
+  const options=Array.isArray(data?.options)?data.options.map(x=>String(x||"").trim()).filter(Boolean).slice(0,4):[];
+  const correctIndex=Number(data?.correctIndex);
+  if(!question||options.length!==4||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3) return;
+  hostQuiz={options,correctIndex,explanation:String(data.explanation||"").trim()};
+  $("#qt").textContent=question;
+  $("#qo").replaceChildren();
+  options.forEach((option,k)=>{
+    const b=document.createElement("button"); b.className="btn qopt"; b.type="button"; b.dataset.k=String(k); b.textContent=String.fromCharCode(65+k)+". "+option; $("#qo").appendChild(b);
+  });
+  $("#quiz").hidden=false;
+}
 function openQuiz(){
+  hostQuiz=null;
   $("#quiz").hidden=false;
   $("#qo").innerHTML=QZ.map((q,k)=>"<button class='btn qopt' type='button' data-k='"+k+"'>"+q.txt+"</button>").join("");
 }
 $("#qo").onclick=e=>{
-  const b=e.target.closest(".qopt"); if(!b||b.disabled) return; const q=QZ[+b.dataset.k];
+  const b=e.target.closest(".qopt"); if(!b||b.disabled) return;
+  if(hostQuiz){
+    const chosen=Number(b.dataset.k), correct=chosen===hostQuiz.correctIndex;
+    if(correct){
+      document.querySelectorAll(".qopt").forEach(x=>{x.disabled=true;if(x===b)x.classList.add("ok");});
+      M.act="cheer";M.tid=null;M.bubble="Shabash!";M.bubT=now();
+      const message="Bilkul sahi! "+hostQuiz.explanation;
+      setCap(message);speak(message);hostQuiz=null;
+    }else{
+      b.disabled=true;b.classList.add("bad");M.act="think";M.bubble="Ek aur try!";M.bubT=now();
+      const message="Abhi sahi nahi hua. Ek baar phir socho aur doosra option chuno.";
+      setCap(message);speak(message);
+    }
+    return;
+  }
+  const q=QZ[+b.dataset.k];
   document.querySelectorAll(".qopt").forEach(x=>x.disabled=true);
   stopSpeech(); const run=++S.run; S.playing=false; setBtn();
   Wd.shots=[]; M.act="fire"; M.tid="cannon"; M.bubble="Dekho!"; M.bubT=now(); Wd.tick=null;
@@ -579,6 +609,7 @@ window.addEventListener("message", event => {
     const allowed = ["projectile","graph","wave","circuit","atom","cell","timeline","geometry","concept"];
     const visual = allowed.includes(data.visual) ? data.visual : "concept";
     SL[0] = { title: String(data.title || "Mimi Classroom").slice(0, 80), lines, init: [], say: [], visual };
+    hostQuiz = null; $("#quiz").hidden = true;
     S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play");
     if (visual === "projectile") { Wd.vecT = now(); Wd.shots = [mkShot(50, now())]; }
     M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
@@ -586,6 +617,8 @@ window.addEventListener("message", event => {
     const index = Number.isInteger(data.index) ? data.index : 0;
     const activeLine = Wd.lines[index]; if (!activeLine) return;
     revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
+  } else if (data.action === "quiz") {
+    openHostQuiz(data);
   } else if (data.action === "pause") {
     S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn();
   } else if (data.action === "idle") {
