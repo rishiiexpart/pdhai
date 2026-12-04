@@ -42,7 +42,7 @@ h1{margin:0;font:400 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:.01
 .foot{margin:0;font-size:13px;color:var(--muted);max-width:72ch}
 @media (max-width:640px){.sp{display:none}.cap p{font-size:15px}}
 body.embedded{padding:0;background:#CFE8E2}
-body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
+body.embedded .top,body.embedded .cap,body.embedded .controls,body.embedded .foot{display:none}\nbody.embedded .quiz:not([hidden]){display:flex;position:absolute;left:12px;right:12px;bottom:12px;z-index:8;max-height:42%;overflow:auto;background:rgba(255,255,255,.96);border:2px solid #d6ddf2;border-radius:14px;box-shadow:0 8px 24px rgba(15,30,60,.18)}\nbody.embedded .stagewrap{position:relative}
 body.embedded .wrap{max-width:none;gap:0}
 body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
 body.embedded{padding:0;background:#CFE8E2}
@@ -83,8 +83,8 @@ body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
 <script>
 const $=s=>document.querySelector(s);
 const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-const C={ink:"#1B2236",wall:"#CFE8E2",wall2:"#BCDCD4",floor:"#D4B183",floor2:"#BF9966",board:"#FFFFFF",frame:"#8E9BA9",grid:"#E7EEF6",
-  blue:"#2D5BFF",red:"#E5383B",green:"#16A06A",orange:"#F08A24",purple:"#7B4DFF",coral:"#FF6F59",pants:"#27416E",skin:"#F6C9A3",hair:"#2B2030",sun:"#FFD24D",metal:"#3A4660"};
+const C={ink:"#F4F1E8",wall:"#F7F8FC",wall2:"#EEF1F8",floor:"#E6DFD1",floor2:"#D2C6B4",board:"#174B37",frame:"#8A4E24",grid:"#245A43",
+  blue:"#77B7FF",red:"#FF7777",green:"#8BE0A8",orange:"#F5B65B",purple:"#8B70FF",coral:"#FFD84D",pants:"#33245F",skin:"#F6C9A3",hair:"#FF70B7",sun:"#FFD84D",metal:"#5A351C"};
 const HAND='"Patrick Hand","Comic Sans MS","Segoe Print",cursive', BODYF='Nunito,system-ui,sans-serif';
 const U=20,G=10,SIM=1.6;
 const colFor=a=>({20:C.orange,30:C.red,40:C.purple,45:C.green,50:C.blue,60:C.blue}[a]||C.blue);
@@ -333,34 +333,36 @@ function drawRoom(){
   cx.fillStyle=C.floor; cx.fillRect(0,floorTop,LY.W,LY.H-floorTop);
   cx.strokeStyle=C.floor2; cx.lineWidth=3;
   for(let y=floorTop+26;y<LY.H;y+=34){ cx.beginPath(); cx.moveTo(0,y); cx.lineTo(LY.W,y); cx.stroke(); }
-  cx.strokeStyle=C.ink; cx.lineWidth=4; cx.beginPath(); cx.moveTo(0,floorTop); cx.lineTo(LY.W,floorTop); cx.stroke();
-  /* board */
-  cx.fillStyle="rgba(27,34,54,.18)"; rr(b.x-2,b.y+8,b.w+12,b.h+12,10); cx.fill();
-  cx.fillStyle=C.frame; rr(b.x-8,b.y-8,b.w+16,b.h+16,12); cx.fill();
-  cx.strokeStyle=C.ink; cx.lineWidth=3; cx.stroke();
-  cx.fillStyle=C.board; rr(b.x,b.y,b.w,b.h,6); cx.fill();
-  cx.save(); rr(b.x,b.y,b.w,b.h,6); cx.clip();
-  cx.strokeStyle=C.grid; cx.lineWidth=1;
-  for(let x=b.x+24;x<b.x+b.w;x+=24){ cx.beginPath(); cx.moveTo(x,b.y); cx.lineTo(x,b.y+b.h); cx.stroke(); }
-  for(let y=b.y+24;y<b.y+b.h;y+=24){ cx.beginPath(); cx.moveTo(b.x,y); cx.lineTo(b.x+b.w,y); cx.stroke(); }
+  cx.strokeStyle="#C6B69F"; cx.lineWidth=3; cx.beginPath(); cx.moveTo(0,floorTop); cx.lineTo(LY.W,floorTop); cx.stroke();
+  /* wide green chalkboard with a warm wooden frame */
+  cx.fillStyle="rgba(70,42,20,.16)"; rr(b.x-2,b.y+8,b.w+12,b.h+12,10); cx.fill();
+  cx.fillStyle=C.frame; rr(b.x-9,b.y-9,b.w+18,b.h+18,12); cx.fill();
+  cx.strokeStyle="#603719"; cx.lineWidth=3; cx.stroke();
+  cx.fillStyle=C.board; rr(b.x,b.y,b.w,b.h,5); cx.fill();
+  cx.save(); rr(b.x,b.y,b.w,b.h,5); cx.clip();
+  cx.fillStyle="rgba(255,255,255,.025)";
+  for(let y=b.y+22;y<b.y+b.h;y+=52) cx.fillRect(b.x,y,b.w,18);
+  cx.strokeStyle="rgba(225,240,220,.045)"; cx.lineWidth=1;
+  for(let y=b.y+12;y<b.y+b.h;y+=18){cx.beginPath();cx.moveTo(b.x,y);cx.lineTo(b.x+b.w,y);cx.stroke();}
   cx.restore();
-  /* marker tray */
+  cx.strokeStyle="#C78A42"; cx.lineWidth=3; cx.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8);
+  /* chalk tray */
   cx.fillStyle=C.frame; rr(b.x+b.w*.55,b.y+b.h+2,b.w*.4,9,4); cx.fill(); cx.stroke();
-  [[C.blue,0],[C.red,26],[C.green,52]].forEach(([c,o])=>{ cx.fillStyle=c; rr(b.x+b.w*.58+o,b.y+b.h-6,20,9,4); cx.fill(); cx.lineWidth=2; cx.stroke(); });
+  [[C.blue,0],[C.red,26],[C.green,52]].forEach(([c,o])=>{ cx.fillStyle=c; rr(b.x+b.w*.58+o,b.y+b.h-6,20,9,4); cx.lineWidth=2; cx.stroke(); });
 }
 function drawBoardContent(t){
   const T=LY.title;
-  cx.font=T.fs+"px "+HAND; cx.fillStyle=C.coral; cx.textBaseline="alphabetic";
+  cx.font=T.fs+"px "+HAND; cx.fillStyle="#FFD84D"; cx.textBaseline="alphabetic";
   cx.fillText(SL[S.sc].title,T.x,T.y);
   const w=cx.measureText(SL[S.sc].title).width;
-  cx.strokeStyle=C.red; cx.lineWidth=3.5; cx.lineCap="round"; cx.beginPath();
+  cx.strokeStyle="#FFD84D"; cx.lineWidth=3.5; cx.lineCap="round"; cx.beginPath();
   for(let x=0;x<=w;x+=6){ const yy=T.y+10+Math.sin(x*.22)*2.4; x?cx.lineTo(T.x+x,yy):cx.moveTo(T.x+x,yy); } cx.stroke();
   cx.font=LY.fs+"px "+HAND;
   Wd.lines.forEach(l=>{
     l.w=cx.measureText(l.t).width;
     if(l.prog<=0) return;
     cx.save(); cx.beginPath(); cx.rect(l.x-6,l.y-LY.fs-4,(l.w+12)*l.prog,LY.fs+22); cx.clip();
-    cx.fillStyle=l.c; cx.fillText(l.t,l.x,l.y); cx.restore();
+    cx.fillStyle=l.c||"#F4F1E8"; cx.fillText(l.t,l.x,l.y); cx.restore();
   });
   drawDiagram(t);
 }
@@ -462,25 +464,25 @@ function drawMimi(t){
     limb([hip.x,hip.y,L.ex,L.ey,L.hx,L.hy],18,C.pants);
     cx.fillStyle="#fff"; cx.strokeStyle=C.ink; cx.lineWidth=3.5; cx.beginPath(); cx.ellipse(L.hx+7,L.hy+3,15,7.5,0,0,7); cx.fill(); cx.stroke(); });
   /* cool student hoodie torso */
-  cx.fillStyle="#6C79D8"; cx.strokeStyle=C.ink; cx.lineWidth=4; cx.lineJoin="round";
-  cx.beginPath(); cx.moveTo(-22,-188+bob); cx.quadraticCurveTo(0,-200+bob,22,-188+bob); cx.lineTo(31,-84+bob*.4); cx.quadraticCurveTo(0,-75+bob*.4,-31,-84+bob*.4); cx.closePath(); cx.fill(); cx.stroke();
+  cx.fillStyle="#7654F7"; cx.strokeStyle="#3C2A75"; cx.lineWidth=4; cx.lineJoin="round";
+  cx.beginPath(); cx.moveTo(-23,-188+bob); cx.quadraticCurveTo(0,-202+bob,23,-188+bob); cx.lineTo(34,-84+bob*.4); cx.quadraticCurveTo(0,-76+bob*.4,-34,-84+bob*.4); cx.closePath(); cx.fill(); cx.stroke();
   /* hoodie pocket, seams and drawstrings */
-  cx.fillStyle="#8792EF"; rr(-16,-119+bob*.4,32,23,7); cx.fill(); cx.stroke();
+  cx.fillStyle="#FFF9FF"; cx.beginPath(); cx.moveTo(-13,-188+bob); cx.lineTo(0,-170+bob); cx.lineTo(13,-188+bob); cx.lineTo(7,-194+bob); cx.lineTo(0,-183+bob); cx.lineTo(-7,-194+bob); cx.closePath(); cx.fill();
   cx.strokeStyle="#E9E9FF"; cx.lineWidth=2.4; cx.beginPath(); cx.moveTo(-6,-180+bob); cx.lineTo(-8,-150+bob); cx.moveTo(6,-180+bob); cx.lineTo(8,-150+bob); cx.stroke();
   cx.fillStyle="#F7F7FF"; cx.beginPath(); cx.arc(-8,-148+bob,2.3,0,7); cx.arc(8,-148+bob,2.3,0,7); cx.fill();
   cx.fillStyle="#F6C9A3"; cx.fillRect(-5,-204+bob,10,14);
   /* both arms are drawn over the hoodie, so neither hand disappears behind the body */
   const SHb={x:SH.x,y:SH.y+bob*.5};
   const ab=ik(SHb.x,SHb.y,M.hb.x,M.hb.y,55,51,-1);
-  limb([SHb.x,SHb.y,ab.ex,ab.ey],17,"#8792EF"); limb([ab.ex,ab.ey,ab.hx,ab.hy],12,C.skin);
+  limb([SHb.x,SHb.y,ab.ex,ab.ey],17,"#FFF7FF"); limb([ab.ex,ab.ey,ab.hx,ab.hy],12,C.skin);
   cx.fillStyle=C.skin; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.arc(ab.hx,ab.hy,8,0,7); cx.fill(); cx.stroke();
   cx.strokeStyle=C.ink; cx.lineWidth=1.7; cx.beginPath(); cx.moveTo(ab.hx-2,ab.hy+2); cx.lineTo(ab.hx-3,ab.hy+6); cx.moveTo(ab.hx+2,ab.hy+2); cx.lineTo(ab.hx+3,ab.hy+6); cx.stroke();
   /* head */
   cx.save(); cx.translate(0,-228+bob+(M.talking?Math.sin(t*8)*1.2:0)); cx.rotate(M.tilt);
-  cx.fillStyle=C.hair; cx.strokeStyle=C.ink; cx.lineWidth=4; cx.beginPath(); cx.arc(-24,-36,12,0,7); cx.fill(); cx.stroke();
+  cx.fillStyle=C.hair; cx.strokeStyle="#B83F85"; cx.lineWidth=4; cx.beginPath(); cx.ellipse(-27,-7,12,26,-.2,0,7); cx.ellipse(27,-7,12,26,.2,0,7); cx.fill(); cx.stroke();
   cx.fillStyle=C.skin; cx.beginPath(); cx.arc(0,0,31,0,7); cx.fill(); cx.stroke();
-  cx.fillStyle=C.hair; cx.beginPath(); cx.arc(0,0,31,Math.PI*.93,Math.PI*2.1); cx.quadraticCurveTo(20,-18,-8,-20); cx.quadraticCurveTo(-26,-14,-30,2); cx.closePath(); cx.fill(); cx.lineWidth=3; cx.stroke();
-  cx.fillStyle=C.sun; cx.beginPath(); cx.arc(-19,-27,4.5,0,7); cx.fill();
+  cx.fillStyle=C.hair; cx.beginPath(); cx.arc(0,0,33,Math.PI*.93,Math.PI*2.1); cx.quadraticCurveTo(20,-20,8,-25); cx.lineTo(0,-13); cx.lineTo(-10,-24); cx.quadraticCurveTo(-27,-15,-31,4); cx.closePath(); cx.fill(); cx.lineWidth=3; cx.stroke();
+  cx.fillStyle="#FFB8DA"; cx.beginPath(); cx.ellipse(-12,-24,12,4,-.3,0,7); cx.ellipse(11,-24,12,4,.3,0,7); cx.fill();
   const happy=M.act==="cheer", blink=(t%3.6)<.12;
   const lx=M.look.x*3, ly=M.look.y*2.6;
   [[4,0],[22,0]].forEach(([ex])=>{
@@ -499,7 +501,7 @@ function drawMimi(t){
   cx.restore();
   /* front arm */
   const af=ik(SHb.x,SHb.y,M.hf.x,M.hf.y,56,52,M.act==="cheer"||M.act==="wave"||M.act==="think"?-1:1);
-  limb([SHb.x,SHb.y,af.ex,af.ey],17,"#8792EF"); limb([af.ex,af.ey,af.hx,af.hy],12,C.skin);
+  limb([SHb.x,SHb.y,af.ex,af.ey],17,"#FFF7FF"); limb([af.ex,af.ey,af.hx,af.hy],12,C.skin);
   if(M.tool&&M.tl>1){
     const Tl=M.tool==="marker"?null:null; // direction from elbow to hand extended
     let dx=af.hx-af.ex, dy=af.hy-af.ey; const d=Math.hypot(dx,dy)||1;
@@ -554,7 +556,7 @@ function frame(nowMs){
 /* ---------- sizing ---------- */
 function resize(){
   const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
-  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.2:.12); }
+  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.86:.88); }
   const dpr=Math.min(2,window.devicePixelRatio||1), h=w*LY.H/LY.W;
   cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
 }
