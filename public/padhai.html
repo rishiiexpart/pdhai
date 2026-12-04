@@ -230,6 +230,32 @@
     #slHost iframe { display:block;width:100%;height:820px;border:0;border-radius:12px;background:#DDF0EB; }
     @media (max-width:640px) { #slHost iframe { height:980px; } }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
+    .st-controls-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .st-actions{display:flex;gap:7px;min-width:0}
+    .st-actions .pill{flex:1;min-width:0;padding:8px 5px;font-size:.78rem}
+    @media (orientation:landscape) and (min-width:620px){
+      #stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr) minmax(112px,22vh) auto;gap:9px;padding:12px;overflow:hidden}
+      .st-hd{grid-column:1/-1;grid-row:1}
+      .st-slide{grid-column:1/-1;grid-row:2;padding:0;overflow:hidden;min-height:0;gap:0}
+      .st-slide>.badge,.st-slide>h2{display:none}
+      #slHost{height:100%;min-height:0;border-radius:0}
+      #slHost iframe{height:100%!important;border-radius:0}
+      .st-slide:not(.sl-on) #stBody{display:block;padding:12px}
+      .st-sub{grid-column:1;grid-row:3;margin:0;max-height:22vh;min-height:0;align-self:stretch}
+      .st-controls-panel{grid-column:2;grid-row:3;justify-content:space-between;min-height:0}
+      .st-nav{grid-row:2}
+      .st-tools{grid-row:3}
+      #stDoubt{grid-column:1/-1;grid-row:4;margin:0}
+      #stRetry{grid-column:1/-1;grid-row:4}
+    }
+    @media (orientation:landscape) and (max-width:619px){
+      #stage{gap:7px;padding:8px}
+      .st-slide{padding:8px;min-height:0}
+      #slHost{min-height:0}
+      #slHost iframe{height:100%!important}
+      .st-sub{max-height:18vh;padding:8px;font-size:.8rem}
+      .st-actions .pill,.st-nav .pill,.st-tools .pill{font-size:.7rem;padding:6px 4px}
+    }
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     .hd-left { display:flex; gap:6px; align-items:center; }
     .streak { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:var(--accent); }
@@ -390,19 +416,24 @@
       <button id="stDoubtMicBtn" type="button" class="mic-btn" title="Speak doubt" aria-label="Voice input">🎙️</button>
       <button class="send-btn" type="submit">Ask</button>
     </form>
-    <div class="st-nav">
-      <button class="pill" id="stPrev" type="button">← Previous</button>
-      <button class="pill" id="stVoice" type="button">🔊 Voice</button>
-      <button class="send-btn" id="stNext" type="button" style="padding:10px">Next →</button>
+    <div class="st-controls-panel">
+      <div class="st-actions">
+        <button class="pill" id="stAsk" type="button">💬 Doubt</button>
+        <button class="pill" id="stReplay" type="button">↺ Replay</button>
+        <button class="pill" id="stResetBoard" type="button">↻ Reset</button>
+        <button class="pill" id="stReset" type="button">↻ Re-explain</button>
+      </div>
+      <div class="st-nav">
+        <button class="pill" id="stPrev" type="button">← Previous</button>
+        <button class="pill" id="stPlay" type="button">⏸ Pause</button>
+        <button class="send-btn" id="stNext" type="button" style="padding:10px">Next →</button>
+      </div>
+      <div class="st-tools">
+        <button class="pill" id="stVoice" type="button">🔊 Voice</button>
+        <button class="pill" id="stSpeed" type="button">1x</button>
+        <button class="pill" id="stMode" type="button">✨ SmartLearn</button>
+      </div>
     </div>
-    <div class="st-tools">
-      <button class="pill" id="stPlay" type="button">⏸ Pause</button>
-      <button class="pill" id="stReplay" type="button">↺ Replay</button>
-      <button class="pill" id="stSpeed" type="button">1x</button>
-      <button class="pill" id="stMode" type="button">✨ SmartLearn</button>
-    </div>
-    <button class="pill" id="stAsk" type="button">💬 Doubt</button>
-    <button class="pill" id="stReset" type="button">↻ Re-explain</button>
     <button class="tab-btn" id="stRetry" type="button" hidden>↻ Try again</button>
   </section>
 
@@ -1236,7 +1267,13 @@
     }
     function stStep(run) {
       if (run !== ST.run || ST.paused) return;
-      if (ST.si >= ST.sents.length) { $('#stPlay').textContent = '▶ Play'; ST.paused = true; document.querySelectorAll('#stBody .bd-line').forEach(l => l.classList.remove('on')); slCall('idle'); return; }
+      if (ST.si >= ST.sents.length) {
+        $('#stPlay').textContent = '▶ Play'; ST.paused = true;
+        document.querySelectorAll('#stBody .bd-line').forEach(l => l.classList.remove('on'));
+        slCall('idle');
+        if (ST.i === ST.slides.length - 1) slGenerateQuiz();
+        return;
+      }
       stMark();
       const text = ST.sents[ST.si];
       const next = () => { if (run !== ST.run) return; ST.si++; stStep(run); };
@@ -1324,6 +1361,28 @@
       if (slActive()) slSend('render', { title: $('#stTitle').textContent, lines, visual });
       else slLoad();
     }
+    let slQuizToken = 0, slQuizKey = '';
+    async function slGenerateQuiz() {
+      if (ST.mode !== 'smartlearn' || !ST.slides.length) return;
+      const key = S.ch + '::' + ST.topic;
+      if (slQuizKey === key) return;
+      const token = ++slQuizToken;
+      const lesson = ST.slides.map((x, i) => 'Slide ' + (i + 1) + ': ' + x.title + '\n' + x.points + '\n' + x.say).join('\n\n');
+      const prompt = 'Create exactly ONE accurate, topic-specific four-option multiple-choice check question for this student, based ONLY on the lesson below. Use the same language as the lesson. Distractors should be plausible but clearly wrong. Do not repeat the lesson verbatim. Return ONLY valid JSON with this exact shape: {"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"one short teaching explanation"}. correctIndex must be 0, 1, 2, or 3. Lesson topic: ' + ST.topic + '. Chapter: ' + S.ch + '.\n\n' + lesson;
+      try {
+        const raw = await askMimi([{ role: 'user', content: prompt }], () => {}, null, ST.controller?.signal, 'chat');
+        if (token !== slQuizToken || !slActive()) return;
+        const clean = raw.replace(/\`\`\`(?:json)?|\`\`\`/gi, '').trim();
+        const a = clean.indexOf('{'), z = clean.lastIndexOf('}');
+        if (a < 0 || z <= a) return;
+        const quiz = JSON.parse(clean.slice(a, z + 1));
+        if (typeof quiz.question !== 'string' || !Array.isArray(quiz.options) || quiz.options.length !== 4 ||
+            !Number.isInteger(quiz.correctIndex) || quiz.correctIndex < 0 || quiz.correctIndex > 3 ||
+            !quiz.options.every(x => typeof x === 'string' && x.trim()) || typeof quiz.explanation !== 'string') return;
+        slQuizKey = key;
+        slSend('quiz', quiz);
+      } catch (_) { /* Quiz is optional; never interrupt the lesson if the provider is unavailable. */ }
+    }
     // ---- end SmartLearn adapter ----
     function parseSlides(txt) {
       const slides = txt.split(/^(?:SLIDE:\s*|##\s*)/mi).slice(1).map(blk => {
@@ -1403,6 +1462,7 @@
       }
     }
     function stClose() {
+      slQuizToken++;
       ST.controller?.abort(); ST.requestId++; ST.busy = false;
       stStop();
       $('#stage').hidden = true;
@@ -1727,6 +1787,11 @@
     $('#stExit').onclick = stClose;
     $('#stNext').onclick = () => { if (ST.busy || !ST.slides.length) return; if (ST.i < ST.slides.length - 1) { ST.i++; stShow(); } else stClose(); };
     $('#stAsk').onclick = stOpenDoubt;
+    $('#stResetBoard').onclick = () => {
+      if (!ST.slides[ST.i]) return;
+      slSend('render', { title: $('#stTitle').textContent, lines: ST.slides[ST.i].points.split('\n').map(x => x.trim()).filter(Boolean).slice(0,3), visual: ST.slides[ST.i].visual || 'auto' });
+      slCall('idle');
+    };
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
