@@ -125,7 +125,7 @@ const QZ=[{a:20,b:40,txt:"20° aur 40°"},{a:30,b:60,txt:"30° aur 60°",ok:true
 
 /* ---------- world state ---------- */
 const S={sc:0,i:0,run:0,playing:false,paused:false,voice:true,speed:1,wd:null,auto:null};
-const Wd={lines:[],shots:[],puffs:[],sparks:[],vecT:-99,tick:null,recoil:-99};
+const Wd={lines:[],shots:[],puffs:[],sparks:[],vecT:-99,tick:null,recoil:-99,titleWidth:0,titleWave:[]};
 const CN={a:50,t:50};
 const M={x:150,tx:150,fd:1,fv:1,y:0,wk:0,ph:0,act:"wave",tid:null,wi:0,bubble:"",bubT:-99,talking:false,js:-99,poke:-99,
   hf:{x:24,y:-104},hb:{x:-24,y:-106},tool:null,tl:0,tilt:0,look:{x:1,y:0}};
@@ -141,17 +141,20 @@ const shotPos=(s,tt)=>({x:LY.ox+s.ux*tt*LY.s,y:LY.gy-8-(s.uy*tt-.5*G*tt*tt)*LY.s
 
 function loadScene(n,mode){
   S.sc=n; const sc=SL[n];
-  Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[k].x,y:LY.lines[k].y,w:0,prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
+  cx.font=LY.title.fs+"px "+HAND; const titleWidth=cx.measureText(sc.title).width;
+  Wd.titleWidth=titleWidth; Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
+  cx.font=LY.fs+"px "+HAND;
+  Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[k].x,y:LY.lines[k].y,w:cx.measureText(l.t).width,prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
   Wd.shots=mode==="rest"?sc.init.map(a=>mkShot(a,-100)):[];
   Wd.puffs=[]; Wd.sparks=[]; Wd.tick=null; Wd.vecT=mode==="rest"&&n===0?-50:-99;
   CN.a=CN.t=sc.init.length?sc.init[sc.init.length-1]:45;
   $("#prev").disabled=n===0; $("#next").disabled=n===SL.length-1;
   $("#quiz").hidden=true;
 }
-function relayLines(){ Wd.lines.forEach((l,k)=>{ l.x=LY.lines[k].x; l.y=LY.lines[k].y; }); }
+function relayLines(){ cx.font=LY.fs+"px "+HAND; Wd.lines.forEach((l,k)=>{ l.x=LY.lines[k].x; l.y=LY.lines[k].y; l.w=cx.measureText(l.t).width; }); }
 function revealLine(i,write){
   const l=Wd.lines[i]; if(!l) return;
-  l.tgt=1; cx.font=LY.fs+"px "+HAND; const w=cx.measureText(l.t).width;
+  l.tgt=1; const w=l.w;
   l.rate=write?1/clamp(w/190,1,2.4):1/.7; if(write) M.wi=i;
 }
 
@@ -384,12 +387,10 @@ function drawBoardContent(t){
   const T=LY.title;
   cx.font=T.fs+"px "+HAND; cx.fillStyle="#FFD84D"; cx.textBaseline="alphabetic";
   cx.fillText(SL[S.sc].title,T.x,T.y);
-  const w=cx.measureText(SL[S.sc].title).width;
   cx.strokeStyle="#FFD84D"; cx.lineWidth=3.5; cx.lineCap="round"; cx.beginPath();
-  for(let x=0;x<=w;x+=6){ const yy=T.y+10+Math.sin(x*.22)*2.4; x?cx.lineTo(T.x+x,yy):cx.moveTo(T.x+x,yy); } cx.stroke();
+  Wd.titleWave.forEach((pt,i)=>i?cx.lineTo(T.x+pt.x,pt.y):cx.moveTo(T.x+pt.x,pt.y)); cx.stroke();
   cx.font=LY.fs+"px "+HAND;
   Wd.lines.forEach(l=>{
-    l.w=cx.measureText(l.t).width;
     if(l.prog<=0) return;
     cx.save(); cx.beginPath(); cx.rect(l.x-6,l.y-LY.fs-4,(l.w+12)*l.prog,LY.fs+22); cx.clip();
     cx.fillStyle=l.c||"#F4F1E8"; cx.fillText(l.t,l.x,l.y); cx.restore();
@@ -571,24 +572,35 @@ function drawFx(t,dt){
 }
 
 /* ---------- main loop ---------- */
-let last=performance.now(), lastPaint=0, roomCache=null;
+let last=performance.now(), lastPaint=0, roomCache=null, rafId=0, idleFrames=0;
+function isSceneActive(){
+  const linesAnimating=Wd.lines.some(l=>l.prog<l.tgt);
+  const particlesActive=Wd.puffs.length>0||Wd.sparks.length>0;
+  const characterMoving=M.talking||M.act==="wave"||M.act==="cheer"||Math.abs(M.tx-M.x)>1||M.y < -1;
+  return linesAnimating||particlesActive||characterMoving||S.playing;
+}
+function wakeScene(){
+  idleFrames=0;
+  if(!rafId) rafId=requestAnimationFrame(frame);
+}
 function frame(nowMs){
-  if(nowMs-lastPaint<32){ requestAnimationFrame(frame); return; }
+  rafId=0;
+  if(nowMs-lastPaint<32){rafId=requestAnimationFrame(frame);return;}
   const dt=Math.min(.05,Math.max(0,(nowMs-last)/1000)); last=nowMs; lastPaint=nowMs; const t=nowMs/1000;
   cx.setTransform(K,0,0,K,0,0); cx.textAlign="left";
-  Wd.lines.forEach(l=>{ if(l.prog<l.tgt) l.prog=Math.min(l.tgt,l.prog+l.rate*dt); });
+  Wd.lines.forEach(l=>{if(l.prog<l.tgt)l.prog=Math.min(l.tgt,l.prog+l.rate*dt);});
   updateMimi(dt,t);
-  if(roomCache) cx.drawImage(roomCache,0,0);
-  else drawRoom();
-  drawBoardContent(t); drawMimi(t); drawFx(t,dt); drawBubble(t);
-  requestAnimationFrame(frame);
+  if(roomCache)cx.drawImage(roomCache,0,0);else drawRoom();
+  drawBoardContent(t);drawMimi(t);drawFx(t,dt);drawBubble(t);
+  if(isSceneActive()||idleFrames<15){idleFrames++;rafId=requestAnimationFrame(frame);}
 }
+
 
 /* ---------- sizing ---------- */
 function resize(){
   const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
   if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.86:.88); }
-  const dpr=Math.min(1.5,window.devicePixelRatio||1), h=w*LY.H/LY.W;
+  const dpr=Math.min(1.25,window.devicePixelRatio||1), h=w*LY.H/LY.W;
   cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
   cx.setTransform(K,0,0,K,0,0); cx.textAlign="left"; drawRoom();
   roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
@@ -597,7 +609,9 @@ function resize(){
 LY=mkLayout(false); resize();
 loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
 setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
-window.addEventListener("resize",resize);
+window.addEventListener("resize",()=>{resize();wakeScene();});
+window.addEventListener("pointerdown",wakeScene,{passive:true});
+window.addEventListener("keydown",wakeScene);
 if(window.ResizeObserver) new ResizeObserver(resize).observe($("#stagewrap"));
 if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').then(()=>{ Wd.lines.forEach(l=>{cx.font=LY.fs+"px "+HAND;l.w=cx.measureText(l.t).width;}); }).catch(()=>{});
 
@@ -616,24 +630,24 @@ window.addEventListener("message", event => {
     hostQuiz = null; $("#quiz").hidden = true;
     S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play");
     if (visual === "projectile") { Wd.vecT = now(); Wd.shots = [mkShot(50, now())]; }
-    M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); wakeScene();
   } else if (data.action === "point") {
     const index = Number.isInteger(data.index) ? data.index : 0;
     const activeLine = Wd.lines[index]; if (!activeLine) return;
-    revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
+    revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || "")); wakeScene();
   } else if (data.action === "quiz") {
-    openHostQuiz(data);
+    openHostQuiz(data); wakeScene();
   } else if (data.action === "reset") {
     S.run++; stopSpeech(); S.playing = false; S.paused = true;
     Wd.lines.forEach(line => { line.prog = 1; line.tgt = 1; });
-    M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); setBtn();
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); setBtn(); wakeScene();
   } else if (data.action === "pause") {
-    S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn();
+    S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn(); wakeScene();
   } else if (data.action === "idle") {
-    M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); wakeScene();
   }
 });
-requestAnimationFrame(frame);
+wakeScene();
 </script>
 
 </body></html>
