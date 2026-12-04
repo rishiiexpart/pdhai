@@ -5,6 +5,7 @@ import { buildSystemPrompt } from "@/lib/ai/study-agent";
 /** Every file that renders or returns text a student can see. */
 const UI_FILES = [
   "public/padhai.html",
+  "public/mimi-classroom.js",
   "src/components/dpp/DppApp.tsx",
   "src/components/dpp/DppPlayer.tsx",
   "src/components/dpp/ReviewScreen.tsx",
