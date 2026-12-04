@@ -180,6 +180,11 @@ describe("SmartLearn board mode", () => {
     expect(html).toContain("$('#stDoubtAnswer').textContent = 'Mimi: ' + ans;");
   });
 
+  it("does not let embedded SmartLearn cancel parent-page narration", () => {
+    const classroom = readFileSync("public/mimi-classroom.html", "utf8");
+    expect(classroom).toContain('if(!document.body.classList.contains("embedded") && "speechSynthesis" in window) speechSynthesis.cancel();');
+  });
+
   it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
     expect(html).toContain("if (ST.slides[ST.i] && ST.sents.length) stPlayFrom(Math.min(ST.si, ST.sents.length - 1));");
     expect(html).toContain("speechSynthesis.resume();");

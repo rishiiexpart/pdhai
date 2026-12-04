@@ -181,7 +181,7 @@ function revealLine(i,write){
 /* ---------- audio / sentence engine ---------- */
 function setCap(txt){ $("#cap").textContent=txt; }
 function setBtn(){ $("#play").textContent=S.playing?"Pause":(S.paused?"Play":"Mimi se samjhao"); }
-function stopSpeech(){ clearTimeout(S.wd); if("speechSynthesis" in window) speechSynthesis.cancel(); M.talking=false; }
+function stopSpeech(){ clearTimeout(S.wd); /* Embedded SmartLearn narration belongs to the parent page; do not cancel its speech queue. */ if(!document.body.classList.contains("embedded") && "speechSynthesis" in window) speechSynthesis.cancel(); M.talking=false; }
 function speak(text,onDone){
   M.talking=true; const id=S.run; let fin=false;
   const end=()=>{ if(fin||id!==S.run) return; fin=true; clearTimeout(S.wd); M.talking=false; onDone&&onDone(); };
