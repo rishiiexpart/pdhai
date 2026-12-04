@@ -47,8 +47,10 @@ body.embedded .wrap{max-width:none;gap:0;height:100vh}
 body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none;flex:1;min-height:0}
 body.embedded{padding:0;background:#CFE8E2}
 body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
-body.embedded .wrap{max-width:none;gap:0}
-body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
+body.embedded{height:100%;min-height:0;overflow:hidden;padding:0;background:#CFE8E2}
+body.embedded .wrap{max-width:none;gap:0;width:100%;height:100%;min-height:0}
+body.embedded .stagewrap{flex:1 1 auto;min-height:0;height:100%;width:100%;border:0;border-radius:12px;box-shadow:none;overflow:hidden}
+body.embedded #c{display:block;width:100%;height:100%;}
 </style>
 
 <div class="wrap">
@@ -608,11 +610,16 @@ function frame(nowMs){
 
 /* ---------- sizing ---------- */
 function resize(){
-  const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
+  const stage=$("#stagewrap"), w=Math.max(280,stage.clientWidth), port=w<620;
   if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length){relayLines();cacheBoardMetrics();} M.x=M.tx=LY.W*(port?.86:.88); }
-  const dpr=Math.min(1.25,window.devicePixelRatio||1), h=w*LY.H/LY.W;
-  cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
-  cx.setTransform(K,0,0,K,0,0); cx.textAlign="left"; drawRoom();
+  const embedded=document.body.classList.contains("embedded");
+  const h=embedded?Math.max(1,stage.clientHeight):w*LY.H/LY.W;
+  const dpr=Math.min(1.5,window.devicePixelRatio||1), scale=Math.min(w/LY.W,h/LY.H);
+  const ox=(w-LY.W*scale)/2, oy=(h-LY.H*scale)/2;
+  cv.style.width=w+"px"; cv.style.height=h+"px";
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  K=scale*dpr;
+  cx.setTransform(K,0,0,K,ox*dpr,oy*dpr); cx.textAlign="left"; drawRoom();
   roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
   roomCache.getContext("2d").drawImage(cv,0,0);
 }
