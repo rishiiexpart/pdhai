@@ -6,6 +6,8 @@ type App = {
   SL: { state: string };
   slLoad: () => Promise<boolean>;
   stShow: () => void;
+  S: { view: string; exam: string | null; board: string | null; cls: number | null; stream: string | null; prog: { doneCh: string[]; tests: number } };
+  saveProg: () => void;
 };
 
 const html = readFileSync("public/padhai.html", "utf8");
@@ -18,11 +20,61 @@ function boot(stored?: string): App {
   localStorage.clear();
   localStorage.setItem("padhai-board-mode", JSON.stringify("simple"));
   if (stored) localStorage.setItem("padhai-board-mode-v2", JSON.stringify(stored));
-  return new Function("window", "document", "localStorage", script + "\nreturn {ST, SL, slLoad, stShow};")(window, document, localStorage) as App;
+  return new Function("window", "document", "localStorage", script + "\nreturn {ST, SL, slLoad, stShow, S, saveProg};")(window, document, localStorage) as App;
 }
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+});
+
+describe("Student profile and exam-isolated progress", () => {
+  it("asks a first-time student to select one exam before showing the dashboard", () => {
+    const app = boot();
+    expect(app.S.view).toBe("profile");
+    expect(document.querySelector("#main")?.textContent).toContain("Aap kis exam ki preparation kar rahe hain?");
+    expect(localStorage.getItem("padhai-student-profile-v1")).toBeNull();
+  });
+
+  it("saves the selected JEE exam locally and opens only its dashboard", () => {
+    const app = boot();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("JEE"))?.click();
+    expect(app.S.exam).toBe("jee");
+    expect(JSON.parse(localStorage.getItem("padhai-student-profile-v1") || "{}").exam).toBe("jee");
+    expect(document.querySelector("#main")?.textContent).toContain("JEE Preparation");
+    expect(document.querySelector("#main")?.textContent).not.toContain("NEET Preparation");
+  });
+
+  it("keeps JEE and NEET progress in separate local records when the student changes exam", () => {
+    const app = boot();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("JEE"))?.click();
+    app.S.prog.doneCh.push("Physics::Laws of Motion");
+    app.S.prog.tests = 2;
+    app.saveProg();
+
+    [...document.querySelectorAll<HTMLButtonElement>("#hd button")].find(button => button.textContent === "Change exam")?.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("NEET"))?.click();
+    expect(app.S.prog.doneCh).toEqual([]);
+    expect(app.S.prog.tests).toBe(0);
+    app.S.prog.tests = 1;
+    app.saveProg();
+
+    [...document.querySelectorAll<HTMLButtonElement>("#hd button")].find(button => button.textContent === "Change exam")?.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("JEE"))?.click();
+    expect(app.S.prog.doneCh).toEqual(["Physics::Laws of Motion"]);
+    expect(app.S.prog.tests).toBe(2);
+  });
+
+  it("collects board, class and stream before creating the board-specific profile", () => {
+    const app = boot();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("Board"))?.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("ASSEB"))?.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("Class 11"))?.click();
+    [...document.querySelectorAll<HTMLButtonElement>("#main .tile")].find(button => button.textContent?.includes("Science"))?.click();
+    expect(app.S.exam).toBe("board");
+    expect(app.S.board).toBe("asseb");
+    expect(app.S.cls).toBe(11);
+    expect(app.S.stream).toBe("Science");
+  });
 });
 
 describe("SmartLearn board mode", () => {
