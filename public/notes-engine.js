@@ -2,7 +2,7 @@
 (() => {
   const DB_NAME = "padhai-notes-cache-v1";
   const STORE = "chapter-content";
-  const keyFor = (exam, subject, chapter) => [exam, subject, chapter].map(x => String(x || "").trim().toLowerCase()).join("::");
+  const keyFor = (exam, subject, chapter, context = {}) => [exam, context.board, context.classLevel, context.stream, subject, chapter].map(x => String(x || "").trim().toLowerCase()).join("::");
   const rotational = {
     title: "Rotational Motion",
     subtitle: "JEE Main Physics • Complete chapter notes",
@@ -84,7 +84,7 @@
   function graph(title, slope, area) {
     return '<div class="pnotes-graph"><b>'+esc(title)+'</b><svg viewBox="0 0 520 180" role="img" aria-label="'+esc(title)+' illustrative graph"><path d="M48 12V145H500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M48 145 L465 35" fill="none" stroke="#06b6d4" stroke-width="3"/><text x="8" y="18" fill="currentColor" font-size="12">y</text><text x="490" y="166" fill="currentColor" font-size="12">t</text><text x="255" y="172" fill="currentColor" font-size="10">time</text></svg><p>'+esc(slope)+' '+esc(area)+'</p></div>';
   }
-  async function open(chapter, subject, exam, main, onBack) {
+  async function open(chapter, subject, exam, main, onBack, context = {}) {
     mountStyles();
     const isPilot = /rotational motion/i.test(chapter) && /physics/i.test(subject);
     main.replaceChildren();
@@ -94,11 +94,16 @@
     const actions = document.createElement("div"); actions.className = "pnotes-actions";
     const print = document.createElement("button"); print.className = "pnotes-btn"; print.textContent = "Print / Save PDF"; print.onclick = () => window.print();
     actions.append(print); top.append(back, actions); wrap.append(top);
-    const key = keyFor(exam, subject, chapter);
+    const key = keyFor(exam, subject, chapter, context);
     let content = null, cacheStatus = "Bundled pilot content";
     // Prefer the latest owner-published shared chapter; fall back to this device's cache.
     try {
-      const params = new URLSearchParams({ exam, subject, chapter, language: "english" });
+      const params = new URLSearchParams({
+        exam, subject, chapter, language: context.language || "english",
+        ...(context.board ? { board: context.board } : {}),
+        ...(context.classLevel ? { classLevel: context.classLevel } : {}),
+        ...(context.stream ? { stream: context.stream } : {}),
+      });
       const response = await fetch("/api/public/chapter-notes?" + params.toString(), { headers: { Accept: "application/json" } });
       if (response.ok) {
         const result = await response.json();
