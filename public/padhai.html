@@ -1256,6 +1256,8 @@
         b.type = 'button';
         b.onclick = () => { S.view = 'home'; render(); };
         left.appendChild(b);
+      } else if (S.view === 'profile') {
+        const brand = el('button', 'brand', 'PadhAI'); brand.type = 'button'; left.appendChild(brand);
       } else if (S.view.startsWith('profile')) {
         const b = el('button', 'back', '← Back'); b.type = 'button'; b.onclick = goBack; left.appendChild(b);
       } else {
