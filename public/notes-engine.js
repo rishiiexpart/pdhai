@@ -60,7 +60,7 @@
   function mountStyles() {
     if (document.getElementById("padhai-notes-styles")) return;
     const style = document.createElement("style"); style.id = "padhai-notes-styles";
-    style.textContent = '.pnotes{max-width:920px;margin:0 auto;color:var(--fg);padding-bottom:32px}.pnotes-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.pnotes-actions{display:flex;gap:8px}.pnotes-btn{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:9px 12px;font-weight:650}.pnotes-hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,var(--surface2),var(--surface));margin-bottom:16px}.pnotes-hero h1{font-size:clamp(25px,5vw,38px);margin:5px 0 8px}.pnotes-kicker{font-size:11px;letter-spacing:.14em;color:var(--cyan);font-weight:800}.pnotes-section{padding:20px 0;border-bottom:1px solid var(--line)}.pnotes-section h2{font-size:20px;margin:0 0 10px}.pnotes-section p{line-height:1.75;color:var(--fg);white-space:pre-wrap}.pnotes-formula{border-left:3px solid var(--cyan);background:var(--surface2);border-radius:8px;padding:13px 15px;margin:14px 0;font-size:17px;font-weight:750;overflow-wrap:anywhere}.pnotes-formula small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}.pnotes-table-wrap{overflow-x:auto;margin:14px 0}.pnotes table{border-collapse:collapse;width:100%;font-size:14px}.pnotes th,.pnotes td{border:1px solid var(--line);padding:10px;text-align:left}.pnotes th{background:var(--surface2)}.pnotes-example,.pnotes-trap{padding:13px 15px;border-radius:10px;margin:13px 0;background:var(--surface2)}.pnotes-example{border-left:3px solid var(--good)}.pnotes-trap{border-left:3px solid var(--bad)}.pnotes-example p,.pnotes-trap p{margin:7px 0 0}.pnotes-graph{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.pnotes-graph svg{width:100%;height:auto;max-height:210px}.pnotes-revision{background:var(--surface2);padding:16px;border-radius:12px;margin-top:18px}.pnotes-revision li{margin:8px 0;line-height:1.5}@media print{body{background:#fff!important;color:#111!important}.pnotes{color:#111!important;max-width:none}.pnotes-actions,.pnotes-back{display:none!important}.pnotes-section,.pnotes-hero,.pnotes-example,.pnotes-trap,.pnotes-formula{break-inside:avoid;border-color:#bbb!important;color:#111!important;background:#fff!important}.pnotes-section p{color:#111!important}.pnotes h1,.pnotes h2{color:#123!important}}';
+    style.textContent = '.pnotes{max-width:920px;margin:0 auto;color:var(--fg);padding-bottom:32px}.pnotes-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.pnotes-actions{display:flex;gap:8px}.pnotes-btn{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:9px 12px;font-weight:650}.pnotes-hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,var(--surface2),var(--surface));margin-bottom:16px}.pnotes-hero h1{font-size:clamp(25px,5vw,38px);margin:5px 0 8px}.pnotes-kicker{font-size:11px;letter-spacing:.14em;color:var(--cyan);font-weight:800}.pnotes-section{padding:20px 0;border-bottom:1px solid var(--line)}.pnotes-section h2{font-size:20px;margin:0 0 10px}.pnotes-section p{line-height:1.75;color:var(--fg);white-space:pre-wrap}.pnotes-formula{border-left:3px solid var(--cyan);background:var(--surface2);border-radius:8px;padding:13px 15px;margin:14px 0;font-size:17px;font-weight:750;overflow-wrap:anywhere}.pnotes-formula small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}.pnotes-table-wrap{overflow-x:auto;margin:14px 0}.pnotes table{border-collapse:collapse;width:100%;font-size:14px}.pnotes th,.pnotes td{border:1px solid var(--line);padding:10px;text-align:left}.pnotes th{background:var(--surface2)}.pnotes-example,.pnotes-trap{padding:13px 15px;border-radius:10px;margin:13px 0;background:var(--surface2)}.pnotes-example{border-left:3px solid var(--good)}.pnotes-trap{border-left:3px solid var(--bad)}.pnotes-example p,.pnotes-trap p{margin:7px 0 0}.pnotes-graph{padding:15px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--surface)}.pnotes-graph h3,.pnotes-diagram h3{margin:0 0 8px;font-size:16px}.pnotes-diagram{padding:16px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--surface)}.pnotes-diagram-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.pnotes-diagram-flow span{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-weight:650}.pnotes-diagram-flow i{color:var(--muted);font-style:normal}.pnotes-revision h2{margin-top:0}.pnotes-revision{background:var(--surface2);padding:16px;border-radius:12px;margin-top:18px}.pnotes-revision li{margin:8px 0;line-height:1.5}@media print{body{background:#fff!important;color:#111!important}.pnotes{color:#111!important;max-width:none}.pnotes-actions,.pnotes-back{display:none!important}.pnotes-section,.pnotes-hero,.pnotes-example,.pnotes-trap,.pnotes-formula{break-inside:avoid;border-color:#bbb!important;color:#111!important;background:#fff!important}.pnotes-section p{color:#111!important}.pnotes h1,.pnotes h2{color:#123!important}}';
     document.head.appendChild(style);
   }
   function graph(title, slope, area) {
@@ -76,12 +76,6 @@
     const actions = document.createElement("div"); actions.className = "pnotes-actions";
     const print = document.createElement("button"); print.className = "pnotes-btn"; print.textContent = "Print / Save PDF"; print.onclick = () => window.print();
     actions.append(print); top.append(back, actions); wrap.append(top);
-    if (!isPilot) {
-      const hero = document.createElement("header"); hero.className = "pnotes-hero";
-      hero.innerHTML = '<div class="pnotes-kicker">PADHAI • CONTENT-FIRST NOTES</div><h1>'+esc(chapter)+'</h1><p>Notes for '+esc(subject)+' are not in the reviewed offline library yet.</p>';
-      const info = document.createElement("p"); info.textContent = "No AI/API request was made. This chapter will appear here after reviewed source content is added and approved; the reader will then cache it on this device.";
-      wrap.append(hero, info); main.append(wrap); return;
-    }
     const key = keyFor(exam, subject, chapter);
     let content = null, cacheStatus = "Bundled pilot content";
     // Prefer the latest owner-published shared chapter; fall back to this device's cache.
@@ -96,26 +90,20 @@
             title: saved.title || chapter,
             subtitle: saved.subtitle || subject + " • " + exam,
             overview: saved.overview || "",
+            learningObjectives: saved.learningObjectives || [],
             sections: (saved.sections || []).map(section => ({
               heading: section.heading,
               body: section.explanation,
               ...(section.keyPoints?.length ? { trap: "Key points: " + section.keyPoints.join(" • ") } : {})
             })),
-            graphs: [],
+            formulas: saved.formulas || [],
+            diagrams: saved.diagrams || [],
+            examples: saved.examples || [],
+            examTricks: saved.examTricks || [],
+            commonMistakes: saved.commonMistakes || [],
+            graphs: saved.graphs || [],
             revision: saved.quickRevision || [],
           };
-          if (saved.formulas?.length) content.sections.push({
-            heading: "Formula reference",
-            body: saved.formulas.map(f => f.name + ": " + f.expression + (f.explanation ? " — " + f.explanation : "")).join("\\n"),
-            formula: saved.formulas.map(f => f.expression).join("  |  ")
-          });
-          if (saved.examples?.length) content.sections.push(...saved.examples.map(ex => ({
-            heading: "Worked example: " + ex.title,
-            body: ex.question + "\\n" + ex.steps.map((step, i) => (i + 1) + ". " + step).join("\\n") + "\\nAnswer: " + ex.answer,
-            example: ex.examTip || "Check units and the final result."
-          })));
-          if (saved.examTricks?.length) content.sections.push({ heading: "Exam quick methods", body: saved.examTricks.join("\\n") });
-          if (saved.commonMistakes?.length) content.sections.push({ heading: "Common mistakes", body: saved.commonMistakes.join("\\n") });
           cacheStatus = "Loaded approved shared notes (v" + result.note.version + ")";
           try { await cacheWrite(key, content); } catch {}
         }
@@ -140,7 +128,30 @@
     const toc = document.createElement("nav"); toc.className = "pnotes-revision"; toc.innerHTML = '<b>IN THIS CHAPTER</b><ol>'+content.sections.map((s,i)=>'<li><a href="#pnotes-'+i+'" style="color:var(--cyan)">'+esc(s.heading)+'</a></li>').join("")+'</ol>';
     wrap.append(toc);
     content.sections.forEach((s,i)=>{const holder=document.createElement("div");holder.id="pnotes-"+i;holder.innerHTML=sectionHTML(s);wrap.append(holder);});
-    const graphWrap = document.createElement("section"); graphWrap.className = "pnotes-section"; graphWrap.innerHTML = '<h2>8. Graph interpretation</h2>'+graph("Angular displacement vs time","Slope = angular velocity ω.","Curvature indicates changing ω.")+graph("Angular velocity vs time","Slope = angular acceleration α.","Signed area = angular displacement.")+graph("Torque vs angular acceleration","Slope = moment of inertia I (for fixed I).","Straight line through origin."); wrap.append(graphWrap);
+    if (content.learningObjectives?.length) {
+      const objectives = document.createElement("section");
+      objectives.className = "pnotes-revision";
+      objectives.innerHTML = '<h2>Learning objectives</h2><ul>' + content.learningObjectives.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>';
+      wrap.append(objectives);
+    }
+    if (content.diagrams?.length) {
+      const diagrams = document.createElement("section");
+      diagrams.className = "pnotes-section";
+      diagrams.innerHTML = '<h2>Concept diagrams & visual maps</h2>' + content.diagrams.map(d =>
+        '<article class="pnotes-diagram"><h3>' + esc(d.title) + '</h3><p>' + esc(d.description) + '</p>' +
+        (d.labels?.length ? '<div class="pnotes-diagram-flow">' + d.labels.map((label, i) => '<span>' + esc(label) + '</span>' + (i < d.labels.length - 1 ? '<i aria-hidden="true">→</i>' : '')).join("") + '</div>' : '') +
+        '</article>'
+      ).join("");
+      wrap.append(diagrams);
+    }
+    if (content.graphs?.length) {
+      const graphWrap = document.createElement("section");
+      graphWrap.className = "pnotes-section";
+      graphWrap.innerHTML = '<h2>Graph interpretation</h2>' + content.graphs.map(g =>
+        '<article class="pnotes-graph"><h3>' + esc(g.title) + '</h3><p>' + esc(g.detail || g.description || "") + '</p></article>'
+      ).join("");
+      wrap.append(graphWrap);
+    }
     const revision = document.createElement("section"); revision.className = "pnotes-revision"; revision.innerHTML = '<h2>Final revision checklist</h2><ul>'+content.revision.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'; wrap.append(revision);
     main.append(wrap);
   }
