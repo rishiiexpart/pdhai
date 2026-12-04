@@ -1335,6 +1335,10 @@
       if (ST.mode !== 'smartlearn') return Promise.resolve(false);
       if (SL.ready) { slSync(); return Promise.resolve(true); }
       if (SL.state === 'loading') return SL.promise || Promise.resolve(false);
+      const canvasProbe = document.createElement('canvas');
+      let canvasAvailable = false;
+      try { canvasAvailable = !!canvasProbe.getContext?.('2d'); } catch (_) {}
+      if (!canvasAvailable) { slOff(); return Promise.resolve(false); }
       SL.state = 'loading';
       SL.promise = new Promise(resolve => {
         const frame = document.createElement('iframe');
