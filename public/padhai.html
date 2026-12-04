@@ -1744,9 +1744,9 @@
             el('span', 'material-status', item.status)
           );
           if (item.title === 'Chapter Notes') card.onclick = () => {
-            const examName = S.exam === 'jee' ? 'JEE Main' : S.exam === 'neet' ? 'NEET' : 'Board';
+            const examName = S.exam === 'jee' ? 'JEE Main' : S.exam === 'neet' ? 'NEET' : String(S.board || 'Board').toUpperCase();
             window.PadhAINotes?.open(S.ch, S.sub.name, examName, main, () => render(), {
-              board: S.board ? String(S.board).toUpperCase() : null,
+              board: null,
               classLevel: S.cls ? String(S.cls) : null,
               stream: S.stream || null,
               language: S.lang === 'hi' ? 'hinglish' : 'english'
