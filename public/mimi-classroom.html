@@ -43,8 +43,8 @@ h1{margin:0;font:400 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:.01
 @media (max-width:640px){.sp{display:none}.cap p{font-size:15px}}
 body.embedded{padding:0;background:#CFE8E2}
 body.embedded .top,body.embedded .cap,body.embedded .controls,body.embedded .foot{display:none}\nbody.embedded .quiz:not([hidden]){display:flex;position:absolute;left:12px;right:12px;bottom:12px;z-index:8;max-height:42%;overflow:auto;background:rgba(255,255,255,.96);border:2px solid #d6ddf2;border-radius:14px;box-shadow:0 8px 24px rgba(15,30,60,.18)}\nbody.embedded .stagewrap{position:relative}
-body.embedded .wrap{max-width:none;gap:0}
-body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none}
+body.embedded .wrap{max-width:none;gap:0;height:100vh}
+body.embedded .stagewrap{border:0;border-radius:12px;box-shadow:none;flex:1;min-height:0}
 body.embedded{padding:0;background:#CFE8E2}
 body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .controls,body.embedded .foot{display:none}
 body.embedded .wrap{max-width:none;gap:0}
@@ -92,8 +92,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port){
-  if(!port) return {port,W:960,H:540,bd:{x:24,y:18,w:912,h:398},floorY:506,ms:.92,stand:84,
-    title:{x:58,y:78,fs:40},fs:34,lines:[{x:150,y:142},{x:150,y:202},{x:150,y:262}],gy:376,ox:520,s:9,lab:22};
+  if(!port) return {port,W:960,H:440,bd:{x:24,y:18,w:912,h:320},floorY:414,ms:.82,stand:84,
+    title:{x:58,y:70,fs:36},fs:29,lines:[{x:150,y:132},{x:150,y:184},{x:150,y:236}],gy:300,ox:460,s:7.5,lab:18};
   return {port,W:480,H:650,bd:{x:10,y:10,w:460,h:410},floorY:634,ms:.9,stand:56,
     title:{x:26,y:54,fs:32},fs:27,lines:[{x:26,y:322},{x:26,y:362},{x:26,y:402}],gy:250,ox:58,s:10,lab:22};
 }
@@ -493,13 +493,11 @@ function drawMimi(t){
   [fB,fA].forEach(f=>{ const L=ik(hip.x,hip.y,f.x,f.y,54,54,-1);
     limb([hip.x,hip.y,L.ex,L.ey,L.hx,L.hy],18,C.pants);
     cx.fillStyle="#fff"; cx.strokeStyle=C.ink; cx.lineWidth=3.5; cx.beginPath(); cx.ellipse(L.hx+7,L.hy+3,15,7.5,0,0,7); cx.fill(); cx.stroke(); });
-  /* cool student hoodie torso */
+  /* Mimi's neat purple student-teacher dress */
   cx.fillStyle="#7654F7"; cx.strokeStyle="#3C2A75"; cx.lineWidth=4; cx.lineJoin="round";
-  cx.beginPath(); cx.moveTo(-23,-188+bob); cx.quadraticCurveTo(0,-202+bob,23,-188+bob); cx.lineTo(34,-84+bob*.4); cx.quadraticCurveTo(0,-76+bob*.4,-34,-84+bob*.4); cx.closePath(); cx.fill(); cx.stroke();
-  /* hoodie pocket, seams and drawstrings */
+  cx.beginPath(); cx.moveTo(-23,-188+bob); cx.quadraticCurveTo(0,-202+bob,23,-188+bob); cx.lineTo(37,-84+bob*.4); cx.quadraticCurveTo(0,-76+bob*.4,-37,-84+bob*.4); cx.closePath(); cx.fill(); cx.stroke();
   cx.fillStyle="#FFF9FF"; cx.beginPath(); cx.moveTo(-13,-188+bob); cx.lineTo(0,-170+bob); cx.lineTo(13,-188+bob); cx.lineTo(7,-194+bob); cx.lineTo(0,-183+bob); cx.lineTo(-7,-194+bob); cx.closePath(); cx.fill();
-  cx.strokeStyle="#E9E9FF"; cx.lineWidth=2.4; cx.beginPath(); cx.moveTo(-6,-180+bob); cx.lineTo(-8,-150+bob); cx.moveTo(6,-180+bob); cx.lineTo(8,-150+bob); cx.stroke();
-  cx.fillStyle="#F7F7FF"; cx.beginPath(); cx.arc(-8,-148+bob,2.3,0,7); cx.arc(8,-148+bob,2.3,0,7); cx.fill();
+  cx.strokeStyle="#B8A9FF"; cx.lineWidth=2.4; cx.beginPath(); cx.moveTo(-22,-112+bob*.4); cx.quadraticCurveTo(0,-104+bob*.4,22,-112+bob*.4); cx.stroke();
   cx.fillStyle="#F6C9A3"; cx.fillRect(-5,-204+bob,10,14);
   /* both arms are drawn over the hoodie, so neither hand disappears behind the body */
   const SHb={x:SH.x,y:SH.y+bob*.5};
