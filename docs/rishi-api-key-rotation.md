@@ -30,7 +30,7 @@ Optional model overrides use the same prefix, for example `RISHI_GROQ_TEXT_MODEL
 - If all configured candidates fail, the DPP task fails rather than publishing an incomplete result.
 - Provider quotas and terms still apply. Rotation is failover between legitimately configured credentials, not a way to bypass provider limits.
 
-Supported provider adapters are Groq, Gemini, Hugging Face, and OpenRouter. Adding a completely new provider requires a code change.
+Supported provider adapters are Groq, Gemini, Hugging Face, OpenRouter, and the opt-in OpenAI adapter.
 
 
 ## OpenAI: hard-disabled unless explicitly authorized

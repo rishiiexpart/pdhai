@@ -63,6 +63,15 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     text: ["meta-llama/Llama-3.3-70B-Instruct"],
   },
   {
+    id: "openrouter",
+    label: "OpenRouter",
+    baseUrl: "https://openrouter.ai/api/v1",
+    keyEnv: "OPENROUTER_API_KEY",
+    keysEnv: "OPENROUTER_API_KEYS",
+    vision: [...VISION_MODELS],
+    text: [...TEXT_MODELS],
+  },
+  {
     id: "openai",
     label: "OpenAI",
     baseUrl: "https://api.openai.com/v1",
@@ -72,15 +81,6 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     vision: [],
     text: [],
     requiresExplicitPaidOptIn: true,
-  },
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    keyEnv: "OPENROUTER_API_KEY",
-    keysEnv: "OPENROUTER_API_KEYS",
-    vision: [...VISION_MODELS],
-    text: [...TEXT_MODELS],
   },
 ];
 

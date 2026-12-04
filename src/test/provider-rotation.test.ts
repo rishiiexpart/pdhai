@@ -76,6 +76,14 @@ describe("planCandidates", () => {
     expect(planCandidates(enabled, false).map((item) => item.provider)).toEqual(["openai"]);
     expect(planCandidates(enabled, false)[0]?.baseUrl).toBe("https://api.openai.com/v1");
     expect(configuredProviders(enabled).some((item) => item.id === "openai")).toBe(true);
+    const freeFirst = planCandidates({
+      ...enabled,
+      GROQ_API_KEY: "free-key",
+      GROQ_TEXT_MODELS: "free-model",
+      OPENROUTER_API_KEY: "router-key",
+      OPENROUTER_TEXT_MODELS: "router-free-model",
+    }, false);
+    expect(freeFirst.at(-1)?.provider).toBe("openai");
   });
 
   it("does not choose an OpenAI model automatically, even with both opt-ins", () => {

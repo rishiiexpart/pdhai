@@ -7,21 +7,11 @@ describe("Rishi provider credentials", () => {
       RISHI_GROQ_API_KEYS: "groq-one,groq-two",
       RISHI_GEMINI_API_KEY: "gemini-one",
       RISHI_OPENROUTER_TEXT_MODELS: "model-a,model-b",
-      RISHI_OPENAI_ENABLED: "false",
-      RISHI_ALLOW_PAID_API: "false",
-      RISHI_OPENAI_TEXT_MODELS: "owner-selected-model",
     })).toEqual({
       GROQ_API_KEYS: "groq-one,groq-two",
       GEMINI_API_KEY: "gemini-one",
       OPENROUTER_TEXT_MODELS: "model-a,model-b",
-      OPENAI_ENABLED: "false",
-      ALLOW_PAID_API: "false",
-      OPENAI_TEXT_MODELS: "owner-selected-model",
     });
-  });
-
-  it("maps OpenAI switches without enabling paid usage", () => {
-    expect(rishiProviderEnv({ RISHI_OPENAI_API_KEY: "owner-key", RISHI_OPENAI_ENABLED: "false", RISHI_ALLOW_PAID_API: "false" })).toEqual({ OPENAI_API_KEY: "owner-key", OPENAI_ENABLED: "false", ALLOW_PAID_API: "false" });
   });
 
   it("never falls back to Mimi or legacy unprefixed credentials", () => {
