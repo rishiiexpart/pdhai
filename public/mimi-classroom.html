@@ -1,0 +1,564 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mimi Classroom Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: a drawn classroom scene on one canvas (wall, whiteboard, wood floor). Mimi walks in front of the board, writes with a marker, presses the cannon button and the physics runs live. Sticker-style buttons below. Single committed look, so no dark variant. */
+:root{
+  --bg:#DDF0EB; --ink:#1B2236; --paper:#FFFFFF; --coral:#FF6F59; --sun:#FFD24D; --blue:#2D5BFF; --muted:#40556B;
+  --display:'Lilita One','Nunito',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-block:16px 30px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{display:flex;flex-direction:column;gap:2px}
+.kick{font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:400 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:.01em;text-wrap:balance}
+.lead{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.stagewrap{border:4px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:#CFE8E2;line-height:0}
+#c{display:block;width:100%}
+.cap{display:flex;gap:10px;align-items:flex-start;background:var(--sun);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;min-height:4.2em}
+.tag{flex:none;font:400 15px var(--display);background:var(--ink);color:var(--sun);padding:2px 10px;border-radius:6px;letter-spacing:.04em;margin-top:1px}
+.cap p{margin:0;font-weight:800;font-size:16px;line-height:1.4}
+.quiz{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.qt{font:400 20px var(--display)}
+.qo{display:flex;flex-wrap:wrap;gap:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);font-weight:800;padding:8px 16px;min-height:44px;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn.main{background:var(--coral);color:#fff;padding-inline:22px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.ok{background:#BDF0D5}.btn.bad{background:#FFC9C9}
+.sp{flex:1}
+.foot{margin:0;font-size:13px;color:var(--muted);max-width:72ch}
+@media (max-width:640px){.sp{display:none}.cap p{font-size:15px}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="kick">PadhAI · Mimi Topic Teacher · Version 2</div>
+    <h1>Mimi ki physics classroom</h1>
+    <p class="lead">Play dabao. Mimi board ke saamne chalegi, marker se likhegi, cannon ka button dabayegi aur gend ka rasta asli physics se banega.</p>
+  </header>
+
+  <div class="stagewrap" id="stagewrap"><canvas id="c" role="img" aria-label="Mimi, a cartoon teacher, in a classroom with a whiteboard and a toy cannon showing projectile motion"></canvas></div>
+
+  <div class="cap" aria-live="polite"><span class="tag">MIMI</span><p id="cap"></p></div>
+
+  <section class="quiz" id="quiz" hidden aria-label="Mimi ka sawaal">
+    <div class="qt" id="qt">Kaun se do angle par range barabar aati hai?</div>
+    <div class="qo" id="qo"></div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="prev" type="button">Pichla</button>
+    <button class="btn main" id="play" type="button">Mimi se samjhao</button>
+    <button class="btn" id="replay" type="button">Replay</button>
+    <button class="btn" id="voice" type="button" aria-pressed="true">Voice on</button>
+    <button class="btn" id="speed" type="button">1x</button>
+    <span class="sp"></span>
+    <button class="btn" id="next" type="button">Agla</button>
+  </div>
+
+  <p class="foot">Demo topic: Projectile Motion. Ye alag design hai, pehla demo (Mimi Teacher Demo) apni alag page par waisa hi rakha hai. Asli app mein har sentence ke saath action tag (point, write, fire, cheer) AI se aayega.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+const C={ink:"#1B2236",wall:"#CFE8E2",wall2:"#BCDCD4",floor:"#D4B183",floor2:"#BF9966",board:"#FFFFFF",frame:"#8E9BA9",grid:"#E7EEF6",
+  blue:"#2D5BFF",red:"#E5383B",green:"#16A06A",orange:"#F08A24",purple:"#7B4DFF",coral:"#FF6F59",pants:"#27416E",skin:"#F6C9A3",hair:"#2B2030",sun:"#FFD24D",metal:"#3A4660"};
+const HAND='"Patrick Hand","Comic Sans MS","Segoe Print",cursive', BODYF='Nunito,system-ui,sans-serif';
+const U=20,G=10,SIM=1.6;
+const colFor=a=>({20:C.orange,30:C.red,40:C.purple,45:C.green,50:C.blue,60:C.blue}[a]||C.blue);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- layouts (virtual units; canvas scales to fit) ---------- */
+function mkLayout(port){
+  if(!port) return {port,W:960,H:540,bd:{x:24,y:18,w:912,h:398},floorY:506,ms:.92,stand:84,
+    title:{x:58,y:78,fs:40},fs:34,lines:[{x:150,y:142},{x:150,y:202},{x:150,y:262}],gy:376,ox:520,s:9,lab:22};
+  return {port,W:480,H:650,bd:{x:10,y:10,w:460,h:410},floorY:634,ms:.9,stand:56,
+    title:{x:26,y:54,fs:32},fs:27,lines:[{x:26,y:322},{x:26,y:362},{x:26,y:402}],gy:250,ox:58,s:10,lab:22};
+}
+let LY=null,K=1;
+const cv=$("#c"),cx=cv.getContext("2d");
+
+/* ---------- lesson data ---------- */
+const SL=[
+ {title:"Projectile Motion",lines:[{t:"x = u cosθ · t",c:C.blue},{t:"y = u sinθ · t − ½ g t²",c:C.blue},{t:"Rasta = parabola",c:C.red}],init:[50],say:[
+  {t:"Namaste! Main Mimi hoon. Aaj hum projectile motion samjhenge, yaani hawa mein fenki gayi cheez ka rasta.",act:"wave",bubble:"Hi!"},
+  {t:"Ye meri cannon hai. Dekho, main button dabati hoon. Teen, do, ek!",act:"fire",fire:[50],bubble:"3, 2, 1!"},
+  {t:"Gend ne hawa mein ek curve banaya. Is curve ko parabola kehte hain.",act:"point",at:"arc",bubble:"Parabola!"},
+  {t:"Gend ki shuruaati speed ke do hisse hote hain: ek seedha aage, aur ek seedha upar.",act:"point",at:"vec",vec:1,bubble:"Do hisse"},
+  {t:"Aage wali speed u cos theta hai, aur wo kabhi nahi badalti. Isliye x barabar u cos theta guna t.",act:"write",W:0},
+  {t:"Upar wali speed ko gravity neeche kheenchti hai. Isliye y mein aadha g t square minus hota hai.",act:"write",W:1},
+  {t:"Dono ko jodo, to rasta ban jata hai parabola. Wah!",act:"cheer",show:[2],bubble:"Wah!"}]},
+ {title:"Range aur Height",lines:[{t:"R = u² sin2θ / g",c:C.blue},{t:"45° par R sabse zyada",c:C.ink},{t:"30° aur 60° → R barabar!",c:C.red}],init:[30,45,60],say:[
+  {t:"Ab dekhte hain gend kitni door girti hai. Is doori ko range R kehte hain.",act:"point",at:"cannon",bubble:"Range?"},
+  {t:"Pehle thirty degree par fire karte hain.",act:"fire",fire:[30],bubble:"30°"},
+  {t:"Ab saath degree par. Dhyan se dekho, dono ki range barabar hai!",act:"fire",fire:[60],bubble:"60°"},
+  {t:"Aur ye forty five degree. Ye sabse door jaati hai.",act:"fire",fire:[45],bubble:"45°!"},
+  {t:"Range ka formula hai u square sine do theta by g.",act:"write",W:0},
+  {t:"Forty five par sine ninety ek hota hai, isliye wahan range sabse zyada.",act:"write",W:1},
+  {t:"Aur jo do angle milkar ninety banate hain, jaise thirty aur saath, unki range barabar hoti hai. Yaad rakhna!",act:"cheer",show:[2],bubble:"Yaad!"}]},
+ {title:"Mimi ka sawaal",quiz:true,lines:[{t:"Kaun se do angle par",c:C.ink},{t:"range barabar aati hai?",c:C.ink}],init:[],say:[
+  {t:"Ab tumhari baari! Neeche se sahi angle jodi chuno, main cannon chalakar dikhaungi.",act:"think",show:[0,1],bubble:"?"}]}
+];
+const QZ=[{a:20,b:40,txt:"20° aur 40°"},{a:30,b:60,txt:"30° aur 60°",ok:true},{a:45,b:60,txt:"45° aur 60°"}];
+
+/* ---------- world state ---------- */
+const S={sc:0,i:0,run:0,playing:false,paused:false,voice:true,speed:1,wd:null,auto:null};
+const Wd={lines:[],shots:[],puffs:[],sparks:[],vecT:-99,tick:null,recoil:-99};
+const CN={a:50,t:50};
+const M={x:150,tx:150,fd:1,fv:1,y:0,wk:0,ph:0,act:"wave",tid:null,wi:0,bubble:"",bubT:-99,talking:false,js:-99,poke:-99,
+  hf:{x:24,y:-104},hb:{x:-24,y:-106},tool:null,tl:0,tilt:0,look:{x:1,y:0}};
+const now=()=>performance.now()/1000;
+const SH={x:0,y:-184};
+let VX=U*Math.cos(50*Math.PI/180)*6,VY=U*Math.sin(50*Math.PI/180)*6;
+
+function mkShot(ang,t0){
+  const r=ang*Math.PI/180, ux=U*Math.cos(r), uy=U*Math.sin(r), Tf=2*uy/G;
+  return {ang,col:colFor(ang),t0,Tf,ux,uy,R:ux*Tf,H:uy*uy/(2*G),landed:false};
+}
+const shotPos=(s,tt)=>({x:LY.ox+s.ux*tt*LY.s,y:LY.gy-8-(s.uy*tt-.5*G*tt*tt)*LY.s});
+
+function loadScene(n,mode){
+  S.sc=n; const sc=SL[n];
+  Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[k].x,y:LY.lines[k].y,w:0,prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
+  Wd.shots=mode==="rest"?sc.init.map(a=>mkShot(a,-100)):[];
+  Wd.puffs=[]; Wd.sparks=[]; Wd.tick=null; Wd.vecT=mode==="rest"&&n===0?-50:-99;
+  CN.a=CN.t=sc.init.length?sc.init[sc.init.length-1]:45;
+  $("#prev").disabled=n===0; $("#next").disabled=n===SL.length-1;
+  $("#quiz").hidden=true;
+}
+function relayLines(){ Wd.lines.forEach((l,k)=>{ l.x=LY.lines[k].x; l.y=LY.lines[k].y; }); }
+function revealLine(i,write){
+  const l=Wd.lines[i]; if(!l) return;
+  l.tgt=1; cx.font=LY.fs+"px "+HAND; const w=cx.measureText(l.t).width;
+  l.rate=write?1/clamp(w/190,1,2.4):1/.7; if(write) M.wi=i;
+}
+
+/* ---------- audio / sentence engine ---------- */
+function setCap(txt){ $("#cap").textContent=txt; }
+function setBtn(){ $("#play").textContent=S.playing?"Pause":(S.paused?"Play":"Mimi se samjhao"); }
+function stopSpeech(){ clearTimeout(S.wd); if("speechSynthesis" in window) speechSynthesis.cancel(); M.talking=false; }
+function speak(text,onDone){
+  M.talking=true; const id=S.run; let fin=false;
+  const end=()=>{ if(fin||id!==S.run) return; fin=true; clearTimeout(S.wd); M.talking=false; onDone&&onDone(); };
+  const est=Math.max(1800,text.length*72)/S.speed;
+  if(S.voice&&"speechSynthesis" in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang="hi-IN"; u.rate=.98*S.speed; u.pitch=1.12;
+    u.onend=end; u.onerror=e=>{ if(e.error!=="interrupted"&&e.error!=="canceled") end(); };
+    S.wd=setTimeout(end,est*2.4+3000); speechSynthesis.speak(u);
+  } else S.wd=setTimeout(end,est);
+}
+function fireSeq(angles,delay,run){
+  angles.forEach((a,k)=>{
+    setTimeout(()=>{ if(run!==S.run) return; CN.t=a;
+      setTimeout(()=>{ if(run!==S.run) return; M.poke=now(); spawnShot(a); },380); },(delay+k*1.1)*1000);
+  });
+}
+function spawnShot(a){
+  Wd.shots.push(mkShot(a,now())); Wd.recoil=now();
+  const px=LY.ox, py=LY.gy-8;
+  for(let k=0;k<9;k++) Wd.puffs.push({x:px+Math.cos(a*Math.PI/180)*30,y:py-Math.sin(a*Math.PI/180)*30,r:6,vx:(Math.random()-.2)*70,vy:-20-Math.random()*50,t:now()});
+}
+function applyCue(s,run){
+  M.act=s.act||"idle"; M.tid=s.at||null; M.bubble=s.bubble||""; M.bubT=now();
+  (s.show||[]).forEach(i=>revealLine(i,false));
+  if(s.W!=null) revealLine(s.W,true);
+  if(s.vec) Wd.vecT=now();
+  if(s.act==="cheer") startCheer();
+  if(s.fire){ const dist=Math.abs(clamp(targetWorld("cannon").x-LY.stand,60,LY.W-60)-M.x); fireSeq(s.fire,clamp(dist/220+.4,.6,2.2),run); }
+}
+function step(run){
+  if(run!==S.run||S.paused) return;
+  const say=SL[S.sc].say;
+  if(S.i>=say.length){ finish(); return; }
+  const s=say[S.i]; let done=false;
+  applyCue(s,run); setCap(s.t);
+  const next=()=>{ if(done||run!==S.run) return; done=true; S.i++; setTimeout(()=>step(run),260); };
+  speak(s.t,next);
+}
+function playFrom(i){ stopSpeech(); S.i=i; S.paused=false; S.playing=true; setBtn(); step(++S.run); }
+function startScene(n){
+  stopSpeech(); S.run++; clearTimeout(S.auto); loadScene(n,"play");
+  if(SL[n].quiz) openQuiz();
+  playFrom(0);
+}
+function finish(){
+  S.playing=false; S.paused=false; M.talking=false; M.act="idle"; M.tid=null; setBtn();
+  Wd.lines.forEach(l=>{ l.tgt=1; l.rate=1.2; });
+  $("#play").textContent="Dobara samjhao";
+  if(S.sc<SL.length-1){ const run=S.run; S.auto=setTimeout(()=>{ if(run===S.run&&!S.playing) startScene(S.sc+1); },1800); }
+}
+function openQuiz(){
+  $("#quiz").hidden=false;
+  $("#qo").innerHTML=QZ.map((q,k)=>"<button class='btn qopt' type='button' data-k='"+k+"'>"+q.txt+"</button>").join("");
+}
+$("#qo").onclick=e=>{
+  const b=e.target.closest(".qopt"); if(!b||b.disabled) return; const q=QZ[+b.dataset.k];
+  document.querySelectorAll(".qopt").forEach(x=>x.disabled=true);
+  stopSpeech(); const run=++S.run; S.playing=false; setBtn();
+  Wd.shots=[]; M.act="fire"; M.tid="cannon"; M.bubble="Dekho!"; M.bubT=now(); Wd.tick=null;
+  setCap("Chalo, "+q.txt+" par cannon chalate hain.");
+  fireSeq([q.a,q.b],1.2,run);
+  setTimeout(()=>{
+    if(run!==S.run) return;
+    if(q.ok){
+      b.classList.add("ok"); M.act="cheer"; M.tid=null; M.bubble="Shabash!"; M.bubT=now(); startCheer(); Wd.tick={t:now()};
+      const t="Shabash! Dono gend ek hi jagah gireen, kyunki ye do angle milkar ninety banate hain.";
+      setCap(t); speak(t);
+    } else {
+      b.classList.add("bad"); M.act="shrug"; M.tid=null; M.bubble="Hmm?"; M.bubT=now();
+      const t="Nahi nahi! Dekho, dono gend alag jagah giri. Aise angle chuno jo milkar ninety banayein.";
+      setCap(t); speak(t,()=>{ document.querySelectorAll(".qopt").forEach(x=>{ if(!x.classList.contains("bad")) x.disabled=false; }); M.act="think"; });
+    }
+  },1.2e3+(1.1+3.3)*1e3/1);
+};
+$("#play").onclick=()=>{
+  if(S.playing){ S.paused=true; S.playing=false; S.run++; stopSpeech(); M.act="idle"; M.tid=null; setBtn(); }
+  else if(S.paused){ playFrom(S.i); }
+  else startScene(S.sc);
+};
+$("#replay").onclick=()=>startScene(S.sc);
+$("#prev").onclick=()=>{ if(S.sc>0) startScene(S.sc-1); };
+$("#next").onclick=()=>{ if(S.sc<SL.length-1) startScene(S.sc+1); };
+$("#voice").onclick=()=>{ S.voice=!S.voice; const b=$("#voice"); b.setAttribute("aria-pressed",String(S.voice)); b.textContent=S.voice?"Voice on":"Voice off"; if(S.playing) playFrom(S.i); };
+const SPD=[.85,1,1.25];
+$("#speed").onclick=()=>{ S.speed=SPD[(SPD.indexOf(S.speed)+1)%SPD.length]; $("#speed").textContent=S.speed+"x"; if(S.playing) playFrom(S.i); };
+
+/* ---------- targets ---------- */
+function targetWorld(id){
+  if(!id) return null;
+  if(id==="cannon") return {x:LY.ox-34,y:LY.gy-16};
+  if(id==="arc"){ const s=Wd.shots[Wd.shots.length-1]; if(!s) return {x:LY.ox+150,y:LY.gy-120};
+    return {x:LY.ox+s.R/2*LY.s,y:LY.gy-8-s.H*LY.s-10}; }
+  if(id==="vec") return {x:LY.ox+VX+10,y:LY.gy-8-VY/2};
+  return null;
+}
+function startCheer(){
+  M.js=now();
+  for(let k=0;k<14;k++) Wd.sparks.push({x:M.x+(Math.random()-.5)*40,y:LY.floorY-200*LY.ms,vx:(Math.random()-.5)*260,vy:-120-Math.random()*160,t:now(),col:[C.sun,C.coral,C.blue,C.green][k%4],r:6+Math.random()*6});
+}
+
+/* ---------- two-bone IK (local units, y down) ---------- */
+function ik(sx,sy,tx,ty,a,b,bend){
+  const dx=tx-sx,dy=ty-sy; let d=Math.hypot(dx,dy)||1; const ang=Math.atan2(dy,dx);
+  d=clamp(d,Math.abs(a-b)+.5,a+b-.5);
+  const A=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)), ea=ang+bend*A;
+  return {ex:sx+a*Math.cos(ea),ey:sy+a*Math.sin(ea),hx:sx+d*Math.cos(ang),hy:sy+d*Math.sin(ang)};
+}
+
+/* ---------- Mimi update ---------- */
+function updateMimi(dt,t){
+  const ms=LY.ms, a=M.act;
+  let T=null;
+  if(a==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+l.w*l.prog+2,y:l.y-12}; }
+  else if(a==="point"||a==="fire") T=targetWorld(M.tid);
+  if(T) M.tx=clamp(T.x-LY.stand,60,LY.W-60);
+  /* walk */
+  const dx=M.tx-M.x, vx=clamp(dx*4.5,-250,250);
+  M.x+=vx*dt; M.wk+=((Math.abs(vx)>28?1:0)-M.wk)*Math.min(1,dt*8); M.ph+=Math.abs(vx)*dt*.05;
+  let want=M.fd; if(T&&Math.abs(T.x-M.x)>16) want=T.x>M.x?1:-1; else if(Math.abs(dx)>12) want=dx>0?1:-1;
+  M.fd=want; M.fv+=(want-M.fv)*Math.min(1,dt*11);
+  /* jump */
+  const jt=t-M.js, amp=RM?6:34;
+  M.y = (a==="cheer"&&jt>=0&&jt<3*Math.PI/6)?-Math.abs(Math.sin(jt*6))*amp:M.y*(1-Math.min(1,dt*12));
+  const loc=P=>({x:((P.x-M.x)/ms)*M.fd,y:(P.y-(LY.floorY+M.y))/ms});
+  const k=1-Math.exp(-dt*12);
+  let hf,hb,tool=null,toolLen=0;
+  const talk=M.talking?1:0;
+  hb={x:-24+Math.sin(t*3.1)*13*talk,y:-106-Math.abs(Math.sin(t*2.2))*18*talk};
+  hf={x:24+Math.sin(t*2.7+1)*8*talk,y:-104-Math.abs(Math.sin(t*2.9))*14*talk};
+  if(a==="wave"){ hf={x:46,y:-252+Math.sin(t*9)*(RM?3:14)}; }
+  if(a==="think"){ hf={x:16,y:-208}; hb={x:-10,y:-128}; }
+  if(a==="cheer"){ hf={x:34,y:-272}; hb={x:-34,y:-272}; }
+  if(a==="shrug"){ hf={x:62,y:-150}; hb={x:-62,y:-150}; }
+  if(T&&(a==="point"||a==="fire"||a==="write")){
+    const Tl=loc(T), dxl=Tl.x-SH.x, dyl=Tl.y-SH.y, d=Math.hypot(dxl,dyl)||1, ux=dxl/d, uy=dyl/d;
+    let L;
+    if(a==="write"){ L=16; tool="marker"; }
+    else { L=clamp(d-.85*108,30,300); tool="stick"; if(t-M.poke<.3) L+=16*Math.sin(Math.PI*(t-M.poke)/.3); }
+    hf={x:Tl.x-ux*L,y:Tl.y-uy*L}; toolLen=L;
+    if(a==="write") hb={x:-20,y:-126};
+  }
+  M.hf.x+=(hf.x-M.hf.x)*k; M.hf.y+=(hf.y-M.hf.y)*k;
+  M.hb.x+=(hb.x-M.hb.x)*k; M.hb.y+=(hb.y-M.hb.y)*k;
+  M.tool=tool||M.tool; M.tl+=((tool?toolLen:0)-M.tl)*Math.min(1,dt*12); if(!tool&&M.tl<1) M.tool=null;
+  M.tilt+=((a==="think"?.22:a==="shrug"?-.16:T?-.05:0)-M.tilt)*k;
+  /* eye look */
+  const hd={x:0,y:-228}; let lk={x:1,y:0};
+  if(T){ const Tl=loc(T); const ddx=Tl.x-hd.x, ddy=Tl.y-hd.y, dd=Math.hypot(ddx,ddy)||1; lk={x:ddx/dd,y:ddy/dd}; }
+  M.look.x+=(lk.x-M.look.x)*k; M.look.y+=(lk.y-M.look.y)*k;
+}
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+function limb(p,w,col){
+  cx.lineCap="round"; cx.lineJoin="round";
+  cx.strokeStyle=C.ink; cx.lineWidth=w+6; cx.beginPath(); cx.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) cx.lineTo(p[i],p[i+1]); cx.stroke();
+  cx.strokeStyle=col; cx.lineWidth=w; cx.beginPath(); cx.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) cx.lineTo(p[i],p[i+1]); cx.stroke();
+}
+function star(x,y,r,rot,col){
+  cx.save(); cx.translate(x,y); cx.rotate(rot); cx.fillStyle=col; cx.strokeStyle=C.ink; cx.lineWidth=2; cx.beginPath();
+  for(let i=0;i<8;i++){ const rad=i%2?r*.38:r, an=i*Math.PI/4; cx.lineTo(Math.cos(an)*rad,Math.sin(an)*rad); }
+  cx.closePath(); cx.fill(); cx.stroke(); cx.restore();
+}
+
+/* ---------- scene drawing ---------- */
+function drawRoom(){
+  const b=LY.bd, floorTop=b.y+b.h+14;
+  cx.fillStyle=C.wall; cx.fillRect(0,0,LY.W,LY.H);
+  cx.fillStyle=C.wall2; cx.fillRect(0,floorTop-46,LY.W,46);
+  cx.fillStyle=C.floor; cx.fillRect(0,floorTop,LY.W,LY.H-floorTop);
+  cx.strokeStyle=C.floor2; cx.lineWidth=3;
+  for(let y=floorTop+26;y<LY.H;y+=34){ cx.beginPath(); cx.moveTo(0,y); cx.lineTo(LY.W,y); cx.stroke(); }
+  cx.strokeStyle=C.ink; cx.lineWidth=4; cx.beginPath(); cx.moveTo(0,floorTop); cx.lineTo(LY.W,floorTop); cx.stroke();
+  /* board */
+  cx.fillStyle="rgba(27,34,54,.18)"; rr(b.x-2,b.y+8,b.w+12,b.h+12,10); cx.fill();
+  cx.fillStyle=C.frame; rr(b.x-8,b.y-8,b.w+16,b.h+16,12); cx.fill();
+  cx.strokeStyle=C.ink; cx.lineWidth=3; cx.stroke();
+  cx.fillStyle=C.board; rr(b.x,b.y,b.w,b.h,6); cx.fill();
+  cx.save(); rr(b.x,b.y,b.w,b.h,6); cx.clip();
+  cx.strokeStyle=C.grid; cx.lineWidth=1;
+  for(let x=b.x+24;x<b.x+b.w;x+=24){ cx.beginPath(); cx.moveTo(x,b.y); cx.lineTo(x,b.y+b.h); cx.stroke(); }
+  for(let y=b.y+24;y<b.y+b.h;y+=24){ cx.beginPath(); cx.moveTo(b.x,y); cx.lineTo(b.x+b.w,y); cx.stroke(); }
+  cx.restore();
+  /* marker tray */
+  cx.fillStyle=C.frame; rr(b.x+b.w*.55,b.y+b.h+2,b.w*.4,9,4); cx.fill(); cx.stroke();
+  [[C.blue,0],[C.red,26],[C.green,52]].forEach(([c,o])=>{ cx.fillStyle=c; rr(b.x+b.w*.58+o,b.y+b.h-6,20,9,4); cx.fill(); cx.lineWidth=2; cx.stroke(); });
+}
+function drawBoardContent(t){
+  const T=LY.title;
+  cx.font=T.fs+"px "+HAND; cx.fillStyle=C.coral; cx.textBaseline="alphabetic";
+  cx.fillText(SL[S.sc].title,T.x,T.y);
+  const w=cx.measureText(SL[S.sc].title).width;
+  cx.strokeStyle=C.red; cx.lineWidth=3.5; cx.lineCap="round"; cx.beginPath();
+  for(let x=0;x<=w;x+=6){ const yy=T.y+10+Math.sin(x*.22)*2.4; x?cx.lineTo(T.x+x,yy):cx.moveTo(T.x+x,yy); } cx.stroke();
+  cx.font=LY.fs+"px "+HAND;
+  Wd.lines.forEach(l=>{
+    l.w=cx.measureText(l.t).width;
+    if(l.prog<=0) return;
+    cx.save(); cx.beginPath(); cx.rect(l.x-6,l.y-LY.fs-4,(l.w+12)*l.prog,LY.fs+22); cx.clip();
+    cx.fillStyle=l.c; cx.fillText(l.t,l.x,l.y); cx.restore();
+  });
+  drawDiagram(t);
+}
+function ltxt(t,x,y,col){ cx.lineJoin="round"; cx.strokeStyle="#fff"; cx.lineWidth=6; cx.strokeText(t,x,y); cx.fillStyle=col; cx.fillText(t,x,y); }
+function arrow(x1,y1,x2,y2,col,w){
+  cx.strokeStyle=col; cx.fillStyle=col; cx.lineWidth=w; cx.lineCap="round";
+  cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.stroke();
+  const an=Math.atan2(y2-y1,x2-x1); cx.beginPath(); cx.moveTo(x2,y2);
+  cx.lineTo(x2-12*Math.cos(an-.45),y2-12*Math.sin(an-.45)); cx.lineTo(x2-12*Math.cos(an+.45),y2-12*Math.sin(an+.45)); cx.closePath(); cx.fill();
+}
+function drawDiagram(t){
+  const gy=LY.gy, ox=LY.ox, b=LY.bd, gx1=b.x+b.w-22;
+  /* ground */
+  cx.strokeStyle=C.ink; cx.lineWidth=4; cx.lineCap="round"; cx.beginPath(); cx.moveTo(ox-70,gy); cx.lineTo(gx1,gy); cx.stroke();
+  cx.lineWidth=2; for(let x=ox-60;x<gx1;x+=16){ cx.beginPath(); cx.moveTo(x,gy+3); cx.lineTo(x-8,gy+12); cx.stroke(); }
+  /* vectors (slide 1) */
+  const vp=clamp((t-Wd.vecT)/1,0,1);
+  if(vp>0&&S.sc===0){
+    const r=50*Math.PI/180; VX=U*Math.cos(r)*6; VY=U*Math.sin(r)*6;
+    const px=ox,py=gy-8;
+    arrow(px,py,px+VX*vp,py,C.blue,4);
+    cx.setLineDash([7,6]); cx.strokeStyle=C.green; cx.lineWidth=3.5; cx.beginPath(); cx.moveTo(px+VX,py); cx.lineTo(px+VX,py-VY*vp); cx.stroke(); cx.setLineDash([]);
+    arrow(px,py,px+VX*vp,py-VY*vp,C.red,4);
+    if(vp>.7){ cx.font="24px "+HAND; ltxt("u cosθ",px+VX*.3,py+34,C.blue); ltxt("u sinθ",px+VX+10,py-VY*.5,C.green); ltxt("u",px+VX*.4-20,py-VY*.62,C.red); }
+  }
+  /* trajectories */
+  Wd.shots.forEach(s=>{
+    const el=(t-s.t0)*SIM, tt=clamp(el,0,s.Tf), n=Math.max(2,Math.round(48*tt/s.Tf));
+    cx.strokeStyle=s.col; cx.lineWidth=4; cx.lineCap="round"; cx.setLineDash([1,10]); cx.beginPath();
+    for(let i=0;i<=n;i++){ const p=shotPos(s,s.Tf*i/48*(tt/s.Tf)*(48/n)); i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y); }
+    cx.stroke(); cx.setLineDash([]);
+    if(el>=s.Tf){
+      if(!s.landed){ s.landed=true; for(let k=0;k<6;k++) Wd.puffs.push({x:LY.ox+s.R*LY.s,y:gy-4,r:5,vx:(Math.random()-.5)*90,vy:-10-Math.random()*40,t:t}); }
+      const lx=LY.ox+s.R*LY.s;
+      cx.strokeStyle=s.col; cx.lineWidth=4; cx.beginPath(); cx.moveTo(lx-8,gy-10); cx.lineTo(lx+8,gy+6); cx.moveTo(lx+8,gy-10); cx.lineTo(lx-8,gy+6); cx.stroke();
+      cx.font="23px "+HAND; cx.textAlign="center"; ltxt(s.ang+"°  R = "+s.R.toFixed(1)+" m",clamp(lx,LY.bd.x+80,LY.bd.x+LY.bd.w-80),gy+LY.lab+14+26*((Wd.shots.indexOf(s))%2),s.col); cx.textAlign="left";
+    } else {
+      const p=shotPos(s,tt); cx.fillStyle=C.sun; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.arc(p.x,p.y,8,0,7); cx.fill(); cx.stroke();
+      cx.strokeStyle=C.red; cx.lineWidth=2; cx.beginPath(); cx.arc(p.x,p.y,5,.3,2.4); cx.stroke();
+    }
+  });
+  drawCannon(t);
+  /* tick */
+  if(Wd.tick){
+    const p=clamp((t-Wd.tick.t)/.7,0,1), fade=clamp(1-(t-Wd.tick.t-3.5)/1,0,1);
+    if(fade>0){ const cxp=b.x+b.w*(LY.port?.5:.3), cyp=b.y+b.h*(LY.port?.78:.62);
+      cx.save(); cx.globalAlpha=fade; cx.strokeStyle=C.green; cx.lineWidth=14; cx.lineCap="round"; cx.lineJoin="round"; cx.beginPath();
+      const pts=[[-40,0],[-12,30],[46,-44]]; const tot=2*p; cx.moveTo(cxp+pts[0][0],cyp+pts[0][1]);
+      if(tot>0){ const f=Math.min(1,tot); cx.lineTo(cxp+pts[0][0]+(pts[1][0]-pts[0][0])*f,cyp+pts[0][1]+(pts[1][1]-pts[0][1])*f); }
+      if(tot>1){ const f=tot-1; cx.lineTo(cxp+pts[1][0]+(pts[2][0]-pts[1][0])*f,cyp+pts[1][1]+(pts[2][1]-pts[1][1])*f); }
+      cx.stroke(); cx.restore(); }
+  }
+}
+function drawCannon(t){
+  const ox=LY.ox, gy=LY.gy; CN.a+=(CN.t-CN.a)*.14;
+  const rc=clamp(1-(t-Wd.recoil)/.35,0,1);
+  /* button box */
+  cx.fillStyle=C.metal; cx.strokeStyle=C.ink; cx.lineWidth=3; rr(ox-46,gy-22,26,22,5); cx.fill(); cx.stroke();
+  const pushed=(t-M.poke)<.2;
+  cx.fillStyle=C.red; cx.beginPath(); cx.arc(ox-33,gy-22+(pushed?4:0),8,Math.PI,0); cx.fill(); cx.stroke();
+  /* barrel */
+  cx.save(); cx.translate(ox,gy-8); cx.rotate(-CN.a*Math.PI/180); cx.translate(-rc*9,0);
+  cx.fillStyle=C.metal; rr(-4,-9,52,18,6); cx.fill(); cx.stroke();
+  cx.fillStyle="#56627E"; rr(40,-11,10,22,4); cx.fill(); cx.stroke(); cx.restore();
+  /* wheel */
+  cx.fillStyle=C.coral; cx.beginPath(); cx.arc(ox-4,gy-12,13,0,7); cx.fill(); cx.stroke();
+  cx.fillStyle=C.ink; cx.beginPath(); cx.arc(ox-4,gy-12,4,0,7); cx.fill();
+}
+
+/* ---------- Mimi drawing ---------- */
+function drawMimi(t){
+  const ms=LY.ms, fv=Math.abs(M.fv)<.2?(M.fv<0?-.2:.2):M.fv;
+  const bob=Math.sin(M.ph*2)*2.5*M.wk+Math.sin(t*2)*1.2;
+  /* shadow */
+  const lift=clamp(-M.y/40,0,1);
+  cx.fillStyle="rgba(27,34,54,.22)"; cx.beginPath(); cx.ellipse(M.x,LY.floorY+4,38*ms*(1-lift*.35),8*ms,0,0,7); cx.fill();
+  cx.save(); cx.translate(M.x,LY.floorY+M.y); cx.scale(ms*fv,ms);
+  /* legs */
+  const hip={x:0,y:-106+bob}, air=clamp(-M.y/30,0,1);
+  const fA={x:-12+Math.sin(M.ph)*26*M.wk,y:-Math.max(0,Math.cos(M.ph))*16*M.wk-air*22};
+  const fB={x:12+Math.sin(M.ph+Math.PI)*26*M.wk,y:-Math.max(0,Math.cos(M.ph+Math.PI))*16*M.wk-air*22};
+  [fB,fA].forEach(f=>{ const L=ik(hip.x,hip.y,f.x,f.y,54,54,-1);
+    limb([hip.x,hip.y,L.ex,L.ey,L.hx,L.hy],18,C.pants);
+    cx.fillStyle="#fff"; cx.strokeStyle=C.ink; cx.lineWidth=3.5; cx.beginPath(); cx.ellipse(L.hx+7,L.hy+3,15,7.5,0,0,7); cx.fill(); cx.stroke(); });
+  /* cool student hoodie torso */
+  cx.fillStyle="#6C79D8"; cx.strokeStyle=C.ink; cx.lineWidth=4; cx.lineJoin="round";
+  cx.beginPath(); cx.moveTo(-22,-188+bob); cx.quadraticCurveTo(0,-200+bob,22,-188+bob); cx.lineTo(31,-84+bob*.4); cx.quadraticCurveTo(0,-75+bob*.4,-31,-84+bob*.4); cx.closePath(); cx.fill(); cx.stroke();
+  /* hoodie pocket, seams and drawstrings */
+  cx.fillStyle="#8792EF"; rr(-16,-119+bob*.4,32,23,7); cx.fill(); cx.stroke();
+  cx.strokeStyle="#E9E9FF"; cx.lineWidth=2.4; cx.beginPath(); cx.moveTo(-6,-180+bob); cx.lineTo(-8,-150+bob); cx.moveTo(6,-180+bob); cx.lineTo(8,-150+bob); cx.stroke();
+  cx.fillStyle="#F7F7FF"; cx.beginPath(); cx.arc(-8,-148+bob,2.3,0,7); cx.arc(8,-148+bob,2.3,0,7); cx.fill();
+  cx.fillStyle="#F6C9A3"; cx.fillRect(-5,-204+bob,10,14);
+  /* both arms are drawn over the hoodie, so neither hand disappears behind the body */
+  const SHb={x:SH.x,y:SH.y+bob*.5};
+  const ab=ik(SHb.x,SHb.y,M.hb.x,M.hb.y,55,51,-1);
+  limb([SHb.x,SHb.y,ab.ex,ab.ey],17,"#8792EF"); limb([ab.ex,ab.ey,ab.hx,ab.hy],12,C.skin);
+  cx.fillStyle=C.skin; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.arc(ab.hx,ab.hy,8,0,7); cx.fill(); cx.stroke();
+  cx.strokeStyle=C.ink; cx.lineWidth=1.7; cx.beginPath(); cx.moveTo(ab.hx-2,ab.hy+2); cx.lineTo(ab.hx-3,ab.hy+6); cx.moveTo(ab.hx+2,ab.hy+2); cx.lineTo(ab.hx+3,ab.hy+6); cx.stroke();
+  /* head */
+  cx.save(); cx.translate(0,-228+bob+(M.talking?Math.sin(t*8)*1.2:0)); cx.rotate(M.tilt);
+  cx.fillStyle=C.hair; cx.strokeStyle=C.ink; cx.lineWidth=4; cx.beginPath(); cx.arc(-24,-36,12,0,7); cx.fill(); cx.stroke();
+  cx.fillStyle=C.skin; cx.beginPath(); cx.arc(0,0,31,0,7); cx.fill(); cx.stroke();
+  cx.fillStyle=C.hair; cx.beginPath(); cx.arc(0,0,31,Math.PI*.93,Math.PI*2.1); cx.quadraticCurveTo(20,-18,-8,-20); cx.quadraticCurveTo(-26,-14,-30,2); cx.closePath(); cx.fill(); cx.lineWidth=3; cx.stroke();
+  cx.fillStyle=C.sun; cx.beginPath(); cx.arc(-19,-27,4.5,0,7); cx.fill();
+  const happy=M.act==="cheer", blink=(t%3.6)<.12;
+  const lx=M.look.x*3, ly=M.look.y*2.6;
+  [[4,0],[22,0]].forEach(([ex])=>{
+    if(happy||blink){ cx.strokeStyle=C.ink; cx.lineWidth=3.4; cx.lineCap="round"; cx.beginPath(); if(happy){ cx.arc(ex,2,6,Math.PI*1.1,Math.PI*1.9); } else { cx.moveTo(ex-6,1); cx.lineTo(ex+6,1); } cx.stroke(); }
+    else { cx.fillStyle="#fff"; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.ellipse(ex,0,7.2,8.2,0,0,7); cx.fill(); cx.stroke();
+      cx.fillStyle=C.ink; cx.beginPath(); cx.arc(ex+lx,ly,3.6,0,7); cx.fill(); }
+  });
+  cx.strokeStyle=C.ink; cx.lineWidth=3; cx.lineCap="round";
+  const rb=happy?-5:(M.act==="think"?-3:0);
+  cx.beginPath(); cx.moveTo(-2,-14+rb); cx.lineTo(10,-15+rb); cx.moveTo(16,-15+rb-(M.act==="think"?4:0)); cx.lineTo(28,-13+rb); cx.stroke();
+  cx.fillStyle="rgba(255,111,89,.35)"; cx.beginPath(); cx.arc(-1,13,5,0,7); cx.arc(28,13,5,0,7); cx.fill();
+  cx.strokeStyle=C.ink; cx.fillStyle=C.ink; cx.lineWidth=3.4;
+  if(happy){ cx.fillStyle="#fff"; cx.beginPath(); cx.moveTo(4,13); cx.quadraticCurveTo(14,32,26,13); cx.closePath(); cx.fill(); cx.stroke(); }
+  else if(M.talking){ cx.fillStyle="#7A1F2B"; cx.beginPath(); cx.ellipse(15,16,6.5,2+(Math.sin(t*16)*.5+.5)*6,0,0,7); cx.fill(); cx.stroke(); }
+  else { cx.beginPath(); cx.moveTo(7,15); cx.quadraticCurveTo(15,22,24,15); cx.stroke(); }
+  cx.restore();
+  /* front arm */
+  const af=ik(SHb.x,SHb.y,M.hf.x,M.hf.y,56,52,M.act==="cheer"||M.act==="wave"||M.act==="think"?-1:1);
+  limb([SHb.x,SHb.y,af.ex,af.ey],17,"#8792EF"); limb([af.ex,af.ey,af.hx,af.hy],12,C.skin);
+  if(M.tool&&M.tl>1){
+    const Tl=M.tool==="marker"?null:null; // direction from elbow to hand extended
+    let dx=af.hx-af.ex, dy=af.hy-af.ey; const d=Math.hypot(dx,dy)||1;
+    const tgt=currentTargetLocal(); if(tgt){ dx=tgt.x-af.hx; dy=tgt.y-af.hy; const dd=Math.hypot(dx,dy)||1; dx/=dd; dy/=dd; } else { dx/=d; dy/=d; }
+    const L=M.tl;
+    if(M.tool==="stick"){ limb([af.hx-dx*6,af.hy-dy*6,af.hx+dx*L,af.hy+dy*L],5,"#8A5A2B"); cx.fillStyle=C.red; cx.strokeStyle=C.ink; cx.lineWidth=2.5; cx.beginPath(); cx.arc(af.hx+dx*L,af.hy+dy*L,5.5,0,7); cx.fill(); cx.stroke(); }
+    else { const lc=Wd.lines[M.wi]?Wd.lines[M.wi].c:C.blue; limb([af.hx-dx*4,af.hy-dy*4,af.hx+dx*L,af.hy+dy*L],8,lc); }
+  }
+  cx.fillStyle=C.skin; cx.strokeStyle=C.ink; cx.lineWidth=3; cx.beginPath(); cx.arc(af.hx,af.hy,8,0,7); cx.fill(); cx.stroke();
+  cx.lineWidth=1.7; cx.beginPath(); cx.moveTo(af.hx-2,af.hy+2); cx.lineTo(af.hx-3,af.hy+6); cx.moveTo(af.hx+2,af.hy+2); cx.lineTo(af.hx+3,af.hy+6); cx.stroke();
+  cx.restore();
+}
+function currentTargetLocal(){
+  let T=null;
+  if(M.act==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+l.w*l.prog+2,y:l.y-12}; }
+  else if(M.act==="point"||M.act==="fire") T=targetWorld(M.tid);
+  if(!T) return null;
+  return {x:((T.x-M.x)/LY.ms)*M.fd,y:(T.y-(LY.floorY+M.y))/LY.ms};
+}
+function drawBubble(t){
+  if(!M.bubble) return; const age=t-M.bubT; if(age<0||age>3.8) return;
+  const pop=Math.min(1,age*7), fade=age>3.2?Math.max(0,1-(age-3.2)/.6):1;
+  cx.save(); cx.globalAlpha=fade; cx.font="800 18px "+BODYF; const tw=cx.measureText(M.bubble).width, w=tw+28, h=38;
+  let bx=clamp(M.x+M.fd*58,w/2+10,LY.W-w/2-10), by=LY.floorY+M.y-LY.ms*300-8;
+  by=Math.max(by,h+6);
+  cx.translate(bx,by); cx.scale(pop,pop);
+  cx.fillStyle="#fff"; cx.strokeStyle=C.ink; cx.lineWidth=3.5; rr(-w/2,-h/2,w,h,14); cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(-M.fd*14,h/2-1); cx.lineTo(-M.fd*26,h/2+14); cx.lineTo(-M.fd*2,h/2-1); cx.closePath(); cx.fillStyle="#fff"; cx.fill(); cx.stroke();
+  cx.fillStyle="#fff"; cx.fillRect(-M.fd*25,h/2-4,M.fd*22,5);
+  cx.fillStyle=C.ink; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(M.bubble,0,1); cx.restore();
+}
+function drawFx(t,dt){
+  Wd.puffs=Wd.puffs.filter(p=>t-p.t<.9);
+  Wd.puffs.forEach(p=>{ const a=(t-p.t); const r=p.r+a*22; cx.globalAlpha=Math.max(0,1-a/.9)*.8; cx.fillStyle="#EEF2F6"; cx.strokeStyle=C.ink; cx.lineWidth=2;
+    cx.beginPath(); cx.arc(p.x+p.vx*a,p.y+p.vy*a,r,0,7); cx.fill(); cx.stroke(); cx.globalAlpha=1; });
+  Wd.sparks=Wd.sparks.filter(p=>t-p.t<1.6);
+  Wd.sparks.forEach(p=>{ const a=t-p.t; cx.globalAlpha=Math.max(0,1-a/1.6);
+    star(p.x+p.vx*a,p.y+p.vy*a+260*a*a,p.r,a*5,p.col); cx.globalAlpha=1; });
+}
+
+/* ---------- main loop ---------- */
+let last=performance.now();
+function frame(nowMs){
+  const dt=Math.min(.033,Math.max(0,(nowMs-last)/1000)); last=nowMs; const t=nowMs/1000;
+  cx.setTransform(K,0,0,K,0,0); cx.textAlign="left";
+  Wd.lines.forEach(l=>{ if(l.prog<l.tgt) l.prog=Math.min(l.tgt,l.prog+l.rate*dt); });
+  updateMimi(dt,t);
+  drawRoom(); drawBoardContent(t); drawMimi(t); drawFx(t,dt); drawBubble(t);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- sizing ---------- */
+function resize(){
+  const w=Math.max(280,$("#stagewrap").clientWidth), port=w<620;
+  if(!LY||LY.port!==port){ LY=mkLayout(port); if(Wd.lines.length) relayLines(); M.x=M.tx=LY.W*(port?.2:.12); }
+  const dpr=Math.min(2,window.devicePixelRatio||1), h=w*LY.H/LY.W;
+  cv.style.height=h+"px"; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); K=cv.width/LY.W;
+}
+LY=mkLayout(false); resize();
+loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
+setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
+window.addEventListener("resize",resize);
+if(window.ResizeObserver) new ResizeObserver(resize).observe($("#stagewrap"));
+if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').catch(()=>{});
+
+/* PadhAI host bridge: exact uploaded classroom design, driven by live lesson data. */
+window.addEventListener("message", event => {
+  if (event.source !== window.parent || !event.data || event.data.type !== "PADHAI_SMARTLEARN") return;
+  const data = event.data;
+  if (data.action === "render") {
+    S.run++; stopSpeech(); S.voice = false; S.playing = false; S.paused = true;
+    const lines = (Array.isArray(data.lines) ? data.lines : []).slice(0, 3).map((t, i) => ({ t: String(t || ""), c: [C.blue, C.green, C.coral][i] }));
+    SL[0] = { title: String(data.title || "Mimi Classroom"), lines, init: [], say: [] };
+    S.sc = 0; S.i = 0; loadScene(0, "rest"); M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+  } else if (data.action === "point") {
+    const index = Number.isInteger(data.index) ? data.index : 0;
+    revealLine(index, true); M.act = "point"; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
+  } else if (data.action === "pause") {
+    S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn();
+  } else if (data.action === "idle") {
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap("");
+  }
+});
+requestAnimationFrame(frame);
+</script>
+
+</body></html>
