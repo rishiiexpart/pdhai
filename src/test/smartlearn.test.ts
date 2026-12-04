@@ -138,7 +138,10 @@ describe("SmartLearn board mode", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
     expect(classroom).toContain("function wrapText(ctx,text,maxWidth=580)");
     expect(classroom).toContain("l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28");
-    expect(classroom).toContain("title:{x:50,y:64,fs:32},fs:22");
+    // Layout now scales title position/font size to the actual embedded canvas
+    // dimensions; assert the responsive layout contract rather than stale fixed pixels.
+    expect(classroom).toContain("title:{x:40*sx,y:H*.12,fs:Math.min(40,33*sy)}");
+    expect(classroom).toContain("fs:Math.min(27,22*sy)");
   });
 
   it("keeps the mobile iframe visible and stacks subtitle and classroom controls", () => {
