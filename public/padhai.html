@@ -329,7 +329,7 @@
       .mimi-thinking-card, .mimi-avatar-wrap, .mimi-think-dots span { animation: none; }
     }
     [hidden] { display:none !important; }
-  </style>
+  .mimi-thinking-portrait{display:block;width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #f4b7d8;box-shadow:0 5px 18px #d58bb555;animation:mimiPortraitFloat 2.4s ease-in-out infinite}@keyframes mimiPortraitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.mimi-thinking-portrait{animation:none}}</style>
 </head>
 <body>
   <div class="col">
@@ -1111,25 +1111,7 @@
       const subtitle = mimiEscape(sub == null ? 'Kota mentor mode on' : sub);
       return `<div class="mimi-thinking-card">
   <div class="mimi-avatar-wrap">
-    <svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mimi, AI teacher">
-      <circle cx="48" cy="48" r="44" fill="#FCE7F3"/>
-      <path d="M15 94c2-20 14-29 33-29s31 9 33 29" fill="#E98AB8"/>
-      <path d="M20 48C16 22 29 8 48 8s33 15 28 43l-7 17H26z" fill="#3B245F"/>
-      <path d="M29 42c0-16 8-25 19-25s19 9 19 25v14c0 14-8 23-19 23S29 70 29 56z" fill="#F8CDAE"/>
-      <path d="M28 45C19 27 27 10 42 9c-3 10-1 15 3 20 8-8 17-12 27-10 4 8 4 18-1 29-5-5-8-12-9-19-8 8-19 12-34 12z" fill="#3B245F"/>
-      <path d="M25 24C10 18 11 7 18 5c8 7 11 11 17 12M70 22C82 14 84 7 78 4c-7 8-10 11-15 14" stroke="#3B245F" stroke-width="8" stroke-linecap="round"/>
-      <path d="M37 53q4-4 8 0M52 53q4-4 8 0" stroke="#51352D" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="42" cy="54" r="1.6" fill="#34231F"/><circle cx="57" cy="54" r="1.6" fill="#34231F"/>
-      <path d="M45 65q3 3 7 0" stroke="#A94F58" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="34" cy="62" rx="5" ry="2.5" fill="#F28B91" opacity=".45"/><ellipse cx="63" cy="62" rx="5" ry="2.5" fill="#F28B91" opacity=".45"/>
-      <g stroke="#26364A" stroke-width="2.7" fill="none">
-        <rect x="31" y="47" width="19" height="15" rx="6"/><rect x="50" y="47" width="19" height="15" rx="6"/>
-        <path d="M50 54h0M31 52l-5-2M69 52l5-2"/>
-      </g>
-      <path d="M68 16l5-7 2 9 8 4-9 2-4 8-2-9-8-4z" fill="#EC78B7"/>
-      <path d="M36 80l12 8 12-8" fill="white" opacity=".95"/>
-      <circle cx="48" cy="5" r="3" fill="#F59E0B"><animate attributeName="opacity" values=".4;1;.4" dur="1.5s" repeatCount="indefinite"/></circle>
-    </svg>
+    <img src="/images/mimi-avatar.jpg" alt="Mimi, AI teacher" class="mimi-thinking-portrait" />
   </div>
   <div class="mimi-think-msg">
     <div class="mimi-think-title"><span>${title}</span><span class="mimi-think-dots"><span></span><span></span><span></span></span></div>
@@ -1137,7 +1119,6 @@
   </div>
 </div>`;
     }
-
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', S.theme);
       document.documentElement.setAttribute('data-exam', S.exam || 'neet');
