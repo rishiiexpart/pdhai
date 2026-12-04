@@ -1725,6 +1725,9 @@
     stModeLabel();
     $('#stMode').onclick = () => {
       ST.mode = ST.mode === 'smartlearn' ? 'visual' : 'smartlearn';
+      ST.visual = ST.mode === 'visual';
+      lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
+      $('#stBody').classList.toggle('visual', ST.visual);
       lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
       if (ST.mode === 'visual') { $('#stSlide').classList.remove('sl-on'); try { window.MimiClassroom?.pause?.(); } catch (_) {} return; }
       if (SL.state === 'ready') { $('#stSlide').classList.add('sl-on'); slSync(); } else if (ST.slides.length) slLoad();
