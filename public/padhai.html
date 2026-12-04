@@ -268,16 +268,20 @@
     .st-actions{display:flex;gap:7px;min-width:0}
     .st-actions .pill{flex:1;min-width:0;padding:8px 5px;font-size:.78rem}
     @media (orientation:landscape) and (min-width:620px){
-      #stage{display:flex;flex-direction:column;gap:7px;padding:8px;overflow:hidden}
-      .st-hd{flex:none}
-      .st-slide{flex:1;padding:0;overflow:hidden;min-height:0;gap:0}
+      /* Reference composition: full-height teaching scene left, explanation and controls right. */
+      #stage{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(300px,1fr);grid-template-rows:36px minmax(0,1fr);gap:8px;padding:8px;overflow:hidden}
+      .st-hd{grid-column:1/-1;grid-row:1;min-height:0;justify-content:flex-end}
+      .st-slide{grid-column:1;grid-row:2;display:block;min-width:0;min-height:0;height:100%;padding:0;overflow:hidden;border-radius:12px}
       .st-slide>.badge,.st-slide>h2{display:none}
-      #slHost{height:100%;min-height:0;border-radius:0}
-      #slHost iframe{height:100%!important;border-radius:0}
+      #slHost{width:100%;height:100%;min-height:0;border-radius:0;overflow:hidden}
+      #slHost iframe{display:block;width:100%;height:100%!important;border-radius:0}
       .st-slide:not(.sl-on) #stBody{display:block;padding:12px}
-      .st-bottom-bar{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:104px;max-height:22vh}
-      .st-sub{margin:0;max-height:2.8em;min-height:0;align-self:center}
-      .st-controls-panel{justify-content:center;min-height:0}
+      .st-bottom-bar{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:16px;width:100%;min-width:0;min-height:0;max-height:none}
+      .st-sub{width:100%;margin:0;max-height:5.6em;min-height:0;align-self:stretch;font-size:1rem;line-height:1.5;padding:16px}
+      .st-controls-panel{justify-content:center;min-height:0;gap:12px}
+      .st-actions,.st-nav,.st-tools{gap:8px}
+      .st-actions .pill,.st-nav .pill,.st-tools .pill{min-height:42px;font-size:.88rem;padding:8px 6px}
+      #stPlay{min-height:48px}
       #stDoubt{margin:0}
       #stRetry{margin:0}
     }
