@@ -84,13 +84,58 @@
     }
     const key = keyFor(exam, subject, chapter);
     let content = null, cacheStatus = "Bundled pilot content";
-    try { content = await cacheRead(key); } catch {}
+    // Prefer the latest owner-published shared chapter; fall back to this device's cache.
+    try {
+      const params = new URLSearchParams({ exam, subject, chapter, language: "english" });
+      const response = await fetch("/api/public/chapter-notes?" + params.toString(), { headers: { Accept: "application/json" } });
+      if (response.ok) {
+        const result = await response.json();
+        if (result.ok && result.found && result.note?.content) {
+          const saved = result.note.content;
+          content = {
+            title: saved.title || chapter,
+            subtitle: saved.subtitle || subject + " • " + exam,
+            overview: saved.overview || "",
+            sections: (saved.sections || []).map(section => ({
+              heading: section.heading,
+              body: section.explanation,
+              ...(section.keyPoints?.length ? { trap: "Key points: " + section.keyPoints.join(" • ") } : {})
+            })),
+            graphs: [],
+            revision: saved.quickRevision || [],
+          };
+          if (saved.formulas?.length) content.sections.push({
+            heading: "Formula reference",
+            body: saved.formulas.map(f => f.name + ": " + f.expression + (f.explanation ? " — " + f.explanation : "")).join("\\n"),
+            formula: saved.formulas.map(f => f.expression).join("  |  ")
+          });
+          if (saved.examples?.length) content.sections.push(...saved.examples.map(ex => ({
+            heading: "Worked example: " + ex.title,
+            body: ex.question + "\\n" + ex.steps.map((step, i) => (i + 1) + ". " + step).join("\\n") + "\\nAnswer: " + ex.answer,
+            example: ex.examTip || "Check units and the final result."
+          })));
+          if (saved.examTricks?.length) content.sections.push({ heading: "Exam quick methods", body: saved.examTricks.join("\\n") });
+          if (saved.commonMistakes?.length) content.sections.push({ heading: "Common mistakes", body: saved.commonMistakes.join("\\n") });
+          cacheStatus = "Loaded approved shared notes (v" + result.note.version + ")";
+          try { await cacheWrite(key, content); } catch {}
+        }
+      }
+    } catch {}
     if (!content) {
+      try { content = await cacheRead(key); } catch {}
+      if (content) cacheStatus = "Loaded from this device cache";
+    }
+    if (!content && /rotational motion/i.test(chapter) && /physics/i.test(subject)) {
       content = rotational;
-      try { await cacheWrite(key, content); cacheStatus = "Saved to this device"; } catch { cacheStatus = "Offline cache unavailable"; }
-    } else cacheStatus = "Loaded from this device cache";
+      try { await cacheWrite(key, content); cacheStatus = "Saved local pilot · awaiting shared publication"; } catch { cacheStatus = "Local pilot · offline cache unavailable"; }
+    }
+    if (!content) {
+      const hero = document.createElement("header"); hero.className = "pnotes-hero";
+      hero.innerHTML = '<div class="pnotes-kicker">PADHAI • CONTENT-FIRST NOTES</div><h1>'+esc(chapter)+'</h1><p>No approved shared notes or saved local copy is available yet. No AI generation was requested.</p>';
+      wrap.append(hero); main.append(wrap); return;
+    }
     const hero = document.createElement("header"); hero.className = "pnotes-hero";
-    hero.innerHTML = '<div class="pnotes-kicker">PADHAI • '+esc(subject.toUpperCase())+' • '+esc(exam.toUpperCase())+'</div><h1>'+esc(content.title)+'</h1><p>'+esc(content.subtitle)+'</p><p>'+esc(content.overview)+'</p><small>'+esc(cacheStatus)+' · No AI/API call</small>';
+    hero.innerHTML = '<div class="pnotes-kicker">PADHAI • '+esc(subject.toUpperCase())+' • '+esc(exam.toUpperCase())+'</div><h1>'+esc(content.title)+'</h1><p>'+esc(content.subtitle)+'</p><p>'+esc(content.overview)+'</p><small>'+esc(cacheStatus)+' · Shared database checked; no AI generation</small>';
     wrap.append(hero);
     const toc = document.createElement("nav"); toc.className = "pnotes-revision"; toc.innerHTML = '<b>IN THIS CHAPTER</b><ol>'+content.sections.map((s,i)=>'<li><a href="#pnotes-'+i+'" style="color:var(--cyan)">'+esc(s.heading)+'</a></li>').join("")+'</ol>';
     wrap.append(toc);
