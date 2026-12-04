@@ -40,6 +40,7 @@ CREATE INDEX chapter_notes_public_lookup ON public.chapter_notes
 CREATE INDEX chapter_notes_review_queue ON public.chapter_notes (updated_at DESC)
   WHERE status = 'needs_review';
 CREATE INDEX notes_batches_recent ON public.notes_batches (created_at DESC);
+CREATE INDEX chapter_notes_batch_id_idx ON public.chapter_notes (batch_id) WHERE batch_id IS NOT NULL;
 
 ALTER TABLE public.notes_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chapter_notes ENABLE ROW LEVEL SECURITY;

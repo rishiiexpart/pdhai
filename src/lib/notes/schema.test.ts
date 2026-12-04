@@ -9,6 +9,7 @@ const validContent = {
   sections: [{ heading: "Electric charge", explanation: "Charge is a property of matter.", keyPoints: ["Like charges repel."] }],
   formulas: [{ name: "Coulomb law", expression: "F = k|q1q2|/r²", explanation: "Force between point charges.", units: "N" }],
   diagrams: [{ title: "Field lines", description: "Radial field lines from a positive point charge.", labels: ["+Q", "outward"] }],
+  graphs: [{ title: "Illustrative field strength", description: "Conceptual inverse-square trend.", xAxisLabel: "Distance", yAxisLabel: "Field", points: [{ x: 1, y: 1 }, { x: 2, y: 0.25 }, { x: 3, y: 0.111 }] }],
   examples: [{ title: "Point charge", question: "Find field at distance r.", steps: ["Use E = kQ/r²"], answer: "E = kQ/r²", examTip: "Check SI units." }],
   examTricks: ["Use symmetry before resolving components."],
   commonMistakes: ["Do not add vector magnitudes blindly."],

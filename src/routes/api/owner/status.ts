@@ -3,6 +3,7 @@ import type { EnvLike } from "@/lib/ai/providers";
 import { checkOwnerPin, noteOwnerFailure, ownerFailuresLeft, ownerLocked, ownerPinSource } from "@/lib/owner/auth.server";
 import { pingAllKeys } from "@/lib/owner/ping.server";
 import { buildOwnerStatus } from "@/lib/owner/status";
+import { createNotesAdminSession, notesAdminCookie, isSameOriginRequest } from "@/lib/owner/notes-session.server";
 
 /**
  * Owner diagnostics endpoint. Every response is `no-store` and requires the PIN; keys are
@@ -35,7 +36,8 @@ export const Route = createFileRoute("/api/owner/status")({
   },
 });
 
-async function respond(_request: Request, pin: string, ping: boolean): Promise<Response> {
+async function respond(request: Request, pin: string, ping: boolean): Promise<Response> {
+  if (!isSameOriginRequest(request)) return json({ ok: false, error: "Same-origin request required." }, 403);
   if (ownerPinSource(env) === "missing") {
     return json({ ok: false, error: "Owner diagnostics are not configured. Set OWNER_PIN in the deployment secrets." }, 503);
   }
@@ -52,5 +54,8 @@ async function respond(_request: Request, pin: string, ping: boolean): Promise<R
 
   const status = buildOwnerStatus(env);
   if (ping) status.pings = await pingAllKeys(env);
-  return json({ ok: true, status }, 200);
+  const response = json({ ok: true, status }, 200);
+  const session = createNotesAdminSession(pin, env);
+  if (session) response.headers.append("Set-Cookie", notesAdminCookie(session, new URL(request.url).protocol === "https:"));
+  return response;
 }

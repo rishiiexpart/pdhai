@@ -14,51 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
-      question_solutions: {
+      chapter_notes: {
         Row: {
-          cache_key: string
+          batch_id: string | null
+          board: string | null
+          chapter: string
+          class_level: string | null
+          content: Json | null
+          content_version: number
           created_at: string
-          lease_token: string | null
-          lease_until: string | null
-          payload: Json | null
+          exam: string
+          generation_error: string | null
+          id: string
+          language: string
+          published_at: string | null
+          reviewed_at: string | null
+          status: string
+          stream: string | null
+          subject: string
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          cache_key: string
+          batch_id?: string | null
+          board?: string | null
+          chapter: string
+          class_level?: string | null
+          content?: Json | null
+          content_version?: number
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam: string
+          generation_error?: string | null
+          id?: string
+          language?: string
+          published_at?: string | null
+          reviewed_at?: string | null
+          status?: string
+          stream?: string | null
+          subject: string
+          updated_at?: string
         }
         Update: {
-          cache_key?: string
+          batch_id?: string | null
+          board?: string | null
+          chapter?: string
+          class_level?: string | null
+          content?: Json | null
+          content_version?: number
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam?: string
+          generation_error?: string | null
+          id?: string
+          language?: string
+          published_at?: string | null
+          reviewed_at?: string | null
+          status?: string
+          stream?: string | null
+          subject?: string
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chapter_notes_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "notes_batches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      topic_lessons: {
+      notes_batches: {
         Row: {
-          cache_key: string
+          board: string | null
+          class_level: string | null
           created_at: string
-          lease_token: string | null
-          lease_until: string | null
-          payload: Json | null
+          exam: string
+          id: string
+          status: string
+          stream: string | null
+          subject: string
+          title: string
+          total_chapters: number
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          cache_key: string
+          board?: string | null
+          class_level?: string | null
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam: string
+          id?: string
+          status?: string
+          stream?: string | null
+          subject: string
+          title: string
+          total_chapters?: number
+          updated_at?: string
         }
         Update: {
-          cache_key?: string
+          board?: string | null
+          class_level?: string | null
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam?: string
+          id?: string
+          status?: string
+          stream?: string | null
+          subject?: string
+          title?: string
+          total_chapters?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -67,10 +131,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_learning_cache: {
-        Args: { p_key: string; p_kind: string; p_token: string }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never

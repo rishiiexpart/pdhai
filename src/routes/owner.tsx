@@ -14,6 +14,7 @@ import type { OwnerStatus } from "@/lib/owner/status";
 
 const PIN_STORAGE_KEY = "padhai-owner-pin";
 
+type NotesDraft = { id: string; exam: string; subject: string; chapter: string; language: string; content_version: number; content: { title?: string; overview?: string; sections?: { heading: string; explanation: string }[] } };
 type StatusResponse =
   | { ok: true; status: OwnerStatus }
   | { ok: false; error?: string; locked?: boolean; attemptsLeft?: number };
@@ -48,6 +49,14 @@ function OwnerPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [drafts, setDrafts] = useState<NotesDraft[]>([]);
+  const [notesMessage, setNotesMessage] = useState("");
+  const [notesBusy, setNotesBusy] = useState(false);
+  const [noteExam, setNoteExam] = useState("JEE Main");
+  const [noteClass, setNoteClass] = useState("12");
+  const [noteStream, setNoteStream] = useState("Science");
+  const [noteSubject, setNoteSubject] = useState("Physics");
+  const [noteChapter, setNoteChapter] = useState("");
 
   const load = useCallback(
     async (candidate: string, action?: "ping") => {
@@ -66,6 +75,14 @@ function OwnerPage() {
           return;
         }
         setStatus(data.status);
+        try {
+          const queueResponse = await fetch("/api/owner/notes/review-queue", { credentials: "same-origin" });
+          const queueData = await queueResponse.json();
+          if (queueData.ok) setDrafts(queueData.drafts as NotesDraft[]);
+          else setNotesMessage(queueData.error || "Notes review queue is unavailable. Check OWNER_SESSION_SECRET.");
+        } catch {
+          setNotesMessage("Could not load the Notes review queue.");
+        }
         if (remember) localStorage.setItem(PIN_STORAGE_KEY, candidate);
       } catch {
         setError("Could not reach the diagnostics endpoint. Please try again.");
@@ -219,7 +236,83 @@ function OwnerPage() {
             ) : null}
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Recent activity</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Chapter Notes · Review queue</h2>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <p className="text-xs text-slate-500">Only owner-approved drafts become visible to students.</p>
+                <button type="button" disabled={notesBusy} onClick={async () => {
+                  setNotesBusy(true); setNotesMessage("");
+                  try {
+                    const response = await fetch("/api/owner/notes/review-queue", { credentials: "same-origin" });
+                    const data = await response.json();
+                    if (!data.ok) throw new Error(data.error || "Could not refresh queue.");
+                    setDrafts(data.drafts as NotesDraft[]);
+                  } catch (error) { setNotesMessage(error instanceof Error ? error.message : "Refresh failed."); }
+                  finally { setNotesBusy(false); }
+                }} className="rounded-lg border border-slate-700 px-3 py-2 text-xs hover:bg-slate-800 disabled:opacity-50">{notesBusy ? "Loading…" : "Refresh queue"}</button>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input value={noteExam} onChange={(event) => setNoteExam(event.target.value)} placeholder="Exam / Board (e.g. JEE Main)" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <input value={noteClass} onChange={(event) => setNoteClass(event.target.value)} placeholder="Class (e.g. 12)" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <select value={noteStream} onChange={(event) => setNoteStream(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
+                  <option>Science</option><option>Arts</option><option>Commerce</option><option>General</option>
+                </select>
+                <input value={noteSubject} onChange={(event) => setNoteSubject(event.target.value)} placeholder="Subject" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+                <input value={noteChapter} onChange={(event) => setNoteChapter(event.target.value)} placeholder="Chapter name" className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm sm:col-span-2" />
+              </div>
+              <button type="button" disabled={notesBusy || !noteSubject.trim() || !noteChapter.trim()} onClick={async () => {
+                setNotesBusy(true); setNotesMessage("Generating notes and validating content…");
+                try {
+                  const response = await fetch("/api/owner/notes/generate", {
+                    method: "POST", credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chapter: { exam: noteExam, board: null, classLevel: noteClass || null, stream: noteStream, subject: noteSubject, chapter: noteChapter, language: "english" } }),
+                  });
+                  const data = await response.json();
+                  if (!data.ok) throw new Error(data.error || "Generation failed.");
+                  setNotesMessage("Generated and saved " + noteChapter + " (v" + data.note.content_version + ") for review.");
+                  setNoteChapter("");
+                  const queueResponse = await fetch("/api/owner/notes/review-queue", { credentials: "same-origin" });
+                  const queueData = await queueResponse.json();
+                  if (queueData.ok) setDrafts(queueData.drafts as NotesDraft[]);
+                } catch (error) { setNotesMessage(error instanceof Error ? error.message : "Generation failed."); }
+                finally { setNotesBusy(false); }
+              }} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">{notesBusy ? "Please wait…" : "Generate chapter notes"}</button>
+              {notesMessage ? <p className="mt-3 text-sm text-amber-300">{notesMessage}</p> : null}
+              {drafts.length === 0 ? <p className="mt-3 text-sm text-slate-400">No notes waiting for review.</p> : (
+                <ul className="mt-3 space-y-3">
+                  {drafts.map((draft) => (
+                    <li key={draft.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-semibold">{draft.content?.title || draft.chapter}</p>
+                          <p className="mt-1 text-xs text-slate-400">{draft.exam} · {draft.subject} · {draft.chapter} · v{draft.content_version}</p>
+                        </div>
+                        <button type="button" disabled={notesBusy} onClick={async () => {
+                          setNotesBusy(true); setNotesMessage("");
+                          try {
+                            const response = await fetch("/api/owner/notes/publish", {
+                              method: "POST", credentials: "same-origin",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ noteId: draft.id }),
+                            });
+                            const data = await response.json();
+                            if (!data.ok) throw new Error(data.error || "Publish failed.");
+                            setDrafts((current) => current.filter((item) => item.id !== draft.id));
+                            setNotesMessage("Published " + draft.chapter + " (v" + data.note.content_version + ").");
+                          } catch (error) { setNotesMessage(error instanceof Error ? error.message : "Publish failed."); }
+                          finally { setNotesBusy(false); }
+                        }} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">Approve & publish</button>
+                      </div>
+                      {draft.content?.overview ? <p className="mt-3 text-sm text-slate-300">{draft.content.overview}</p> : null}
+                      <p className="mt-2 text-xs text-slate-500">{draft.content?.sections?.length || 0} sections · {draft.language}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+
               {status.events.length === 0 ? (
                 <p className="mt-3 text-sm text-slate-400">No model calls recorded in this process yet.</p>
               ) : (

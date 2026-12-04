@@ -1728,7 +1728,7 @@
         materials.appendChild(materialsHead);
         const materialGrid = el('div', 'material-grid');
         const materialItems = [
-          { icon: '📘', title: 'Chapter Notes', desc: 'Detailed explanations, diagrams, solved examples aur exam tricks.', status: 'NOTES COMING SOON', ready: false },
+          { icon: '📘', title: 'Chapter Notes', desc: 'Detailed chapter explanations, formulae, examples, tables aur graphs.', status: 'OPEN NOTES', ready: true },
           { icon: '📝', title: 'Practice Sheet', desc: 'Chapter-wise practice questions aur revision exercises.', status: 'COMING SOON', ready: false },
           { icon: '🎯', title: 'PYQ Sheet', desc: 'Previous-year questions, exam-wise practice aur solutions.', status: 'COMING SOON', ready: false },
           { icon: '⚡', title: 'Chapter Test', desc: 'Available chapter questions ke saath apni preparation check karo.', status: 'AVAILABLE NOW', ready: true }
@@ -1743,7 +1743,16 @@
             el('span', 'material-desc', item.desc),
             el('span', 'material-status', item.status)
           );
-          if (item.ready) card.onclick = () => { S.view = 'chaptertest'; render(); };
+          if (item.title === 'Chapter Notes') card.onclick = () => {
+            const examName = S.exam === 'jee' ? 'JEE Main' : S.exam === 'neet' ? 'NEET' : String(S.board || 'Board').toUpperCase();
+            window.PadhAINotes?.open(S.ch, S.sub.name, examName, main, () => render(), {
+              board: null,
+              classLevel: S.cls ? String(S.cls) : null,
+              stream: S.stream || null,
+              language: S.lang === 'hi' ? 'hinglish' : 'english'
+            });
+          };
+          else if (item.ready) card.onclick = () => { S.view = 'chaptertest'; render(); };
           materialGrid.appendChild(card);
         });
         materials.appendChild(materialGrid);
@@ -2268,5 +2277,6 @@
 
     render();
   </script>
+<script src="/notes-engine.js" defer></script>
 </body>
 </html>
