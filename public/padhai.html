@@ -235,9 +235,8 @@
     .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
     @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
     #slHost:empty, .st-slide:not(.sl-on) #slHost, .st-slide.sl-on #stBody { display:none; }
-    #slHost { width:100%; min-height:300px; overflow:hidden; border-radius:12px; will-change:transform; transform:translateZ(0); }
-    #slHost iframe { display:block;width:100%;height:820px;border:0;border-radius:12px;background:#DDF0EB;will-change:transform;transform:translateZ(0); }
-    @media (max-width:640px) { #slHost iframe { height:clamp(520px,75vh,620px); } }
+    #slHost { width:100%; aspect-ratio:16/9; max-height:52vh; overflow:hidden; border-radius:12px; will-change:transform; transform:translateZ(0); }
+    #slHost iframe { display:block;width:100%;height:100%;border:0;border-radius:12px;background:#DDF0EB;will-change:transform;transform:translateZ(0); }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-controls-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
     .st-actions{display:flex;gap:7px;min-width:0}
@@ -256,16 +255,19 @@
       #stDoubt{margin:0}
       #stRetry{margin:0}
     }
-    @media (max-width:619px){
-      #stage{gap:7px;padding:8px}
-      .st-slide{padding:8px;min-height:0}
-      #slHost{min-height:0}
-      #slHost iframe{height:100%!important}
-      .st-bottom-bar{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:6px}
-      .st-sub{max-height:2.8em;padding:6px;font-size:.78rem}
-      .st-actions .pill,.st-nav .pill{font-size:.66rem;padding:6px 3px}.st-tools .pill{font-size:.62rem;padding:3px 6px}
+    @media (max-width:619px), (orientation:portrait){
+      #stage{gap:7px;padding:8px}.st-slide{padding:8px;min-height:0}
+      #slHost{width:100%;aspect-ratio:16/9;max-height:52vh;min-height:0}
+      #slHost iframe{width:100%;height:100%!important}
+      .st-bottom-bar{display:flex;flex-direction:column;gap:6px;width:100%;flex:none;align-items:stretch}
+      .st-sub{width:100%;min-height:42px;max-height:none;font-size:.82rem;padding:8px 12px;margin-bottom:6px;overflow:visible}
+      .st-controls-panel{width:100%;display:flex;flex-direction:column;gap:6px}
+      .st-nav{display:flex;flex-direction:row;gap:6px;width:100%}.st-nav .pill{font-size:.78rem;padding:8px 6px;min-height:40px}
+      .st-nav #stPrev,.st-nav #stNext{flex:1}.st-nav #stPlay{flex:1.4}
+      .st-actions{display:flex;flex-direction:row;gap:6px;width:100%}.st-actions .pill{font-size:.72rem;padding:8px 4px;min-height:38px}
+      .st-actions #stAsk,.st-actions #stReplay,.st-actions #stVoice,.st-actions #stMode{flex:1}
+      .st-tools{display:flex;flex-direction:row;gap:6px;width:100%;justify-content:stretch}.st-tools .pill{flex:1;font-size:.68rem;padding:6px 4px;min-height:32px}
     }
-    @media (orientation:portrait){.st-bottom-bar{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:6px}.st-sub{max-height:2.8em}.st-actions .pill,.st-nav .pill{font-size:.68rem;padding:6px 3px}}
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     .hd-left { display:flex; gap:6px; align-items:center; }
     .streak { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:var(--accent); }
@@ -420,7 +422,7 @@
       <div id="slHost"></div>
       <p id="stBody"></p>
     </div>
-    <div class="st-bottom-bar"><div class="st-sub" id="stSpeech">🔊 Mimi: "One second, preparing the lesson…"</div><div class="st-controls-panel"><div class="st-actions"><button class="pill" id="stAsk" type="button">💬 Doubt</button><button class="pill" id="stReplay" type="button">↺ Replay</button><button class="pill" id="stResetBoard" type="button">↻ Reset</button><button class="pill" id="stReset" type="button">↻ Re-explain</button></div><div class="st-nav"><button class="pill" id="stPrev" type="button">← Previous</button><button class="send-btn" id="stPlay" type="button">⏸ Pause / ▶ Play</button><button class="send-btn" id="stNext" type="button">Next →</button></div><div class="st-tools"><button class="pill" id="stVoice" type="button">🔊 Voice</button><button class="pill" id="stSpeed" type="button">1x</button><button class="pill" id="stMode" type="button">✨ SmartLearn</button></div></div></div>
+    <div class="st-bottom-bar"><div class="st-sub" id="stSpeech">🔊 Mimi: "One second, preparing the lesson…"</div><div class="st-controls-panel"><div class="st-nav"><button class="pill" id="stPrev" type="button">← Previous</button><button class="send-btn" id="stPlay" type="button">⏸ Pause / ▶ Play</button><button class="send-btn" id="stNext" type="button">Next →</button></div><div class="st-actions"><button class="pill" id="stAsk" type="button">💬 Doubt</button><button class="pill" id="stReplay" type="button">↺ Replay</button><button class="pill" id="stVoice" type="button">🔊 Voice</button><button class="pill" id="stMode" type="button">✨ SmartLearn</button></div><div class="st-tools"><button class="pill" id="stResetBoard" type="button">↻ Reset</button><button class="pill" id="stReset" type="button">↻ Re-explain</button><button class="pill" id="stSpeed" type="button">1x</button></div></div></div>
     <form class="ask-row" id="stDoubt" hidden>
       <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="What didn't you understand? Write it here…"></textarea>
       <button id="stDoubtMicBtn" type="button" class="mic-btn" title="Speak doubt" aria-label="Voice input">🎙️</button>
