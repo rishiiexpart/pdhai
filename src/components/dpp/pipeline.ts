@@ -27,7 +27,7 @@ export type PageImage = {
 };
 
 const MAX_PAGES = 60;
-const BATCH_SIZE = 3;
+const BATCH_SIZE = 4;
 /** Pages rendered at once; every page keeps a 2x canvas in memory. */
 const PDF_RENDER_CONCURRENCY = 3;
 /** Extract calls in flight at once (each carries up to BATCH_SIZE pages). */
