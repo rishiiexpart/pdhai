@@ -108,12 +108,21 @@ describe("SmartLearn board mode", () => {
 
   it("fits the embedded classroom canvas to both iframe width and height without cropping", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
-    expect(classroom).toContain("const h=embedded?Math.max(1,stage.clientHeight):w*LY.H/LY.W;");
+    expect(classroom).toContain("const h=embedded?Math.max(1,stage.clientHeight):w*540/960;");
     expect(classroom).toContain("scale=Math.min(w/LY.W,h/LY.H)");
     expect(classroom).toContain("const W=960*Math.max(1,aspect/(16/9)), sx=W/960;");
     expect(classroom).toContain("body.embedded .stagewrap{flex:1 1 auto;min-height:0;height:100%");
     expect(html).toContain("height:100%;min-height:0;border:0;border-radius:12px");
     expect(html).not.toContain("height:clamp(580px,72vw,680px)");
+  });
+
+  it("opens the doubt composer as a full-screen slide-up sheet and returns to the same board", () => {
+    expect(html).toContain('class="ask-row doubt-screen" id="stDoubt"');
+    expect(html).toContain('id="stDoubtExit"');
+    expect(html).toContain("transform:translateY(105%)");
+    expect(html).toContain(".doubt-screen.is-open{transform:translateY(0)");
+    expect(html).toContain("function stCloseDoubt(immediate=false)");
+    expect(html).toContain("$('#stDoubtAnswer').textContent = 'Mimi: ' + ans;");
   });
 
   it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
