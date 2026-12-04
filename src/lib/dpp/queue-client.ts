@@ -38,6 +38,7 @@ export type QueueClientOptions = {
   intervalMs?: number;
   /** Stop waiting after this long; the accepted background task is not cancelled. */
   timeoutMs?: number;
+  /** Injectable wait used by polling and enqueue backoff tests. */
   sleep?: (ms: number) => Promise<void>;
   onTick?: (snapshot: TaskSnapshot) => void;
   signal?: AbortSignal;
@@ -45,6 +46,19 @@ export type QueueClientOptions = {
 
 const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
+const MAX_ENQUEUE_RATE_LIMIT_RETRIES = 3;
+
+/** Honour the server's Retry-After response; use bounded exponential backoff if absent. */
+function retryAfterMs(response: Response, attempt: number): number {
+  const value = response.headers.get("retry-after")?.trim();
+  if (value) {
+    const seconds = Number(value);
+    if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+    const date = Date.parse(value);
+    if (Number.isFinite(date)) return Math.max(0, date - Date.now());
+  }
+  return Math.min(30_000, 1_000 * 2 ** attempt);
+}
 // Background tasks may legitimately take a long time. By default keep polling until
 // the worker returns a terminal state; tests/callers may still supply an explicit timeout.
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -63,18 +77,29 @@ export async function enqueueDppTask(
 ): Promise<string> {
   const doFetch = options.fetchImpl ?? fetch;
 
+  const sleep = options.sleep ?? defaultSleep;
   let response: Response;
-  try {
-    response = await doFetch(TASKS_PATH, {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ kind, images }),
-      ...(options.signal ? { signal: options.signal } : {}),
-    });
-  } catch {
-    // The server may have accepted the task before the connection dropped. Do not
-    // fall back to direct processing: that could create duplicate AI work.
-    throw new Error("Could not confirm whether the DPP task was queued. Please check before retrying.");
+  let rateLimitRetries = 0;
+  for (;;) {
+    try {
+      response = await doFetch(TASKS_PATH, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ kind, images }),
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+    } catch {
+      // The server may have accepted the task before the connection dropped. Do not
+      // fall back to direct processing: that could create duplicate AI work.
+      throw new Error("Could not confirm whether the DPP task was queued. Please check before retrying.");
+    }
+
+    // A 429 means this enqueue was rejected, so retrying this same request after the
+    // server's cooldown is safe. Never retry ambiguous network failures or accepted tasks.
+    if (response.status !== 429 || rateLimitRetries >= MAX_ENQUEUE_RATE_LIMIT_RETRIES) break;
+    const delay = retryAfterMs(response, rateLimitRetries);
+    await sleep(delay + Math.floor(Math.random() * 251));
+    rateLimitRetries++;
   }
 
   if (statusesThatMeanUnavailable(response.status)) {
