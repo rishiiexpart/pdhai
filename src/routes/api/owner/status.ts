@@ -54,9 +54,8 @@ async function respond(request: Request, pin: string, ping: boolean): Promise<Re
 
   const status = buildOwnerStatus(env);
   if (ping) status.pings = await pingAllKeys(env);
-  const session = createNotesAdminSession(pin, env);
-  if (!session) return json({ ok: false, error: "Owner notes session is not configured. Set OWNER_SESSION_SECRET." }, 503);
   const response = json({ ok: true, status }, 200);
-  response.headers.append("Set-Cookie", notesAdminCookie(session, new URL(request.url).protocol === "https:"));
+  const session = createNotesAdminSession(pin, env);
+  if (session) response.headers.append("Set-Cookie", notesAdminCookie(session, new URL(request.url).protocol === "https:"));
   return response;
 }
