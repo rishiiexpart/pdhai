@@ -55,7 +55,10 @@
 /* Cute illustrated mascot thinking states */
 .mimi-live-thinking{display:inline-flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;border:1px solid #f3b6d7;border-radius:18px;background:linear-gradient(135deg,#fff0f7,#f5efff);color:#55345f;box-shadow:0 5px 18px #d58bb533;animation:mascotPop .28s ease-out}
 .mimi-live-thinking-row{display:flex;width:max-content;max-width:100%;margin:4px 0}
-.mimi-live-avatar{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 4px #9b6b9b44);animation:mascotFloat 2.4s ease-in-out infinite}
+.mimi-live-avatar{width:48px;height:48px;flex:none;overflow:hidden;border:2px solid #ed9acb;border-radius:50%;background:#fce7f3;box-shadow:0 3px 8px #9b6b9b44;animation:mascotFloat 2.4s ease-in-out infinite}
+.mimi-live-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center}
+.dpp-root [data-character-avatar="rishi"]{border:2px solid #62b8f6;background:#dff2ff;box-shadow:0 3px 8px #4b8ac655}
+.dpp-root [data-character-avatar="rishi"] img{object-fit:cover;object-position:top center}
 .mimi-live-thinking b{display:block;font-size:12px;font-weight:800;letter-spacing:.01em}
 .mimi-live-thinking i{display:flex;gap:4px;align-items:center;margin-top:5px}
 .mimi-live-thinking em{width:6px;height:6px;border-radius:50%;background:#d66aa6;animation:mascotDot 1s ease-in-out infinite}
