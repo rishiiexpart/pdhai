@@ -93,7 +93,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port){
   return {port,W:960,H:540,bd:{x:20,y:16,w:700,h:420},floorY:480,ms:.84,stand:810,
-    title:{x:50,y:64,fs:32},fs:29,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470,s:7.5,lab:18};
+    title:{x:50,y:64,fs:32},fs:22,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470,s:7.5,lab:18};
 }
 let LY=null,K=1;
 const cv=$("#c"),cx=cv.getContext("2d");
@@ -137,17 +137,24 @@ function mkShot(ang,t0){
 }
 const shotPos=(s,tt)=>({x:LY.ox+s.ux*tt*LY.s,y:LY.gy-8-(s.uy*tt-.5*G*tt*tt)*LY.s});
 
+function wrapText(ctx,text,maxWidth=580){
+  const words=String(text||"").trim().split(/\s+/).filter(Boolean);
+  const lines=[]; let line="";
+  for(const word of words){const candidate=line?line+" "+word:word;if(line&&ctx.measureText(candidate).width>maxWidth){lines.push(line);line=word;}else line=candidate;}
+  if(line)lines.push(line);return lines.length?lines:[""];
+}
 function cacheBoardMetrics(){
   const title=SL[S.sc]?.title||"";
   cx.font=LY.title.fs+"px "+HAND; const titleWidth=cx.measureText(title).width;
   Wd.titleWidth=titleWidth;
   Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
   cx.font=LY.fs+"px "+HAND;
-  Wd.lines.forEach(l=>{l.w=cx.measureText(l.t).width;});
+  let cursor=LY.lines[0]?.y||140;
+  Wd.lines.forEach(l=>{l.wrapped=wrapText(cx,l.t,580);l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28,w:cx.measureText(text).width}));l.y=cursor;l.w=Math.max(1,...l.rows.map(row=>row.w));cursor+=l.rows.length*28+12;});
 }
 function loadScene(n,mode){
   S.sc=n; const sc=SL[n];
-  Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[k].x,y:LY.lines[k].y,w:cx.measureText(l.t).width,prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
+  Wd.lines=sc.lines.map((l,k)=>({t:l.t,c:l.c,x:LY.lines[0].x,y:LY.lines[k].y,w:0,wrapped:[],rows:[],prog:mode==="rest"?1:0,tgt:mode==="rest"?1:0,rate:1.4}));
   Wd.shots=mode==="rest"?sc.init.map(a=>mkShot(a,-100)):[];
   cacheBoardMetrics();
   Wd.puffs=[]; Wd.sparks=[]; Wd.tick=null; Wd.vecT=mode==="rest"&&n===0?-50:-99;
@@ -155,7 +162,7 @@ function loadScene(n,mode){
   $("#prev").disabled=n===0; $("#next").disabled=n===SL.length-1;
   $("#quiz").hidden=true;
 }
-function relayLines(){ cx.font=LY.fs+"px "+HAND; Wd.lines.forEach((l,k)=>{ l.x=LY.lines[k].x; l.y=LY.lines[k].y; l.w=cx.measureText(l.t).width; }); }
+function relayLines(){ Wd.lines.forEach(l=>{l.x=LY.lines[0].x;}); cacheBoardMetrics(); }
 function revealLine(i,write){
   const l=Wd.lines[i]; if(!l) return;
   l.tgt=1; const w=l.w;
@@ -286,7 +293,7 @@ $("#speed").onclick=()=>{ S.speed=SPD[(SPD.indexOf(S.speed)+1)%SPD.length]; $("#
 /* ---------- targets ---------- */
 function targetWorld(id){
   if(!id) return null;
-  if(id.startsWith("line:")) { const l=Wd.lines[Number(id.slice(5))]; if(l) return {x:l.x+Math.min(l.w*l.prog,l.w*.72),y:l.y-12}; }
+  if(id.startsWith("line:")) { const l=Wd.lines[Number(id.slice(5))]; if(l) return {x:l.x+Math.min((l.rows?.[0]?.w||l.w)*l.prog,(l.rows?.[0]?.w||l.w)*.72),y:l.y-12}; }
   if(id==="cannon") return {x:LY.ox-34,y:LY.gy-16};
   if(id==="arc"){ const s=Wd.shots[Wd.shots.length-1]; if(!s) return {x:LY.ox+150,y:LY.gy-120};
     return {x:LY.ox+s.R/2*LY.s,y:LY.gy-8-s.H*LY.s-10}; }
@@ -310,7 +317,7 @@ function ik(sx,sy,tx,ty,a,b,bend){
 function updateMimi(dt,t){
   const ms=LY.ms, a=M.act;
   let T=null;
-  if(a==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+l.w*l.prog+2,y:l.y-12}; }
+  if(a==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+Math.min((l.rows?.[0]?.w||l.w)*l.prog,(l.rows?.[0]?.w||l.w))+2,y:l.y-12}; }
   else if(a==="point"||a==="fire") T=targetWorld(M.tid);
   if(T && (a==="point"||a==="fire"||a==="write")) M.tx=810;
   if(a==="point" && M.pointUntil && t>=M.pointUntil){M.act="idle";M.tid=null;M.pointUntil=0;T=null;}
@@ -327,19 +334,13 @@ function updateMimi(dt,t){
   let hf,hb,tool="stick",toolLen=82;
   const talk=M.talking?1:0;
   hb={x:-24+Math.sin(t*3.1)*13*talk,y:-106-Math.abs(Math.sin(t*2.2))*18*talk};
-  hf={x:-14,y:-90};
+  hf={x:22,y:-80};
   if(a==="wave"){ hf={x:46,y:-252+Math.sin(t*9)*(RM?3:14)}; }
   if(a==="think"){ hf={x:16,y:-208}; hb={x:-10,y:-128}; }
   if(a==="cheer"){ hf={x:34,y:-272}; hb={x:-34,y:-272}; }
   if(a==="shrug"){ hf={x:62,y:-150}; hb={x:-62,y:-150}; }
-  if(T&&(a==="point"||a==="fire"||a==="write")){
-    const Tl=loc(T), dxl=Tl.x-SH.x, dyl=Tl.y-SH.y, d=Math.hypot(dxl,dyl)||1, ux=dxl/d, uy=dyl/d;
-    let L;
-    if(a==="write"){ L=16; tool="marker"; }
-    else { L=clamp(d-.85*108,30,300); tool="stick"; }
-    hf={x:Tl.x-ux*L,y:Tl.y-uy*L}; toolLen=L;
-    if(a==="write") hb={x:-20,y:-126};
-  }
+  if(a==="point"||a==="fire"){hf={x:68,y:-130};tool="stick";toolLen=80;}
+  else if(a==="write"&&T){const Tl=loc(T),dxl=Tl.x-SH.x,dyl=Tl.y-SH.y,d=Math.hypot(dxl,dyl)||1,ux=dxl/d,uy=dyl/d;const L=16;hf={x:Tl.x-ux*L,y:Tl.y-uy*L};tool="marker";toolLen=L;hb={x:-20,y:-126};}
   M.hf.x+=(hf.x-M.hf.x)*k; M.hf.y+=(hf.y-M.hf.y)*k;
   M.hb.x+=(hb.x-M.hb.x)*k; M.hb.y+=(hb.y-M.hb.y)*k;
   M.tool=tool; M.tl+=(toolLen-M.tl)*Math.min(1,dt*12);
@@ -396,9 +397,9 @@ function drawBoardContent(t){
   Wd.titleWave.forEach((pt,i)=>i?cx.lineTo(T.x+pt.x,pt.y):cx.moveTo(T.x+pt.x,pt.y)); cx.stroke();
   cx.font=LY.fs+"px "+HAND;
   Wd.lines.forEach(l=>{
-    if(l.prog<=0) return;
-    cx.save(); cx.beginPath(); cx.rect(l.x-6,l.y-LY.fs-4,(l.w+12)*l.prog,LY.fs+22); cx.clip();
-    cx.fillStyle=l.c||"#F4F1E8"; cx.fillText(l.t,l.x,l.y); cx.restore();
+    if(l.prog<=0)return;
+    cx.fillStyle=l.c||"#F4F1E8";
+    l.rows.forEach(row=>{cx.save();cx.beginPath();cx.rect(l.x-6,row.y-LY.fs-4,(row.w+12)*l.prog,LY.fs+22);cx.clip();cx.fillText(row.text,l.x,row.y);cx.restore();});
   });
   drawDiagram(t);
 }
@@ -539,7 +540,9 @@ function drawMimi(t){
   if(M.tool&&M.tl>1){
     const Tl=M.tool==="marker"?null:null; // direction from elbow to hand extended
     let dx=af.hx-af.ex, dy=af.hy-af.ey; const d=Math.hypot(dx,dy)||1;
-    const tgt=currentTargetLocal(); if(tgt){ dx=tgt.x-af.hx; dy=tgt.y-af.hy; const dd=Math.hypot(dx,dy)||1; dx/=dd; dy/=dd; } else { dx/=d; dy/=d; }
+    const tgt=currentTargetLocal();
+    if(M.act==="point"||M.act==="fire"){if(tgt){dx=tgt.x-af.hx;dy=tgt.y-af.hy;const dd=Math.hypot(dx,dy)||1;dx/=dd;dy/=dd;}else{dx=.5;dy=.866;}}
+    else if(M.act!=="write"){dx=.5;dy=.866;}else{dx/=d;dy/=d;}
     const L=M.tl;
     if(M.tool==="stick"){ limb([af.hx-dx*6,af.hy-dy*6,af.hx+dx*L,af.hy+dy*L],5,"#8A5A2B"); cx.fillStyle=C.red; cx.strokeStyle=C.ink; cx.lineWidth=2.5; cx.beginPath(); cx.arc(af.hx+dx*L,af.hy+dy*L,5.5,0,7); cx.fill(); cx.stroke(); }
     else { const lc=Wd.lines[M.wi]?Wd.lines[M.wi].c:C.blue; limb([af.hx-dx*4,af.hy-dy*4,af.hx+dx*L,af.hy+dy*L],8,lc); }
