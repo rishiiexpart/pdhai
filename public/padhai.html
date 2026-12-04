@@ -220,6 +220,7 @@
     .st-actions .pill,.st-nav .pill{flex:1;min-width:0;padding:7px 5px;font-size:.75rem;white-space:nowrap}
     #stPlay{background:#2563EB;color:#fff;border:0;min-height:36px;font-weight:700}
     .st-nav #stPrev{flex:.8}.st-nav #stPlay{flex:1.3}.st-nav #stNext{flex:.8}
+    .st-tools{display:flex;gap:6px;justify-content:flex-end}.st-tools .pill{padding:4px 8px;font-size:.68rem;min-height:26px}
     .st-nav { display:flex; gap:8px; } .st-nav button { flex:1; }
     .st-tools { display:flex; gap:6px; flex-wrap:wrap; }
     .st-tools .pill { flex:1; min-width:0; padding:8px 6px; font-size:.8rem; }
@@ -262,7 +263,7 @@
       #slHost iframe{height:100%!important}
       .st-bottom-bar{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:6px}
       .st-sub{max-height:2.8em;padding:6px;font-size:.78rem}
-      .st-actions .pill,.st-nav .pill{font-size:.66rem;padding:6px 3px}
+      .st-actions .pill,.st-nav .pill{font-size:.66rem;padding:6px 3px}.st-tools .pill{font-size:.62rem;padding:3px 6px}
     }
     @media (orientation:portrait){.st-bottom-bar{grid-template-columns:1fr;gap:7px}.st-sub{max-height:2.8em}.st-actions .pill,.st-nav .pill{font-size:.72rem}}
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
@@ -419,7 +420,7 @@
       <div id="slHost"></div>
       <p id="stBody"></p>
     </div>
-    <div class="st-bottom-bar"><div class="st-sub" id="stSpeech">🔊 Mimi: "One second, preparing the lesson…"</div><div class="st-controls-panel"><div class="st-actions"><button class="pill" id="stAsk" type="button">💬 Doubt</button><button class="pill" id="stReplay" type="button">↺ Replay</button><button class="pill" id="stResetBoard" type="button">↻ Reset</button><button class="pill" id="stReset" type="button">↻ Re-explain</button></div><div class="st-nav"><button class="pill" id="stPrev" type="button">← Previous</button><button class="send-btn" id="stPlay" type="button">⏸ Pause / ▶ Play</button><button class="send-btn" id="stNext" type="button">Next →</button></div></div></div>
+    <div class="st-bottom-bar"><div class="st-sub" id="stSpeech">🔊 Mimi: "One second, preparing the lesson…"</div><div class="st-controls-panel"><div class="st-actions"><button class="pill" id="stAsk" type="button">💬 Doubt</button><button class="pill" id="stReplay" type="button">↺ Replay</button><button class="pill" id="stResetBoard" type="button">↻ Reset</button><button class="pill" id="stReset" type="button">↻ Re-explain</button></div><div class="st-nav"><button class="pill" id="stPrev" type="button">← Previous</button><button class="send-btn" id="stPlay" type="button">⏸ Pause / ▶ Play</button><button class="send-btn" id="stNext" type="button">Next →</button></div><div class="st-tools"><button class="pill" id="stVoice" type="button">🔊 Voice</button><button class="pill" id="stSpeed" type="button">1x</button><button class="pill" id="stMode" type="button">✨ SmartLearn</button></div></div></div>
     <form class="ask-row" id="stDoubt" hidden>
       <textarea id="stDoubtIn" aria-label="Topic doubt" rows="2" placeholder="What didn't you understand? Write it here…"></textarea>
       <button id="stDoubtMicBtn" type="button" class="mic-btn" title="Speak doubt" aria-label="Voice input">🎙️</button>
