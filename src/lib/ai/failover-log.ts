@@ -42,6 +42,7 @@ export function resetFailoverLog(): void {
 export function keyLabel(provider: ProviderId, keyIndex: number): string {
   if (provider === "gemini") return `Gemini #${keyIndex + 1}`;
   if (provider === "openrouter") return keyIndex === 0 ? "OpenRouter" : `OpenRouter #${keyIndex + 1}`;
+  if (provider === "openai") return keyIndex === 0 ? "OpenAI" : `OpenAI #${keyIndex + 1}`;
   return `${provider} #${keyIndex + 1}`;
 }
 

@@ -5,7 +5,7 @@ import {
   callWithRotation,
   resetRotationState,
 } from "@/lib/ai/provider-rotation";
-import { planCandidates, readProviderKeys, PROVIDERS } from "@/lib/ai/providers";
+import { configuredProviders, planCandidates, readProviderKeys, PROVIDERS } from "@/lib/ai/providers";
 
 const groq = PROVIDERS.find((p) => p.id === "groq")!;
 
@@ -63,6 +63,25 @@ describe("planCandidates", () => {
     expect(planCandidates(env, false)[0]?.model).toBe(groq.text[0]);
   });
 
+  it("keeps OpenAI excluded when key exists but paid opt-ins are absent", () => {
+    const env = { OPENAI_API_KEY: "secret", OPENAI_TEXT_MODELS: "owner-model" };
+    expect(planCandidates(env, false)).toEqual([]);
+    expect(configuredProviders(env).some((item) => item.id === "openai")).toBe(false);
+  });
+
+  it("requires both paid opt-ins and an owner-selected model before planning OpenAI", () => {
+    const partial = { OPENAI_API_KEY: "secret", OPENAI_ENABLED: "true", OPENAI_TEXT_MODELS: "owner-model" };
+    expect(planCandidates(partial, false)).toEqual([]);
+    const enabled = { ...partial, ALLOW_PAID_API: "true" };
+    expect(planCandidates(enabled, false).map((item) => item.provider)).toEqual(["openai"]);
+    expect(planCandidates(enabled, false)[0]?.baseUrl).toBe("https://api.openai.com/v1");
+    expect(configuredProviders(enabled).some((item) => item.id === "openai")).toBe(true);
+  });
+
+  it("does not choose an OpenAI model automatically, even with both opt-ins", () => {
+    expect(planCandidates({ OPENAI_API_KEY: "secret", OPENAI_ENABLED: "true", ALLOW_PAID_API: "true" }, false)).toEqual([]);
+  });
+
   it("honours model overrides from the environment", () => {
     const plan = planCandidates({ GROQ_API_KEY: "k1", GROQ_TEXT_MODELS: "a, b" }, false);
     expect(plan.map((c) => c.model)).toEqual(["a", "b"]);
@@ -108,6 +127,14 @@ describe("callWithRotation", () => {
     // Second call must not touch the retired key again.
     await expect(ask(env, fetchImpl)).rejects.toBeInstanceOf(AllProvidersFailedError);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("routes to OpenAI only after both explicit paid opt-ins and model configuration", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(reply("OpenAI test reply"));
+    const result = await ask({ OPENAI_API_KEY: "test-key", OPENAI_ENABLED: "true", ALLOW_PAID_API: "true", OPENAI_TEXT_MODELS: "owner-selected-model" }, fetchImpl);
+    expect(result.provider).toBe("openai");
+    expect(result.text).toBe("OpenAI test reply");
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toBe("https://api.openai.com/v1/chat/completions");
   });
 
   it("tries the next candidate when a provider returns an empty reply", async () => {
