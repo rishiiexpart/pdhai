@@ -55,6 +55,32 @@ describe("SmartLearn board mode", () => {
     expect(localStorage.getItem("padhai-board-mode")).toBe('"simple"');
   });
 
+  it("passes AI-selected visual metadata to the supplied classroom iframe", () => {
+    expect(html).toContain("visual: ST.slides[ST.i]?.visual || 'auto'");
+    expect(html).toContain("visualMatch?.[1] || 'auto'");
+    expect(html).toContain("frame.src = '/mimi-classroom.html'");
+    expect(html).toContain('data.visual) ? data.visual : "concept"');
+  });
+
+  it("keeps the approved landscape classroom controls and layout", () => {
+    expect(html).toContain('@media (orientation:landscape)');
+    expect(html).toContain('id="stResetBoard"');
+    expect(html).toContain('id="stAsk"');
+    expect(html).toContain('id="stReplay"');
+    expect(html).toContain('id="stReset"');
+  });
+
+  it("creates a topic-specific multiple-choice check after the final slide", () => {
+    expect(html).toContain("async function slGenerateQuiz()");
+    expect(html).toContain("if (ST.i === ST.slides.length - 1) slGenerateQuiz();");
+    expect(html).toContain("slSend('quiz', quiz)");
+  });
+
+  it("requests landscape mode on supported touch devices without blocking lesson entry", () => {
+    expect(html).toContain("function stEnterLandscape()");
+    expect(html).toContain("screen.orientation?.lock?.('landscape')");
+  });
+
   it("never injects a bare <script> tag that would break the page tests", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });

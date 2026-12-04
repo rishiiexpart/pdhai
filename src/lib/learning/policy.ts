@@ -1,7 +1,8 @@
 import catalogue from "./catalogue.json";
 
 export type TopicContext = { exam: string; board: string | null; cls: string | null; stream: string | null; subject: string; chapter: string; topic: string; lang: "english" | "hinglish" };
-export type Slide = { title: string; points: string; say: string };
+export type SlideVisual = "auto" | "projectile" | "graph" | "wave" | "circuit" | "atom" | "cell" | "timeline" | "geometry" | "concept";
+export type Slide = { title: string; points: string; say: string; visual: SlideVisual };
 type Board = { classes: Record<string, Record<string, { name: string; chapters: string[] }[]>> };
 type Exam = { subjects: { name: string; chapters: string[] }[] };
 
@@ -22,7 +23,7 @@ export function validateTopic(value: unknown): TopicContext {
 }
 
 export function topicKey(c: TopicContext): string {
-  return JSON.stringify(["topic-v2", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
+  return JSON.stringify(["topic-v3", c.exam, c.board, c.cls, c.stream, c.subject, c.chapter, c.topic, c.lang]);
 }
 
 export function parseCompleteLesson(text: string): Slide[] {
@@ -30,7 +31,10 @@ export function parseCompleteLesson(text: string): Slide[] {
     const lines = block.trim().split('\n');
     const title = (lines.shift() || "").trim();
     const parts = lines.join('\n').split(/^SAY:\s*/mi);
-    return { title, points: (parts[0] || "").replace(/^POINTS:\s*/i, "").trim(), say: (parts[1] || "").trim() };
+    const content = parts[0] || "";
+    const visualMatch = content.match(/^VISUAL:\s*(auto|projectile|graph|wave|circuit|atom|cell|timeline|geometry|concept)\s*$/mi);
+    const points = content.replace(/^POINTS:\s*/i, "").replace(/^VISUAL:\s*[^\n]+\n?/mi, "").trim();
+    return { title, points, say: (parts[1] || "").trim(), visual: (visualMatch?.[1] || "auto") as SlideVisual };
   });
   if (slides.length < 2 || slides.length > 3 || slides.some(s => !s.title || !s.points || !s.say)) throw new Error("The lesson did not load completely. Please try again.");
   return slides;
@@ -38,7 +42,7 @@ export function parseCompleteLesson(text: string): Slide[] {
 
 export function lessonPrompt(c: TopicContext, personal = false): string {
   const level = c.exam === "board" ? `${c.board?.toUpperCase()} Class ${c.cls}, ${c.stream}` : c.exam.toUpperCase();
-  return `Teach ONLY the topic "${c.topic}" from chapter "${c.chapter}" in ${c.subject} for ${level}. Do not cover the entire chapter. Use ${c.lang === "hinglish" ? "fluent Roman-script Hinglish" : "simple, natural English"}. Create exactly 3 focused slides: concept, a concrete step-by-step example, then misconception and takeaway. POINTS are the blackboard: 2-4 short lines, one per line, with key formulas and units written like F = ma. SAY is Mimi talking naturally to one student, not narrating or repeating the board. Begin conversationally where it feels natural, explain why the idea makes sense, connect it to a familiar example, then smoothly explain the formula or worked step. Use 3-5 spoken sentences with natural pauses and varied sentence lengths. Avoid scripted phrases, robotic transitions, repeated "look here/notice", and unnecessary greetings. Make it sound like a real teacher patiently explaining face-to-face. ${personal ? "Re-explain with a genuinely different, easier analogy and worked example, not a repetition." : ""} Return only this plain-text format for every slide:\nSLIDE: <title>\nPOINTS: <points>\nSAY: <spoken explanation>`;
+  return `Teach ONLY the topic "${c.topic}" from chapter "${c.chapter}" in ${c.subject} for ${level}. Do not cover the entire chapter. Use ${c.lang === "hinglish" ? "fluent Roman-script Hinglish" : "simple, natural English"}. Create exactly 3 focused slides: concept and intuition, a worked example or process, then misconception and exam takeaway. POINTS are what Mimi writes on the whiteboard: exactly 3 concise, readable lines per slide, one idea per line; include correct formulas, symbol meanings and units where relevant. SAY is Mimi speaking naturally to one student, not reading or repeating the board; use 3-5 clear spoken sentences with a real teacher's rhythm. Make each slide teachable on its own and keep wording within the selected class and exam level. Add exactly one VISUAL line after POINTS, choosing the closest type from: projectile, graph, wave, circuit, atom, cell, timeline, geometry, concept. Pick only a visual that genuinely fits the topic. Do not invent facts, data, diagrams or formulas. Avoid robotic transitions and unnecessary greetings. ${personal ? "Re-explain with a genuinely different, easier analogy and worked example, not a repetition." : ""} Return only this plain-text format for every slide:\nSLIDE: <title>\nPOINTS: <3 short board lines>\nVISUAL: <one allowed type>\nSAY: <spoken explanation>`;
 }
 
 export type QuestionIdentity = { text: string; options: string[]; kind: "m" | "n"; hasDiagram: boolean };
