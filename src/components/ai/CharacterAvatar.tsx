@@ -6,7 +6,7 @@ export function CharacterAvatar({ character, className, alt, ...props }: Charact
   const isMimi = character === "mimi";
   return (
     <img
-      src={isMimi ? "/images/mimi-avatar.jpg" : "/images/rishi-avatar.jpg"}
+      src={isMimi ? "/images/mimi-avatar.svg" : "/images/rishi-avatar.svg"}
       alt={alt ?? (isMimi ? "Mimi, AI teacher" : "Rishi, DPP specialist")}
       className={className}
       loading="eager"
