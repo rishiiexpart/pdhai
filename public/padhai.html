@@ -235,7 +235,7 @@
     .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
     @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
     #slHost:empty, .st-slide:not(.sl-on) #slHost, .st-slide.sl-on #stBody { display:none; }
-    #slHost { width:100%; aspect-ratio:16/9; max-height:52vh; overflow:hidden; border-radius:12px; will-change:transform; transform:translateZ(0); }
+    #slHost { width:100%; height:100%; min-height:0; flex:1 1 auto; aspect-ratio:auto; max-height:none; overflow:hidden; border-radius:12px; will-change:transform; transform:translateZ(0); }
     #slHost iframe { display:block;width:100%;height:100%;border:0;border-radius:12px;background:#DDF0EB;will-change:transform;transform:translateZ(0); }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-controls-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -1344,7 +1344,7 @@
         const frame = document.createElement('iframe');
         frame.title = 'Mimi animated classroom'; frame.setAttribute('loading', 'eager'); frame.setAttribute('allow', 'autoplay');
         frame.src = '/mimi-classroom.html';
-        frame.style.cssText = 'display:block;width:100%;height:clamp(580px,72vw,680px);border:0;border-radius:12px;background:#DDF0EB';
+        frame.style.cssText = 'display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#DDF0EB';
         frame.onload = () => {
           SL.frame = frame; SL.ready = true; SL.state = 'ready';
           $('#stSlide').classList.add('sl-on'); slSync(); resolve(true);
@@ -1805,11 +1805,19 @@
     $('#stRetry').onclick = () => { if (ST.topic) teachTopic(ST.topic); };
     $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
-    $('#stVoice').onclick = () => { ST.voice = !ST.voice; $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute'; if (ST.slides[ST.i] && ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
+    $('#stVoice').onclick = () => {
+      ST.voice = !ST.voice;
+      $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute';
+      if (!ST.voice) { if ('speechSynthesis' in window) speechSynthesis.cancel(); return; }
+      if ('speechSynthesis' in window) speechSynthesis.resume();
+      if (ST.slides[ST.i] && ST.sents.length) stPlayFrom(Math.min(ST.si, ST.sents.length - 1));
+    };
     $('#stPlay').onclick = () => {
       if (!ST.sents.length) return;
-      if (ST.paused) stPlayFrom(ST.si >= ST.sents.length ? 0 : ST.si);
-      else { stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play'; }
+      if (ST.paused) {
+        if ('speechSynthesis' in window) speechSynthesis.resume();
+        stPlayFrom(ST.si >= ST.sents.length ? 0 : ST.si);
+      } else { stStop(); ST.paused = true; $('#stPlay').textContent = '▶ Play'; }
     };
     $('#stReplay').onclick = () => { if (ST.slides[ST.i]) { bdRender(ST.slides[ST.i].points, ST.slides[ST.i].visual || 'auto'); ST.sents = bdSentences(ST.slides[ST.i].say); stPlayFrom(0); } };
     $('#stSpeed').onclick = () => { ST.speed = ST.speed === 1 ? 1.25 : ST.speed === 1.25 ? 1.5 : 1; $('#stSpeed').textContent = ST.speed + 'x'; if (ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
