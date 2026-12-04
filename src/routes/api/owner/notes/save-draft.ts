@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ChapterNotesContentSchema, NotesChapterRequestSchema } from "@/lib/notes/schema";
 import { isSameOriginRequest, readCookie, verifyNotesAdminSession } from "@/lib/owner/notes-session.server";
 import type { EnvLike } from "@/lib/ai/providers";
@@ -20,6 +19,7 @@ export const Route = createFileRoute("/api/owner/notes/save-draft")({
       const content = ChapterNotesContentSchema.safeParse(body?.content);
       if (!meta.success || !content.success) return json({ ok: false, error: "Chapter metadata or notes content failed validation." }, 400);
       try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const q = meta.data;
         let latest = supabaseAdmin.from("chapter_notes").select("content_version")
           .eq("exam", q.exam).eq("subject", q.subject).eq("chapter", q.chapter).eq("language", q.language);
