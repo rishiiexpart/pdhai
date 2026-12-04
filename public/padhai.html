@@ -225,6 +225,10 @@
     .bd.visual .bd-line.on .bd-f { outline:2px solid #facc15; box-shadow:0 0 10px #facc15; }
     .st-sub .now { background:color-mix(in srgb,var(--accent) 25%,transparent); border-radius:4px; }
     @keyframes bdWrite { to { clip-path:inset(0 0 0 0); } }
+    #slHost:empty, .st-slide:not(.sl-on) #slHost, .st-slide.sl-on #stBody { display:none; }
+    #slHost { width:100%; min-height:300px; overflow:hidden; border-radius:12px; }
+    #slHost canvas { display:block; max-width:100%; margin:0 auto; }
+    @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     @media (prefers-reduced-motion: reduce) { .bd.visual .bd-line { animation:none; clip-path:none; } .bd-line::after { transition:none; } }
     .st-hint { text-align:center; font-size:.76rem; color:var(--muted); }
     .hd-left { display:flex; gap:6px; align-items:center; }
@@ -377,6 +381,7 @@
     <div class="st-slide" id="stSlide">
       <span class="badge" id="stCount"></span>
       <h2 id="stTitle">Mimi is preparing the lesson…</h2>
+      <div id="slHost" aria-label="Mimi animated SmartLearn classroom"></div>
       <p id="stBody"></p>
     </div>
     <div class="st-sub" id="stSpeech">Mimi: "One second, preparing the lesson…"</div>
@@ -1188,7 +1193,7 @@
       });
       main.appendChild(g);
     }
-    const ST = { slides: [], i: 0, voice: true, controller: null, requestId: 0, topic: null, busy: false, run: 0, sents: [], si: 0, paused: false, timer: null, speed: 1, visual: lsGet('padhai-board-mode', 'visual') !== 'simple' };
+    const ST = { slides: [], i: 0, voice: true, controller: null, requestId: 0, topic: null, busy: false, run: 0, sents: [], si: 0, paused: false, timer: null, speed: 1, visual: true, mode: lsGet('padhai-board-mode-v2', 'smartlearn') === 'visual' ? 'visual' : 'smartlearn' };
     // ---- Build 3: smartboard player (teacher speech synced with board marking) ----
     function bdSentences(text) { return (String(text).replace(/[*#_`]/g, '').match(/[^.!?\u0964]+[.!?\u0964]*/g) || []).map(t => t.trim()).filter(Boolean); }
     function bdWords(t) { return new Set(String(t).toLowerCase().match(/[a-z0-9\u0900-\u097f]{4,}/g) || []); }
@@ -1210,10 +1215,11 @@
         });
         box.appendChild(d);
       });
+      slBoard(lines);
       return lines;
     }
     function stStop() {
-      ST.run++; clearTimeout(ST.timer);
+      ST.run++; clearTimeout(ST.timer); slCall('pause');
       if ('speechSynthesis' in window) speechSynthesis.cancel();
     }
     function stMark() {
@@ -1225,11 +1231,12 @@
       if (ST.si < ST.sents.length) {
         const k = bdMatch(ST.sents[ST.si], ST.si, ST.sents.length, lines.map(l => l.textContent));
         if (k >= 0) lines[k].classList.add('on');
+        slCall('point', k, ST.sents[ST.si]);
       }
     }
     function stStep(run) {
       if (run !== ST.run || ST.paused) return;
-      if (ST.si >= ST.sents.length) { $('#stPlay').textContent = '▶ Play'; ST.paused = true; document.querySelectorAll('#stBody .bd-line').forEach(l => l.classList.remove('on')); return; }
+      if (ST.si >= ST.sents.length) { $('#stPlay').textContent = '▶ Play'; ST.paused = true; document.querySelectorAll('#stBody .bd-line').forEach(l => l.classList.remove('on')); slCall('idle'); return; }
       stMark();
       const text = ST.sents[ST.si];
       const next = () => { if (run !== ST.run) return; ST.si++; stStep(run); };
@@ -1270,6 +1277,48 @@
       stControls();
       stPlayFrom(0);
     }
+    // ---- SmartLearn adapter (classroom code lives in /mimi-classroom.js; keep this block small) ----
+    const SL = { state: 'idle', promise: null };
+    function slActive() { return ST.mode === 'smartlearn' && SL.state === 'ready' && !!window.MimiClassroom; }
+    function slOff() {
+      SL.state = 'failed'; $('#stSlide')?.classList.remove('sl-on');
+      ST.mode = 'visual'; ST.visual = true; lsSet('padhai-board-mode-v2', 'visual');
+      $('#stBody')?.classList.add('visual'); if ($('#stMode')) $('#stMode').textContent = '🎬 Visual';
+      try { window.MimiClassroom?.destroy?.(); } catch (_) {}
+    }
+    function slCall(fn, ...args) { if (!slActive()) return; try { window.MimiClassroom[fn]?.(...args); } catch (_) { slOff(); } }
+    function slSync() {
+      const lines = [...document.querySelectorAll('#stBody .bd-line')].map(l => l.textContent);
+      slCall('render', $('#stTitle').textContent, lines);
+      if (ST.si < ST.sents.length && !ST.paused) slCall('point', bdMatch(ST.sents[ST.si], ST.si, ST.sents.length, lines), ST.sents[ST.si]);
+    }
+    function slLoad() {
+      if (ST.mode !== 'smartlearn' || SL.state === 'failed') return Promise.resolve(false);
+      if (SL.promise) return SL.promise;
+      SL.promise = new Promise(resolve => {
+        const done = ok => {
+          try { ok = ok && !!window.MimiClassroom && window.MimiClassroom.mount($('#slHost')) === true; } catch (_) { ok = false; }
+          if (!ok) { slOff(); resolve(false); return; }
+          SL.state = 'ready';
+          if (ST.mode === 'smartlearn') { $('#stSlide').classList.add('sl-on'); slSync(); }
+          resolve(true);
+        };
+        let canvasOk = false;
+        try { canvasOk = typeof HTMLCanvasElement !== 'undefined' && !!document.createElement('canvas').getContext?.('2d'); } catch (_) {}
+        if (!canvasOk) { done(false); return; }
+        if (window.MimiClassroom) { done(true); return; }
+        const s = document.createElement('script');
+        s.src = '/mimi-classroom.js'; s.async = true;
+        s.onload = () => done(true); s.onerror = () => done(false);
+        document.head.appendChild(s);
+      });
+      return SL.promise;
+    }
+    function slBoard(lines) {
+      if (ST.mode !== 'smartlearn') return;
+      if (slActive()) slCall('render', $('#stTitle').textContent, lines); else slLoad();
+    }
+    // ---- end SmartLearn adapter ----
     function parseSlides(txt) {
       const slides = txt.split(/^(?:SLIDE:\s*|##\s*)/mi).slice(1).map(blk => {
         const lines = blk.trim().split('\n'); const title = (lines.shift() || '').trim();
@@ -1680,9 +1729,16 @@
     };
     $('#stReplay').onclick = () => { if (ST.slides[ST.i]) { bdRender(ST.slides[ST.i].points); ST.sents = bdSentences(ST.slides[ST.i].say); stPlayFrom(0); } };
     $('#stSpeed').onclick = () => { ST.speed = ST.speed === 1 ? 1.25 : ST.speed === 1.25 ? 1.5 : 1; $('#stSpeed').textContent = ST.speed + 'x'; if (ST.sents.length && !ST.paused) stPlayFrom(ST.si); };
-    const stModeLabel = () => { $('#stMode').textContent = ST.visual ? '🎬 Visual' : '📄 Simple'; };
+    const stModeLabel = () => { $('#stMode').textContent = ST.mode === 'smartlearn' ? '✨ SmartLearn' : '🎬 Visual'; };
     stModeLabel();
-    $('#stMode').onclick = () => { ST.visual = !ST.visual; lsSet('padhai-board-mode', ST.visual ? 'visual' : 'simple'); stModeLabel(); $('#stBody').classList.toggle('visual', ST.visual); };
+    $('#stMode').onclick = () => {
+      ST.mode = ST.mode === 'smartlearn' ? 'visual' : 'smartlearn';
+      ST.visual = ST.mode === 'visual';
+      lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
+      $('#stBody').classList.toggle('visual', ST.visual);
+      if (ST.mode === 'visual') { $('#stSlide').classList.remove('sl-on'); try { window.MimiClassroom?.pause?.(); } catch (_) {} return; }
+      if (SL.state === 'ready') { $('#stSlide').classList.add('sl-on'); slSync(); } else if (ST.slides.length) slLoad();
+    };
     $('#stDoubt').onsubmit = async e => {
       e.preventDefault();
       const q = $('#stDoubtIn').value.trim(); if (!q) return;
