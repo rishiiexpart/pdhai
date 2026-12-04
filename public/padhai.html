@@ -329,7 +329,12 @@
       .mimi-thinking-card, .mimi-avatar-wrap, .mimi-think-dots span { animation: none; }
     }
     [hidden] { display:none !important; }
-  .mimi-thinking-portrait{display:block;width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #f4b7d8;box-shadow:0 5px 18px #d58bb555;animation:mimiPortraitFloat 2.4s ease-in-out infinite}@keyframes mimiPortraitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.mimi-thinking-portrait{animation:none}}</style>
+  .mimi-thinking-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;gap:10px;overflow:hidden;}
+    .mimi-avatar-wrap{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;overflow:hidden;border-radius:50%;}
+    .mimi-think-msg{flex:1 1 0%;min-width:0;max-width:100%;overflow-wrap:anywhere;}
+    .mimi-think-title{min-width:0;overflow-wrap:anywhere;}
+    .mimi-thinking-portrait{display:block;width:44px;height:44px;max-width:none;max-height:none;min-width:44px;min-height:44px;object-fit:cover;object-position:center;border-radius:50%;border:0;box-shadow:none;animation:none;}
+    @media(max-width:360px){.mimi-thinking-card{gap:8px;padding:9px 10px}.mimi-avatar-wrap,.mimi-thinking-portrait{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}.mimi-thinking-portrait{width:40px;height:40px}}</style>
 </head>
 <body>
   <div class="col">
