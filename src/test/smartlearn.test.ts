@@ -119,6 +119,7 @@ describe("SmartLearn board mode", () => {
   it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
     expect(html).toContain("if (ST.slides[ST.i] && ST.sents.length) stPlayFrom(Math.min(ST.si, ST.sents.length - 1));");
     expect(html).toContain("speechSynthesis.resume();");
+    expect(html).toContain("!speechSynthesis.speaking && ST.slides[ST.i] && ST.sents.length");
   });
 
   it("never injects a bare <script> tag that would break the page tests", () => {
