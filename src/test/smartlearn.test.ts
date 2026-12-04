@@ -118,6 +118,9 @@ describe("SmartLearn board mode", () => {
 
   it("opens the doubt composer as a full-screen slide-up sheet and returns to the same board", () => {
     expect(html).toContain('class="ask-row doubt-screen" id="stDoubt"');
+    expect(html.indexOf('id="stDoubt"')).toBeGreaterThan(html.indexOf('</section>'));
+    expect(html).toContain("document.body.classList.add('mimi-doubt-open');");
+    expect(html).toContain("document.body.classList.remove('mimi-doubt-open');");
     expect(html).toContain('id="stDoubtExit"');
     expect(html).toContain("transform:translateY(105%)");
     expect(html).toContain(".doubt-screen.is-open{transform:translateY(0)");
