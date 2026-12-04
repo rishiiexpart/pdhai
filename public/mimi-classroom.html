@@ -92,10 +92,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port){
-  if(!port) return {port,W:960,H:440,bd:{x:24,y:18,w:912,h:320},floorY:414,ms:.82,stand:84,
-    title:{x:58,y:70,fs:36},fs:29,lines:[{x:150,y:132},{x:150,y:184},{x:150,y:236}],gy:300,ox:460,s:7.5,lab:18};
-  return {port,W:480,H:650,bd:{x:10,y:10,w:460,h:410},floorY:634,ms:.9,stand:56,
-    title:{x:26,y:54,fs:32},fs:27,lines:[{x:26,y:322},{x:26,y:362},{x:26,y:402}],gy:250,ox:58,s:10,lab:22};
+  return {port,W:960,H:540,bd:{x:20,y:16,w:700,h:420},floorY:480,ms:.84,stand:810,
+    title:{x:50,y:64,fs:32},fs:29,lines:[{x:60,y:140},{x:60,y:200},{x:60,y:260}],gy:390,ox:470,s:7.5,lab:18};
 }
 let LY=null,K=1;
 const cv=$("#c"),cx=cv.getContext("2d");
@@ -127,7 +125,7 @@ const QZ=[{a:20,b:40,txt:"20° aur 40°"},{a:30,b:60,txt:"30° aur 60°",ok:true
 const S={sc:0,i:0,run:0,playing:false,paused:false,voice:true,speed:1,wd:null,auto:null};
 const Wd={lines:[],shots:[],puffs:[],sparks:[],vecT:-99,tick:null,recoil:-99,titleWidth:0,titleWave:[]};
 const CN={a:50,t:50};
-const M={x:150,tx:150,fd:1,fv:1,y:0,wk:0,ph:0,act:"wave",tid:null,wi:0,bubble:"",bubT:-99,talking:false,js:-99,poke:-99,
+const M={x:810,tx:810,fd:-1,fv:-1,y:0,wk:0,ph:0,act:"wave",tid:null,wi:0,bubble:"",bubT:-99,talking:false,js:-99,poke:-99,pointUntil:0,
   hf:{x:24,y:-104},hb:{x:-24,y:-106},tool:null,tl:0,tilt:0,look:{x:1,y:0}};
 const now=()=>performance.now()/1000;
 const SH={x:0,y:-184};
@@ -191,7 +189,7 @@ function spawnShot(a){
   for(let k=0;k<9;k++) Wd.puffs.push({x:px+Math.cos(a*Math.PI/180)*30,y:py-Math.sin(a*Math.PI/180)*30,r:6,vx:(Math.random()-.2)*70,vy:-20-Math.random()*50,t:now()});
 }
 function applyCue(s,run){
-  M.act=s.act||"idle"; M.tid=s.at||null; M.bubble=s.bubble||""; M.bubT=now();
+  M.act=s.act||"idle"; M.tid=s.at||null; if(M.act==="point") M.pointUntil=now()+2.8; M.bubble=s.bubble||""; M.bubT=now();
   (s.show||[]).forEach(i=>revealLine(i,false));
   if(s.W!=null) revealLine(s.W,true);
   if(s.vec) Wd.vecT=now();
@@ -314,7 +312,8 @@ function updateMimi(dt,t){
   let T=null;
   if(a==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+l.w*l.prog+2,y:l.y-12}; }
   else if(a==="point"||a==="fire") T=targetWorld(M.tid);
-  if(T) M.tx=clamp(T.x-LY.stand,60,LY.W-60);
+  if(T && (a==="point"||a==="fire"||a==="write")) M.tx=810;
+  if(a==="point" && M.pointUntil && t>=M.pointUntil){M.act="idle";M.tid=null;M.pointUntil=0;T=null;}
   /* walk */
   const dx=M.tx-M.x, vx=clamp(dx*4.5,-250,250);
   M.x+=vx*dt; M.wk+=((Math.abs(vx)>28?1:0)-M.wk)*Math.min(1,dt*8); M.ph+=Math.abs(vx)*dt*.05;
@@ -325,10 +324,10 @@ function updateMimi(dt,t){
   M.y = (a==="cheer"&&jt>=0&&jt<3*Math.PI/6)?-Math.abs(Math.sin(jt*6))*amp:M.y*(1-Math.min(1,dt*12));
   const loc=P=>({x:((P.x-M.x)/ms)*M.fd,y:(P.y-(LY.floorY+M.y))/ms});
   const k=1-Math.exp(-dt*12);
-  let hf,hb,tool=null,toolLen=0;
+  let hf,hb,tool="stick",toolLen=82;
   const talk=M.talking?1:0;
   hb={x:-24+Math.sin(t*3.1)*13*talk,y:-106-Math.abs(Math.sin(t*2.2))*18*talk};
-  hf={x:24+Math.sin(t*2.7+1)*8*talk,y:-104-Math.abs(Math.sin(t*2.9))*14*talk};
+  hf={x:-14,y:-90};
   if(a==="wave"){ hf={x:46,y:-252+Math.sin(t*9)*(RM?3:14)}; }
   if(a==="think"){ hf={x:16,y:-208}; hb={x:-10,y:-128}; }
   if(a==="cheer"){ hf={x:34,y:-272}; hb={x:-34,y:-272}; }
@@ -337,13 +336,13 @@ function updateMimi(dt,t){
     const Tl=loc(T), dxl=Tl.x-SH.x, dyl=Tl.y-SH.y, d=Math.hypot(dxl,dyl)||1, ux=dxl/d, uy=dyl/d;
     let L;
     if(a==="write"){ L=16; tool="marker"; }
-    else { L=clamp(d-.85*108,30,300); tool="stick"; if(t-M.poke<.3) L+=16*Math.sin(Math.PI*(t-M.poke)/.3); }
+    else { L=clamp(d-.85*108,30,300); tool="stick"; }
     hf={x:Tl.x-ux*L,y:Tl.y-uy*L}; toolLen=L;
     if(a==="write") hb={x:-20,y:-126};
   }
   M.hf.x+=(hf.x-M.hf.x)*k; M.hf.y+=(hf.y-M.hf.y)*k;
   M.hb.x+=(hb.x-M.hb.x)*k; M.hb.y+=(hb.y-M.hb.y)*k;
-  M.tool=tool||M.tool; M.tl+=((tool?toolLen:0)-M.tl)*Math.min(1,dt*12); if(!tool&&M.tl<1) M.tool=null;
+  M.tool=tool; M.tl+=(toolLen-M.tl)*Math.min(1,dt*12);
   M.tilt+=((a==="think"?.22:a==="shrug"?-.16:T?-.05:0)-M.tilt)*k;
   /* eye look */
   const hd={x:0,y:-228}; let lk={x:1,y:0};
@@ -582,7 +581,7 @@ let last=performance.now(), lastPaint=0, roomCache=null, rafId=0, idleFrames=0;
 function isSceneActive(){
   const linesAnimating=Wd.lines.some(l=>l.prog<l.tgt);
   const particlesActive=Wd.puffs.length>0||Wd.sparks.length>0;
-  const characterMoving=M.talking||M.act==="wave"||M.act==="cheer"||Math.abs(M.tx-M.x)>1||M.y < -1;
+  const characterMoving=M.talking||M.act==="wave"||M.act==="cheer"||M.act==="point"||M.act==="write"||Math.abs(M.tx-M.x)>1||M.y < -1;
   return linesAnimating||particlesActive||characterMoving||S.playing;
 }
 function wakeScene(){
@@ -593,10 +592,11 @@ function frame(nowMs){
   rafId=0;
   if(nowMs-lastPaint<32){rafId=requestAnimationFrame(frame);return;}
   const dt=Math.min(.05,Math.max(0,(nowMs-last)/1000)); last=nowMs; lastPaint=nowMs; const t=nowMs/1000;
-  cx.setTransform(K,0,0,K,0,0); cx.textAlign="left";
+  cx.setTransform(1,0,0,1,0,0); cx.textAlign="left";
   Wd.lines.forEach(l=>{if(l.prog<l.tgt)l.prog=Math.min(l.tgt,l.prog+l.rate*dt);});
   updateMimi(dt,t);
   if(roomCache)cx.drawImage(roomCache,0,0);else drawRoom();
+  cx.setTransform(K,0,0,K,0,0);
   drawBoardContent(t);drawMimi(t);drawFx(t,dt);drawBubble(t);
   if(isSceneActive()){idleFrames=0;rafId=requestAnimationFrame(frame);}
   else if(++idleFrames<15){rafId=requestAnimationFrame(frame);}
@@ -613,7 +613,7 @@ function resize(){
   roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
   roomCache.getContext("2d").drawImage(cv,0,0);
 }
-LY=mkLayout(false); resize();
+LY=mkLayout(false); resize(); M.x=M.tx=810; M.fd=M.fv=-1;
 loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
 setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
 window.addEventListener("resize",()=>{resize();wakeScene();});
@@ -641,7 +641,7 @@ window.addEventListener("message", event => {
   } else if (data.action === "point") {
     const index = Number.isInteger(data.index) ? data.index : 0;
     const activeLine = Wd.lines[index]; if (!activeLine) return;
-    revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || "")); wakeScene();
+    revealLine(index, true); M.act = "point"; M.wi = index; M.tid = "line:" + index; M.pointUntil = now()+2.8; M.bubble = ""; setCap(String(data.text || "")); wakeScene();
   } else if (data.action === "quiz") {
     openHostQuiz(data); wakeScene();
   } else if (data.action === "reset") {

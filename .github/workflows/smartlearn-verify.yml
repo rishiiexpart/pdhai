@@ -1,0 +1,29 @@
+name: SmartLearn branch verification
+
+on:
+  push:
+    branches:
+      - fix/owner-pin-required
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and Vitest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install
+      - name: Run all tests
+        run: bunx vitest run
+      - name: Production build
+        run: bun run build
