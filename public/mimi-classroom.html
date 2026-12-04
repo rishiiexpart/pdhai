@@ -617,6 +617,10 @@ window.addEventListener("message", event => {
     revealLine(index, true); M.act = activeLine.prog < 0.98 ? "write" : "point"; M.wi = index; M.tid = "line:" + index; M.bubble = ""; setCap(String(data.text || ""));
   } else if (data.action === "quiz") {
     openHostQuiz(data);
+  } else if (data.action === "reset") {
+    S.run++; stopSpeech(); S.playing = false; S.paused = true;
+    Wd.lines.forEach(line => { line.prog = 1; line.tgt = 1; });
+    M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); setBtn();
   } else if (data.action === "pause") {
     S.run++; stopSpeech(); S.playing = false; S.paused = true; M.act = "idle"; M.tid = null; setBtn();
   } else if (data.action === "idle") {
