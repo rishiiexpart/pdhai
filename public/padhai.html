@@ -1806,6 +1806,11 @@
     $('#stReset').onclick = () => { if (ST.topic && !ST.busy) teachTopic(ST.topic, true); };
     $('#stPrev').onclick = () => { if (ST.i > 0) { ST.i--; stShow(); } };
     $('#stVoice').onclick = () => {
+      /* If voice is enabled but the browser blocked autoplay, a tap retries speech instead of muting it. */
+      if (ST.voice && 'speechSynthesis' in window && !speechSynthesis.speaking && ST.slides[ST.i] && ST.sents.length) {
+        speechSynthesis.cancel(); speechSynthesis.resume();
+        stPlayFrom(Math.min(ST.si, ST.sents.length - 1)); return;
+      }
       ST.voice = !ST.voice;
       $('#stVoice').textContent = ST.voice ? '🔊 Voice' : '🔇 Mute';
       if (!ST.voice) { if ('speechSynthesis' in window) speechSynthesis.cancel(); return; }
