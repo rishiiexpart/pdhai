@@ -90,7 +90,7 @@ describe("SmartLearn board mode", () => {
   });
 
   it("keeps the mobile iframe visible and stacks subtitle and classroom controls", () => {
-    expect(html).toContain("#slHost { width:100%; aspect-ratio:16/9; max-height:52vh;");
+    expect(html).toContain("#slHost { width:100%; height:100%; min-height:0; flex:1 1 auto; aspect-ratio:auto; max-height:none;");
     expect(html).toContain(".st-bottom-bar{display:flex;flex-direction:column");
     expect(html).toContain(".st-sub{width:100%;min-height:42px;max-height:none;font-size:.82rem");
     expect(html).toContain('id="stVoice"');
@@ -103,6 +103,35 @@ describe("SmartLearn board mode", () => {
     expect(classroom).toContain('hf={x:68,y:-130};tool="stick";toolLen=80;');
     expect(classroom).toContain("dx=.5;dy=.866;");
     expect(classroom).not.toContain("clamp(d-.85*108,30,300)");
+  });
+
+
+  it("fits the embedded classroom canvas to both iframe width and height without cropping", () => {
+    const classroom = readFileSync("public/mimi-classroom.html", "utf8");
+    expect(classroom).toContain("const h=embedded?Math.max(1,stage.clientHeight):w*540/960;");
+    expect(classroom).toContain("scale=Math.min(w/LY.W,h/LY.H)");
+    expect(classroom).toContain("const W=960*Math.max(1,aspect/(16/9)), sx=W/960;");
+    expect(classroom).toContain("body.embedded .stagewrap{flex:1 1 auto;min-height:0;height:100%");
+    expect(html).toContain("height:100%;min-height:0;border:0;border-radius:12px");
+    expect(html).not.toContain("height:clamp(580px,72vw,680px)");
+  });
+
+  it("opens the doubt composer as a full-screen slide-up sheet and returns to the same board", () => {
+    expect(html).toContain('class="ask-row doubt-screen" id="stDoubt"');
+    expect(html.indexOf('id="stDoubt"')).toBeGreaterThan(html.indexOf('</section>'));
+    expect(html).toContain("document.body.classList.add('mimi-doubt-open');");
+    expect(html).toContain("document.body.classList.remove('mimi-doubt-open');");
+    expect(html).toContain('id="stDoubtExit"');
+    expect(html).toContain("transform:translateY(105%)");
+    expect(html).toContain(".doubt-screen.is-open{transform:translateY(0)");
+    expect(html).toContain("function stCloseDoubt(immediate=false)");
+    expect(html).toContain("$('#stDoubtAnswer').textContent = 'Mimi: ' + ans;");
+  });
+
+  it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
+    expect(html).toContain("if (ST.slides[ST.i] && ST.sents.length) stPlayFrom(Math.min(ST.si, ST.sents.length - 1));");
+    expect(html).toContain("speechSynthesis.resume();");
+    expect(html).toContain("!speechSynthesis.speaking && ST.slides[ST.i] && ST.sents.length");
   });
 
   it("never injects a bare <script> tag that would break the page tests", () => {
