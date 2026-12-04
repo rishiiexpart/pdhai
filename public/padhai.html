@@ -1371,6 +1371,8 @@
       const prompt = 'Create exactly ONE accurate, topic-specific four-option multiple-choice check question for this student, based ONLY on the lesson below. Use the same language as the lesson. Distractors should be plausible but clearly wrong. Do not repeat the lesson verbatim. Return ONLY valid JSON with this exact shape: {"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"one short teaching explanation"}. correctIndex must be 0, 1, 2, or 3. Lesson topic: ' + ST.topic + '. Chapter: ' + S.ch + '.\n\n' + lesson;
       try {
         const raw = await askMimi([{ role: 'user', content: prompt }], () => {}, null, ST.controller?.signal, 'chat');
+        if (token !== slQuizToken) return;
+        if (!slActive()) await slLoad();
         if (token !== slQuizToken || !slActive()) return;
         const clean = raw.replace(/\`\`\`(?:json)?|\`\`\`/gi, '').trim();
         const a = clean.indexOf('{'), z = clean.lastIndexOf('}');
@@ -1437,7 +1439,17 @@
       }
       throw new Error('The lesson is still being prepared. Please try again shortly.');
     }
+    let stOwnFullscreen = false;
+    function stEnterLandscape() {
+      if (!window.matchMedia?.('(pointer:coarse) and (max-width:900px)').matches) return;
+      const lock = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (_) {} };
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        try { document.documentElement.requestFullscreen().then(() => { stOwnFullscreen = true; lock(); }).catch(() => {}); } catch (_) {}
+      } else lock();
+    }
     async function teachTopic(topic, personal = false) {
+      stEnterLandscape();
+      slQuizToken++; slQuizKey = '';
       ST.controller?.abort();
       stStop();
       ST.controller = new AbortController();
@@ -1466,6 +1478,9 @@
       ST.controller?.abort(); ST.requestId++; ST.busy = false;
       stStop();
       $('#stage').hidden = true;
+      try { screen.orientation?.unlock?.(); } catch (_) {}
+      if (stOwnFullscreen && document.fullscreenElement) { document.exitFullscreen?.().catch?.(() => {}); }
+      stOwnFullscreen = false;
     }
     function stOpenDoubt() {
       if (ST.busy || !ST.slides.length) return;
