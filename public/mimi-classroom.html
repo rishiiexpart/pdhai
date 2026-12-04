@@ -189,7 +189,7 @@ function spawnShot(a){
   for(let k=0;k<9;k++) Wd.puffs.push({x:px+Math.cos(a*Math.PI/180)*30,y:py-Math.sin(a*Math.PI/180)*30,r:6,vx:(Math.random()-.2)*70,vy:-20-Math.random()*50,t:now()});
 }
 function applyCue(s,run){
-  M.act=s.act||"idle"; M.tid=s.at||null; M.bubble=s.bubble||""; M.bubT=now();
+  M.act=s.act||"idle"; M.tid=s.at||null; if(M.act==="point") M.pointUntil=now()+2.8; M.bubble=s.bubble||""; M.bubT=now();
   (s.show||[]).forEach(i=>revealLine(i,false));
   if(s.W!=null) revealLine(s.W,true);
   if(s.vec) Wd.vecT=now();
