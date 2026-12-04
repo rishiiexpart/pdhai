@@ -62,6 +62,25 @@ describe("SmartLearn board mode", () => {
     expect(html).toContain('data.visual) ? data.visual : "concept"');
   });
 
+  it("keeps the approved landscape classroom controls and layout", () => {
+    expect(html).toContain('@media (orientation:landscape)');
+    expect(html).toContain('id="stResetBoard"');
+    expect(html).toContain('id="stAsk"');
+    expect(html).toContain('id="stReplay"');
+    expect(html).toContain('id="stReset"');
+  });
+
+  it("creates a topic-specific multiple-choice check after the final slide", () => {
+    expect(html).toContain("async function slGenerateQuiz()");
+    expect(html).toContain("if (ST.i === ST.slides.length - 1) slGenerateQuiz();");
+    expect(html).toContain("slSend('quiz', quiz)");
+  });
+
+  it("requests landscape mode on supported touch devices without blocking lesson entry", () => {
+    expect(html).toContain("function stEnterLandscape()");
+    expect(html).toContain("screen.orientation?.lock?.('landscape')");
+  });
+
   it("never injects a bare <script> tag that would break the page tests", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });
