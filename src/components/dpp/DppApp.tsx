@@ -137,11 +137,11 @@ export function DppApp() {
 
         {screen === "home" && (
           <>
-            <div className="flex items-center gap-3 mt-5 mb-2 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
-              <div className="relative h-16 w-16 flex-none overflow-hidden rounded-full">
+            <div className="rishi-avatar-row mt-5 mb-2 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
+              <div className="rishi-avatar-frame rishi-avatar-home">
                 <CharacterAvatar character="rishi" className="h-full w-full rounded-full object-cover object-center" />
               </div>
-              <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Your DPP specialist</p><h1 className="m-0 text-2xl font-bold text-slate-900 dark:text-slate-100">Create DPP with Rishi</h1><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Accurate question extraction, solutions and practice sheets.</p></div>
+              <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Your DPP specialist</p><h1 className="m-0 text-2xl font-bold text-slate-900 dark:text-slate-100">Create DPP with Rishi</h1><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Accurate question extraction, solutions and practice sheets.</p></div>
             </div>
             <p className="mu">Upload PDFs, photos or class notes. Rishi will extract the questions, crop them and prepare verified solutions.</p>
             <label className="drop">
@@ -201,7 +201,7 @@ export function DppApp() {
 
         {screen === "progress" && (
           <>
-            <div className="flex items-center gap-3 mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40"><div className="relative h-14 w-14 flex-none overflow-hidden rounded-full"><CharacterAvatar character="rishi" className="h-full w-full rounded-full object-cover object-center" /></div><div className="min-w-0 flex-1"><p className="m-0 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Rishi is working</p><h1 className="m-0 text-xl font-bold">Creating your DPP</h1></div></div>
+            <div className="rishi-avatar-row mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40"><div className="rishi-avatar-frame rishi-avatar-progress"><CharacterAvatar character="rishi" className="h-full w-full rounded-full object-cover object-center" /></div><div className="min-w-0"><p className="m-0 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Rishi is working</p><h1 className="m-0 text-xl font-bold">Creating your DPP</h1></div></div>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}>
               <b style={{ width: `${Math.min(100, ((progress.step + progress.fraction) / PIPELINE_STEPS.length) * 100)}%` }} />
             </div>
