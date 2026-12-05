@@ -1360,8 +1360,9 @@
         window.PadhAIMimiVoice.speak(text, {
           lang: S.lang === 'hinglish' ? 'hi-IN' : 'en-IN',
           speed: ST.speed,
-          emotion: window.PadhAIMimiVoice.inferEmotion(text)
-        , onEnd: next });
+          emotion: window.PadhAIMimiVoice.inferEmotion(text),
+          onEnd: next
+        });
       } else {
         ST.timer = setTimeout(next, Math.max(1600, text.length * 65) / ST.speed);
       }
