@@ -1,0 +1,258 @@
+# SmartLearn interactive explorer coverage
+
+- Chapters: 82
+- Topic entries: 338
+- Formula explorers: 54
+- Stage explorers: 42
+- Custom scenes: 0
+- Null (existing SmartLearn classroom fallback): 242
+- Review status: all 96 non-null catalogue entries are marked `draft`; none is approved for publication.
+
+## Null-topic reasons
+
+Null entries intentionally retain the existing SmartLearn classroom because the topic is primarily descriptive recall, literary interpretation, vocabulary, writing practice, broad theory, or a multi-factor concept that cannot yet be represented accurately by the supported one-to-three-variable formula explorer or an ordered process. This avoids assigning decorative or scientifically misleading animations.
+
+## Null topics by chapter
+
+- `Units and Measurements::SI units and physical quantities`
+- `Units and Measurements::Dimensional analysis`
+- `Units and Measurements::Significant figures`
+- `Units and Measurements::Errors in measurement`
+- `Laws of Motion::Inertia and Newton’s first law`
+- `Laws of Motion::Action and reaction`
+- `Laws of Motion::Free-body diagrams`
+- `Gravitation::Gravitational potential and energy`
+- `Rotational Motion::Centre of mass`
+- `Chemical Bonding::Ionic and covalent bonds`
+- `Chemical Bonding::Lewis structures and formal charge`
+- `Chemical Bonding::Molecular orbital theory`
+- `Chemical Bonding::Hydrogen bonding`
+- `Chemical Equilibrium::Dynamic equilibrium`
+- `Sets, Relations and Functions::Sets and set operations`
+- `Sets, Relations and Functions::Cartesian products`
+- `Sets, Relations and Functions::Relations and their types`
+- `Sets, Relations and Functions::Functions, domain and range`
+- `Trigonometric Functions::Trigonometric identities`
+- `Matrices and Determinants::Types of matrices`
+- `Matrices and Determinants::Matrix operations`
+- `Matrices and Determinants::Determinants and their properties`
+- `Matrices and Determinants::Inverse matrices and linear equations`
+- `Matrices::Types of matrices`
+- `Matrices::Matrix operations`
+- `Matrices::Transpose and symmetric matrices`
+- `Matrices::Inverse of a matrix`
+- `Continuity and Differentiability::Differentiability`
+- `Continuity and Differentiability::Logarithmic derivatives and second derivatives`
+- `Limits, Continuity & Differentiability::Continuity`
+- `Limits, Continuity & Differentiability::Derivatives from first principles`
+- `Quadratic Equations::Forming a quadratic equation`
+- `Quadratic Equations::Nature and location of roots`
+- `Cell: The Unit of Life::Nucleus and chromosomes`
+- `Photosynthesis in Higher Plants::Chloroplasts and pigments`
+- `Photosynthesis in Higher Plants::Factors affecting photosynthesis`
+- `Molecular Basis of Inheritance::DNA and RNA structure`
+- `Human Reproduction::Male reproductive system`
+- `Human Reproduction::Female reproductive system`
+- `Introduction to Accounting::Meaning and objectives of accounting`
+- `Introduction to Accounting::Accounting terms`
+- `Journal, Ledger & Trial Balance::Debit and credit rules`
+- `Theory Base of Accounting::Accounting concepts`
+- `Theory Base of Accounting::Accounting conventions`
+- `Theory Base of Accounting::Accounting standards`
+- `Theory Base of Accounting::Cash and accrual basis`
+- `Partnership Firms::Partnership deed and profit sharing`
+- `Partnership Firms::Dissolution of a firm`
+- `Share Capital::Types of shares`
+- `Share Capital::Oversubscription and pro-rata allotment`
+- `Share Capital::Forfeiture and reissue`
+- `Company Accounts & Ratios::Share capital`
+- `Company Accounts & Ratios::Debentures`
+- `Company Accounts & Ratios::Company financial statements`
+- `Nature & Purpose of Business::Economic and non-economic activities`
+- `Nature & Purpose of Business::Industry and commerce`
+- `Nature & Purpose of Business::Business objectives`
+- `Nature & Purpose of Business::Business risk`
+- `Forms of Business Organisation::Sole proprietorship`
+- `Forms of Business Organisation::Partnership`
+- `Forms of Business Organisation::Cooperative societies`
+- `Forms of Business Organisation::Joint-stock companies`
+- `Principles & Functions of Management::Nature of management`
+- `Principles & Functions of Management::Fayol’s principles`
+- `Principles & Functions of Management::Taylor’s scientific management`
+- `Principles & Functions of Management::Planning and organising`
+- `Financial Management & Marketing::Financial decisions`
+- `Financial Management & Marketing::Capital structure`
+- `Financial Management & Marketing::Working capital`
+- `Financial Management & Marketing::Marketing mix`
+- `Organising, Staffing, Directing & Controlling::Organisation structure and delegation`
+- `Organising, Staffing, Directing & Controlling::Recruitment and selection`
+- `Organising, Staffing, Directing & Controlling::Motivation and leadership`
+- `Micro Economics Basics::Scarcity and opportunity cost`
+- `Micro Economics Basics::Production possibility curve`
+- `Micro Economics Basics::Consumer behaviour and demand`
+- `Micro Economics Basics::Supply and market equilibrium`
+- `Microeconomics Basics::Scarcity and opportunity cost`
+- `Microeconomics Basics::Production possibility curve`
+- `Microeconomics Basics::Consumer behaviour and demand`
+- `Microeconomics Basics::Supply and market equilibrium`
+- `Statistics for Economics::Collection of data`
+- `Statistics for Economics::Organisation and presentation of data`
+- `Statistics for Economics::Correlation and index numbers`
+- `Indian Economic Development Overview::Indian economy on the eve of independence`
+- `Indian Economic Development Overview::Planning and economic reforms`
+- `Indian Economic Development Overview::Poverty and employment`
+- `Indian Economic Development Overview::Sustainable development`
+- `National Income Accounting::Final and intermediate goods`
+- `National Income Accounting::GDP, GNP and national income`
+- `National Income Accounting::Methods of measuring national income`
+- `Money, Banking & Income Determination::Functions of money`
+- `Money, Banking & Income Determination::Commercial banks and credit creation`
+- `Money, Banking & Income Determination::Central bank and monetary policy`
+- `Introductory Macroeconomics::National income`
+- `Introductory Macroeconomics::Money and banking`
+- `Introductory Macroeconomics::Income determination`
+- `Introductory Macroeconomics::Government budget and balance of payments`
+- `Indian Economic Development::Indian economy before independence`
+- `Indian Economic Development::Economic reforms since 1991`
+- `Indian Economic Development::Human capital and rural development`
+- `Indian Economic Development::Employment and sustainable development`
+- `Statistics & Introductory Economics::Data collection and presentation`
+- `Statistics & Introductory Economics::Averages and correlation`
+- `Statistics & Introductory Economics::Consumer demand`
+- `Statistics & Introductory Economics::Supply and market equilibrium`
+- `Macroeconomics & Indian Economy::National income`
+- `Macroeconomics & Indian Economy::Money and banking`
+- `Macroeconomics & Indian Economy::Government budget`
+- `Macroeconomics & Indian Economy::Economic reforms and development`
+- `Writing and City Life::Mesopotamian geography`
+- `Writing and City Life::Urbanisation and trade`
+- `Writing and City Life::Social life in Mesopotamian cities`
+- `An Empire Across Three Continents::Roman Empire and its provinces`
+- `An Empire Across Three Continents::Political institutions`
+- `An Empire Across Three Continents::Economy and labour`
+- `An Empire Across Three Continents::Culture and late antiquity`
+- `Themes in Indian History I::Harappan civilisation`
+- `Themes in Indian History I::Early states and economies`
+- `Themes in Indian History I::Kinship, caste and class`
+- `Themes in Indian History I::Buddhism and early traditions`
+- `Themes in Indian History I-III::Harappan civilisation and early states`
+- `Themes in Indian History I-III::Social and religious traditions`
+- `Themes in Indian History I-III::Medieval travellers and kingdoms`
+- `Themes in Indian History I-III::Colonial rule and the national movement`
+- `Colonialism & Countryside::Permanent Settlement`
+- `Colonialism & Countryside::Zamindars and peasants`
+- `Colonialism & Countryside::Santhals and Paharias`
+- `Colonialism & Countryside::Deccan riots and colonial records`
+- `Constitution: Why and How?::Why a constitution is needed`
+- `Constitution: Why and How?::Constituent Assembly`
+- `Constitution: Why and How?::Guiding values`
+- `Rights in the Indian Constitution::Fundamental rights`
+- `Rights in the Indian Constitution::Right to equality and freedom`
+- `Rights in the Indian Constitution::Constitutional remedies`
+- `Rights in the Indian Constitution::Directive Principles`
+- `Indian Constitution at Work::Fundamental rights`
+- `Indian Constitution at Work::Legislature, executive and judiciary`
+- `Indian Constitution at Work::Federalism and local government`
+- `Political Theory::Meaning of political theory`
+- `Political Theory::Freedom and equality`
+- `Political Theory::Social justice and rights`
+- `Political Theory::Citizenship and nationalism`
+- `Challenges of Nation Building::Partition and its consequences`
+- `Challenges of Nation Building::Integration of princely states`
+- `Challenges of Nation Building::Reorganisation of states`
+- `Challenges of Nation Building::Building national unity`
+- `Contemporary World Politics::End of the bipolar world`
+- `Contemporary World Politics::International organisations`
+- `Contemporary World Politics::Globalisation and security`
+- `Politics in India Since Independence::Nation building`
+- `Politics in India Since Independence::One-party dominance`
+- `Politics in India Since Independence::Planned development`
+- `Politics in India Since Independence::Regional aspirations and democratic challenges`
+- `Geography as a Discipline::Meaning and scope of geography`
+- `Geography as a Discipline::Branches of geography`
+- `Geography as a Discipline::Physical and human geography`
+- `Geography as a Discipline::Geography and other disciplines`
+- `Climate and Drainage::Climate controls`
+- `Climate and Drainage::Indian monsoon`
+- `Climate and Drainage::Himalayan drainage`
+- `Climate and Drainage::Peninsular drainage`
+- `Fundamentals of Physical Geography::Earth’s origin and interior`
+- `Fundamentals of Physical Geography::Geomorphic processes`
+- `Fundamentals of Physical Geography::Atmosphere and climate`
+- `Fundamentals of Physical Geography::Oceans and ecosystems`
+- `India: Physical Environment::Location and physiography`
+- `India: Physical Environment::Drainage systems`
+- `India: Physical Environment::Climate`
+- `India: Physical Environment::Natural vegetation and soils`
+- `Human Geography::Nature and scope`
+- `Human Geography::Population distribution`
+- `Human Geography::Human development`
+- `Human Geography::Economic activities and settlements`
+- `Fundamentals of Human Geography::Nature and scope`
+- `Fundamentals of Human Geography::Population and human development`
+- `Fundamentals of Human Geography::Economic activities`
+- `Fundamentals of Human Geography::Transport, trade and settlements`
+- `India: People and Economy::Population and migration`
+- `India: People and Economy::Human settlements`
+- `India: People and Economy::Resources and agriculture`
+- `India: People and Economy::Industries, transport and trade`
+- `Introducing Sociology::Sociology and society`
+- `Introducing Sociology::Social groups`
+- `Introducing Sociology::Social institutions`
+- `Introducing Sociology::Culture and socialisation`
+- `Social Institutions::Family and kinship`
+- `Social Institutions::Marriage`
+- `Social Institutions::Religion`
+- `Social Institutions::Education and economic institutions`
+- `Indian Society & Social Change::Demographic structure`
+- `Indian Society & Social Change::Caste, tribe and social inequality`
+- `Indian Society & Social Change::Cultural and structural change`
+- `Indian Society & Social Change::Social movements`
+- `Reading & Note Making::Reading comprehension`
+- `Reading & Note Making::Identifying main ideas`
+- `Reading & Note Making::Note-making format and abbreviations`
+- `Reading & Note Making::Summary writing`
+- `Hornbill Core::The Portrait of a Lady`
+- `Hornbill Core::We’re Not Afraid to Die`
+- `Hornbill Core::Discovering Tut`
+- `Hornbill Core::A Photograph`
+- `Hornbill & Snapshots::The Portrait of a Lady`
+- `Hornbill & Snapshots::A Photograph`
+- `Hornbill & Snapshots::The Summer of the Beautiful White Horse`
+- `Hornbill & Snapshots::The Address`
+- `Hornbill, Snapshots & Writing::The Portrait of a Lady`
+- `Hornbill, Snapshots & Writing::The Address`
+- `Hornbill, Snapshots & Writing::Note making and summaries`
+- `Hornbill, Snapshots & Writing::Letters and article writing`
+- `Business Correspondence & Grammar::Business letters`
+- `Business Correspondence & Grammar::Enquiries, orders and complaints`
+- `Business Correspondence & Grammar::Tenses and subject-verb agreement`
+- `Business Correspondence & Grammar::Editing and sentence transformation`
+- `Prose, Poetry & Grammar::Prose comprehension`
+- `Prose, Poetry & Grammar::Poetic devices`
+- `Prose, Poetry & Grammar::Theme and character analysis`
+- `Prose, Poetry & Grammar::Grammar and sentence structure`
+- `Flamingo & Vistas Core::The Last Lesson`
+- `Flamingo & Vistas Core::Lost Spring`
+- `Flamingo & Vistas Core::My Mother at Sixty-six`
+- `Flamingo & Vistas Core::The Third Level`
+- `Flamingo & Vistas::The Last Lesson`
+- `Flamingo & Vistas::Lost Spring`
+- `Flamingo & Vistas::My Mother at Sixty-six`
+- `Flamingo & Vistas::The Third Level`
+- `Composition & Literature::Notice and invitation writing`
+- `Composition & Literature::Formal letters`
+- `Composition & Literature::Article and report writing`
+- `Composition & Literature::Literary themes and character analysis`
+- `Literature & Writing Skills::Prose themes and characters`
+- `Literature & Writing Skills::Poetry and poetic devices`
+- `Literature & Writing Skills::Formal letters`
+- `Literature & Writing Skills::Articles and reports`
+- `Core Literature & Composition::Prose comprehension`
+- `Core Literature & Composition::Poetry analysis`
+- `Core Literature & Composition::Letter writing`
+- `Core Literature & Composition::Article and speech writing`
+- `Flamingo, Vistas & Writing Skills::The Last Lesson`
+- `Flamingo, Vistas & Writing Skills::My Mother at Sixty-six`
+- `Flamingo, Vistas & Writing Skills::The Third Level`
+- `Flamingo, Vistas & Writing Skills::Notices, letters and reports`
