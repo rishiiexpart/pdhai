@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { evaluateExpression, parseExpression } from "../../public/scenes/formula.js";
+import { runInNewContext } from "node:vm";
+
+const formulaSource = readFileSync("public/scenes/formula.js", "utf8");
+const parserSource = formulaSource.slice(0, formulaSource.indexOf("const el=")).replaceAll("export function ", "function ");
+const { evaluateExpression, parseExpression } = runInNewContext(parserSource + "\\n({ evaluateExpression, parseExpression })") as {
+  evaluateExpression: (rpn: unknown[], vars?: Record<string, number>) => number;
+  parseExpression: (expression: string, names?: string[]) => unknown[];
+};
 
 const catalogue = JSON.parse(readFileSync("public/scenes/explorers.json", "utf8"));
 const appHtml = readFileSync("public/padhai.html", "utf8");
