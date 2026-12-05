@@ -55,8 +55,18 @@
   }
   function stop() {
     runId++;
+    if (gapTimer) window.clearTimeout(gapTimer);
+    gapTimer = 0;
     activeUtterance = null;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+  function inferEmotion(text, hint) {
+    if (EMOTION[hint]) return hint;
+    const value = String(text || '').toLowerCase();
+    if (/\\b(wow|amazing|brilliant|shabash|excellent|great|वाह|शाबाश|बहुत बढ़िया)\\b/.test(value) || /!{1,}/.test(value)) return 'encouraging';
+    if (/\\?$|\\b(why|how|what|wonder|सोचो|क्यों|कैसे|क्या)\\b/.test(value)) return 'curious';
+    if (/\\b(calm|slowly|ध्यान से|आराम से|धीरे)\\b/.test(value)) return 'calm';
+    return 'neutral';
   }
   function speak(text, options = {}) {
     if (!('speechSynthesis' in window)) {
@@ -68,7 +78,8 @@
     const content = cleanText(text);
     if (!content) { options.onEnd?.(); return false; }
     const lang = languageTag(options.lang);
-    const style = EMOTION[options.emotion] || EMOTION.neutral;
+    const emotion = inferEmotion(content, options.emotion);
+    const style = EMOTION[emotion] || EMOTION.neutral;
     selectedVoice = chooseVoice(lang);
     const parts = splitSentences(content);
     let index = 0;
@@ -107,6 +118,7 @@
     stop,
     getVoices: () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []),
     chooseVoice,
+    inferEmotion,
     supported: () => 'speechSynthesis' in window
   });
   if ('speechSynthesis' in window) {
