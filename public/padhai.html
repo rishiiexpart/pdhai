@@ -1538,7 +1538,11 @@
       stStop();
       ST.controller = new AbortController();
       const requestId = ++ST.requestId;
-      ST.topic = topic; S.topic = topic; ST.slides = []; ST.i = 0; ST.busy = true;
+      ST.topic = topic; S.topic = topic; ST.slides = []; ST.i = 0; ST.si = 0; ST.sents = []; ST.busy = true;
+      /* Clear the previous topic's board immediately. The iframe is reused between
+         topics, so otherwise its last rendered lesson remains visible while the
+         newly selected topic is being prepared. */
+      if (slActive()) slSend('render', { title: topic, lines: [], visual: 'concept' });
       lsSet(lastStudyKey(), { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub.name, ch: S.ch, topic });
       markTopicProgress(topic, false);
       bumpStreak();
