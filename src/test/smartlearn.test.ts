@@ -137,11 +137,10 @@ describe("SmartLearn board mode", () => {
   it("wraps long chalkboard points inside the board and targets the first wrapped line", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
     expect(classroom).toContain("function wrapText(ctx,text,maxWidth=580)");
-    expect(classroom).toContain("l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28");
-    // Layout now scales title position/font size to the actual embedded canvas
-    // dimensions; assert the responsive layout contract rather than stale fixed pixels.
-    expect(classroom).toContain("title:{x:40*sx,y:H*.12,fs:Math.min(40,33*sy)}");
-    expect(classroom).toContain("fs:Math.min(27,22*sy)");
+    // Text is sized from the board, shrunk until it fits, and clipped to the board rectangle.
+    expect(classroom).toContain("const wrapped=wrapText(cx,l.t,wrapW)");
+    expect(classroom).toContain("fs*=.92;");
+    expect(classroom).toContain("cx.rect(LY.bd.x,LY.bd.y,LY.bd.w,LY.bd.h); cx.clip();");
   });
 
   it("keeps the mobile iframe visible and stacks subtitle and classroom controls", () => {
@@ -163,8 +162,10 @@ describe("SmartLearn board mode", () => {
 
   it("fits the embedded classroom canvas to both iframe width and height without cropping", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
-    expect(classroom).toContain("const h=embedded?Math.max(1,stage.clientHeight):w*540/960;");
-    expect(classroom).toContain("scale=Math.min(w/LY.W,h/LY.H)");
+    expect(classroom).toContain("const h=embedded?Math.max(120,stage.clientHeight||window.innerHeight):w*540/960;");
+    expect(classroom).toContain("SCALE=Math.min(w/LY.W,h/LY.H)");
+    expect(classroom).toContain("body.embedded .stagewrap{position:fixed;inset:0");
+    expect(classroom).toContain("new ResizeObserver(scheduleResize)");
     expect(classroom).toContain("const W=960*Math.max(1,aspect/(16/9)), sx=W/960;");
     expect(classroom).toContain("body.embedded .stagewrap{flex:1 1 auto;min-height:0;height:100%");
     expect(html).toContain("height:100%;min-height:0;border:0;border-radius:12px");

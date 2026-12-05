@@ -19,8 +19,13 @@ import { Route as ApiDppRouteImport } from './routes/api/dpp'
 import { Route as ApiDppTasksRouteImport } from './routes/api/dpp.tasks'
 import { Route as ApiOwnerNotesSessionRouteImport } from './routes/api/owner/notes-session'
 import { Route as ApiOwnerStatusRouteImport } from './routes/api/owner/status'
+import { Route as ApiPublicChapterNotesRouteImport } from './routes/api/public/chapter-notes'
 import { Route as ApiPublicLessonRouteImport } from './routes/api/public/lesson'
 import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
+import { Route as ApiOwnerNotesGenerateRouteImport } from './routes/api/owner/notes/generate'
+import { Route as ApiOwnerNotesPublishRouteImport } from './routes/api/owner/notes/publish'
+import { Route as ApiOwnerNotesReviewQueueRouteImport } from './routes/api/owner/notes/review-queue'
+import { Route as ApiOwnerNotesSaveDraftRouteImport } from './routes/api/owner/notes/save-draft'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +77,11 @@ const ApiOwnerStatusRoute = ApiOwnerStatusRouteImport.update({
   path: '/api/owner/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChapterNotesRoute = ApiPublicChapterNotesRouteImport.update({
+  id: '/api/public/chapter-notes',
+  path: '/api/public/chapter-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLessonRoute = ApiPublicLessonRouteImport.update({
   id: '/api/public/lesson',
   path: '/api/public/lesson',
@@ -81,6 +91,27 @@ const ApiDppTasksIdRoute = ApiDppTasksIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiDppTasksRoute,
+} as any)
+const ApiOwnerNotesGenerateRoute = ApiOwnerNotesGenerateRouteImport.update({
+  id: '/api/owner/notes/generate',
+  path: '/api/owner/notes/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerNotesPublishRoute = ApiOwnerNotesPublishRouteImport.update({
+  id: '/api/owner/notes/publish',
+  path: '/api/owner/notes/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerNotesReviewQueueRoute =
+  ApiOwnerNotesReviewQueueRouteImport.update({
+    id: '/api/owner/notes/review-queue',
+    path: '/api/owner/notes/review-queue',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOwnerNotesSaveDraftRoute = ApiOwnerNotesSaveDraftRouteImport.update({
+  id: '/api/owner/notes/save-draft',
+  path: '/api/owner/notes/save-draft',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -94,8 +125,13 @@ export interface FileRoutesByFullPath {
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
   '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
+  '/api/public/chapter-notes': typeof ApiPublicChapterNotesRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
+  '/api/owner/notes/generate': typeof ApiOwnerNotesGenerateRoute
+  '/api/owner/notes/publish': typeof ApiOwnerNotesPublishRoute
+  '/api/owner/notes/review-queue': typeof ApiOwnerNotesReviewQueueRoute
+  '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,8 +144,13 @@ export interface FileRoutesByTo {
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
   '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
+  '/api/public/chapter-notes': typeof ApiPublicChapterNotesRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
+  '/api/owner/notes/generate': typeof ApiOwnerNotesGenerateRoute
+  '/api/owner/notes/publish': typeof ApiOwnerNotesPublishRoute
+  '/api/owner/notes/review-queue': typeof ApiOwnerNotesReviewQueueRoute
+  '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,8 +164,13 @@ export interface FileRoutesById {
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
   '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
+  '/api/public/chapter-notes': typeof ApiPublicChapterNotesRoute
   '/api/public/lesson': typeof ApiPublicLessonRoute
   '/api/dpp/tasks/$id': typeof ApiDppTasksIdRoute
+  '/api/owner/notes/generate': typeof ApiOwnerNotesGenerateRoute
+  '/api/owner/notes/publish': typeof ApiOwnerNotesPublishRoute
+  '/api/owner/notes/review-queue': typeof ApiOwnerNotesReviewQueueRoute
+  '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,8 +185,13 @@ export interface FileRouteTypes {
     | '/api/dpp/tasks'
     | '/api/owner/notes-session'
     | '/api/owner/status'
+    | '/api/public/chapter-notes'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
+    | '/api/owner/notes/generate'
+    | '/api/owner/notes/publish'
+    | '/api/owner/notes/review-queue'
+    | '/api/owner/notes/save-draft'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,8 +204,13 @@ export interface FileRouteTypes {
     | '/api/dpp/tasks'
     | '/api/owner/notes-session'
     | '/api/owner/status'
+    | '/api/public/chapter-notes'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
+    | '/api/owner/notes/generate'
+    | '/api/owner/notes/publish'
+    | '/api/owner/notes/review-queue'
+    | '/api/owner/notes/save-draft'
   id:
     | '__root__'
     | '/'
@@ -167,8 +223,13 @@ export interface FileRouteTypes {
     | '/api/dpp/tasks'
     | '/api/owner/notes-session'
     | '/api/owner/status'
+    | '/api/public/chapter-notes'
     | '/api/public/lesson'
     | '/api/dpp/tasks/$id'
+    | '/api/owner/notes/generate'
+    | '/api/owner/notes/publish'
+    | '/api/owner/notes/review-queue'
+    | '/api/owner/notes/save-draft'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,7 +242,12 @@ export interface RootRouteChildren {
   ApiDppRoute: typeof ApiDppRouteWithChildren
   ApiOwnerNotesSessionRoute: typeof ApiOwnerNotesSessionRoute
   ApiOwnerStatusRoute: typeof ApiOwnerStatusRoute
+  ApiPublicChapterNotesRoute: typeof ApiPublicChapterNotesRoute
   ApiPublicLessonRoute: typeof ApiPublicLessonRoute
+  ApiOwnerNotesGenerateRoute: typeof ApiOwnerNotesGenerateRoute
+  ApiOwnerNotesPublishRoute: typeof ApiOwnerNotesPublishRoute
+  ApiOwnerNotesReviewQueueRoute: typeof ApiOwnerNotesReviewQueueRoute
+  ApiOwnerNotesSaveDraftRoute: typeof ApiOwnerNotesSaveDraftRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -256,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOwnerStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chapter-notes': {
+      id: '/api/public/chapter-notes'
+      path: '/api/public/chapter-notes'
+      fullPath: '/api/public/chapter-notes'
+      preLoaderRoute: typeof ApiPublicChapterNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lesson': {
       id: '/api/public/lesson'
       path: '/api/public/lesson'
@@ -269,6 +342,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/dpp/tasks/$id'
       preLoaderRoute: typeof ApiDppTasksIdRouteImport
       parentRoute: typeof ApiDppTasksRoute
+    }
+    '/api/owner/notes/generate': {
+      id: '/api/owner/notes/generate'
+      path: '/api/owner/notes/generate'
+      fullPath: '/api/owner/notes/generate'
+      preLoaderRoute: typeof ApiOwnerNotesGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/notes/publish': {
+      id: '/api/owner/notes/publish'
+      path: '/api/owner/notes/publish'
+      fullPath: '/api/owner/notes/publish'
+      preLoaderRoute: typeof ApiOwnerNotesPublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/notes/review-queue': {
+      id: '/api/owner/notes/review-queue'
+      path: '/api/owner/notes/review-queue'
+      fullPath: '/api/owner/notes/review-queue'
+      preLoaderRoute: typeof ApiOwnerNotesReviewQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/notes/save-draft': {
+      id: '/api/owner/notes/save-draft'
+      path: '/api/owner/notes/save-draft'
+      fullPath: '/api/owner/notes/save-draft'
+      preLoaderRoute: typeof ApiOwnerNotesSaveDraftRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -306,7 +407,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDppRoute: ApiDppRouteWithChildren,
   ApiOwnerNotesSessionRoute: ApiOwnerNotesSessionRoute,
   ApiOwnerStatusRoute: ApiOwnerStatusRoute,
+  ApiPublicChapterNotesRoute: ApiPublicChapterNotesRoute,
   ApiPublicLessonRoute: ApiPublicLessonRoute,
+  ApiOwnerNotesGenerateRoute: ApiOwnerNotesGenerateRoute,
+  ApiOwnerNotesPublishRoute: ApiOwnerNotesPublishRoute,
+  ApiOwnerNotesReviewQueueRoute: ApiOwnerNotesReviewQueueRoute,
+  ApiOwnerNotesSaveDraftRoute: ApiOwnerNotesSaveDraftRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

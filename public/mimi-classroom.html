@@ -50,7 +50,10 @@ body.embedded .top,body.embedded .cap,body.embedded .quiz,body.embedded .control
 body.embedded{height:100%;min-height:0;overflow:hidden;padding:0;background:#CFE8E2}
 body.embedded .wrap{max-width:none;gap:0;width:100%;height:100%;min-height:0}
 body.embedded .stagewrap{flex:1 1 auto;min-height:0;height:100%;width:100%;border:0;border-radius:12px;box-shadow:none;overflow:hidden}
-body.embedded #c{display:block;width:100%;height:100%;}
+html:has(body.embedded){height:100%;padding:0;overflow:hidden}
+body.embedded{margin:0}
+body.embedded .stagewrap{position:fixed;inset:0;height:auto;border-radius:0}
+body.embedded #c{display:block;position:absolute;inset:0;width:100%;height:100%;}
 </style>
 
 <div class="wrap">
@@ -94,17 +97,18 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- layouts (virtual units; canvas scales to fit) ---------- */
 function mkLayout(port,aspect=16/9){
-  /* Match the landscape reference: fill the left scene vertically, enlarge the
-     board, and reserve a clear strip on its right for Mimi to stand outside it. */
+  /* Virtual scene always matches the measured stage aspect, so the canvas fills it with no empty band.
+     Board takes ~80% width and most of the height; Mimi stands in the right strip. */
   const W=960*Math.max(1,aspect/(16/9)), sx=W/960;
-  const H=Math.max(540,W/Math.max(.8,aspect)), sy=H/540;
-  const boardY=Math.round(H*.02), boardH=Math.round(H*.82);
-  return {port,aspect,W,H,bd:{x:12*sx,y:boardY,w:790*sx,h:boardH},floorY:H*.94,
-    ms:Math.min(1.2,.84*sy),stand:890*sx,
-    title:{x:40*sx,y:H*.12,fs:Math.min(40,33*sy)},fs:Math.min(27,22*sy),
-    lines:[{x:50*sx,y:H*.25},{x:50*sx,y:H*.38},{x:50*sx,y:H*.51}],gy:H*.72,ox:500*sx,s:7.5,lab:18};
+  const H=Math.max(540,W/Math.max(.6,aspect)), sy=H/540;
+  const boardY=Math.round(H*.03), boardH=Math.round(H*.8);
+  const bd={x:12*sx,y:boardY,w:780*sx,h:boardH}, pad=Math.max(22,bd.w*.035);
+  return {port,aspect,W,H,bd,pad,floorY:H*.95,
+    ms:Math.min(1.35,.95*Math.min(sy,1.25)),stand:bd.x+bd.w+(W-bd.x-bd.w)/2+8*sx,
+    title:{x:bd.x+pad,y:bd.y+pad+30,fs:32},fs:26,
+    lines:[{x:bd.x+pad,y:H*.25},{x:bd.x+pad,y:H*.38},{x:bd.x+pad,y:H*.51}],gy:H*.72,ox:500*sx,s:7.5,lab:18};
 }
-let LY=null,K=1;
+let LY=null,K=1,OX=0,OY=0,SCALE=1;
 const cv=$("#c"),cx=cv.getContext("2d");
 
 /* ---------- lesson data ---------- */
@@ -153,13 +157,27 @@ function wrapText(ctx,text,maxWidth=580){
   if(line)lines.push(line);return lines.length?lines:[""];
 }
 function cacheBoardMetrics(){
-  const title=SL[S.sc]?.title||"";
-  cx.font=LY.title.fs+"px "+HAND; const titleWidth=cx.measureText(title).width;
+  /* Text is sized from the board and shrunk until it fits: never drawn outside the board. */
+  const b=LY.bd, pad=LY.pad, title=SL[S.sc]?.title||"";
+  const minPx=15/Math.max(.05,SCALE); // keep >=15 CSS px when possible
+  let tfs=clamp(b.h*.075,Math.min(minPx*1.2,b.h*.09),b.h*.1);
+  cx.font=tfs+"px "+HAND; let titleWidth=cx.measureText(title).width;
+  if(titleWidth>b.w-2*pad){ tfs=Math.max(12,tfs*(b.w-2*pad)/titleWidth); cx.font=tfs+"px "+HAND; titleWidth=cx.measureText(title).width; }
+  LY.title={x:b.x+pad,y:b.y+pad*.6+tfs,fs:tfs};
   Wd.titleWidth=titleWidth;
   Wd.titleWave=Array.from({length:Math.ceil(titleWidth/6)+1},(_,i)=>({x:Math.min(titleWidth,i*6),y:LY.title.y+10+Math.sin(i*6*.22)*2.4}));
-  cx.font=LY.fs+"px "+HAND;
-  let cursor=LY.lines[0]?.y||140;
-  Wd.lines.forEach(l=>{l.wrapped=wrapText(cx,l.t,Math.max(260,LY.bd.w-100));l.rows=l.wrapped.map((text,i)=>({text,y:cursor+i*28,w:cx.measureText(text).width}));l.y=cursor;l.w=Math.max(1,...l.rows.map(row=>row.w));cursor+=l.rows.length*28+12;});
+  const hasDiagram=!!SL[S.sc]?.visual;
+  const wrapW=Math.max(140,(hasDiagram?b.w*.62:b.w)-2*pad);
+  const top=LY.title.y+tfs*.55+14, bottom=b.y+b.h-pad*.7;
+  let fs=clamp(b.w*.047,Math.min(minPx,b.h*.08),b.h*.085), lay=null;
+  for(let n=0;n<30;n++){
+    cx.font=fs+"px "+HAND; const step=fs*1.25, gap=fs*.45; let cursor=top+fs;
+    lay=Wd.lines.map(l=>{const wrapped=wrapText(cx,l.t,wrapW);const rows=wrapped.map((text,i)=>({text,y:cursor+i*step,w:Math.min(wrapW,cx.measureText(text).width)}));const y=cursor;cursor+=rows.length*step+gap;return {wrapped,rows,y};});
+    if(cursor-gap-step+fs*.3<=bottom||fs<=9) break;
+    fs*=.92;
+  }
+  LY.fs=fs; cx.font=fs+"px "+HAND;
+  Wd.lines.forEach((l,i)=>{const r=lay[i];l.x=b.x+pad;l.wrapped=r.wrapped;l.rows=r.rows;l.y=r.y;l.w=Math.max(1,...r.rows.map(row=>row.w));});
 }
 function loadScene(n,mode){
   S.sc=n; const sc=SL[n];
@@ -328,7 +346,7 @@ function updateMimi(dt,t){
   let T=null;
   if(a==="write"){ const l=Wd.lines[M.wi]; if(l) T={x:l.x+Math.min((l.rows?.[0]?.w||l.w)*l.prog,(l.rows?.[0]?.w||l.w))+2,y:l.y-12}; }
   else if(a==="point"||a==="fire") T=targetWorld(M.tid);
-  if(T && (a==="point"||a==="fire"||a==="write")) M.tx=810;
+  if(T && (a==="point"||a==="fire"||a==="write")) M.tx=LY.stand;
   if(a==="point" && M.pointUntil && t>=M.pointUntil){M.act="idle";M.tid=null;M.pointUntil=0;T=null;}
   /* walk */
   const dx=M.tx-M.x, vx=clamp(dx*4.5,-250,250);
@@ -405,11 +423,13 @@ function drawBoardContent(t){
   cx.strokeStyle="#FFD84D"; cx.lineWidth=3.5; cx.lineCap="round"; cx.beginPath();
   Wd.titleWave.forEach((pt,i)=>i?cx.lineTo(T.x+pt.x,pt.y):cx.moveTo(T.x+pt.x,pt.y)); cx.stroke();
   cx.font=LY.fs+"px "+HAND;
+  cx.save(); cx.beginPath(); cx.rect(LY.bd.x,LY.bd.y,LY.bd.w,LY.bd.h); cx.clip();
   Wd.lines.forEach(l=>{
     if(l.prog<=0)return;
     cx.fillStyle=l.c||"#F4F1E8";
     l.rows.forEach(row=>{cx.save();cx.beginPath();cx.rect(l.x-6,row.y-LY.fs-4,(row.w+12)*l.prog,LY.fs+22);cx.clip();cx.fillText(row.text,l.x,row.y);cx.restore();});
   });
+  cx.restore();
   drawDiagram(t);
 }
 function ltxt(t,x,y,col){ cx.lineJoin="round"; cx.strokeStyle="#fff"; cx.lineWidth=6; cx.strokeText(t,x,y); cx.fillStyle=col; cx.fillText(t,x,y); }
@@ -608,7 +628,7 @@ function frame(nowMs){
   Wd.lines.forEach(l=>{if(l.prog<l.tgt)l.prog=Math.min(l.tgt,l.prog+l.rate*dt);});
   updateMimi(dt,t);
   if(roomCache)cx.drawImage(roomCache,0,0);else drawRoom();
-  cx.setTransform(K,0,0,K,0,0);
+  cx.setTransform(K,0,0,K,OX,OY);
   drawBoardContent(t);drawMimi(t);drawFx(t,dt);drawBubble(t);
   if(isSceneActive()){idleFrames=0;rafId=requestAnimationFrame(frame);}
   else if(++idleFrames<15){rafId=requestAnimationFrame(frame);}
@@ -616,33 +636,40 @@ function frame(nowMs){
 
 
 /* ---------- sizing ---------- */
-function resize(){
-  const stage=$("#stagewrap"), w=Math.max(280,stage.clientWidth), port=w<620;
-  const embedded=document.body.classList.contains("embedded");
-  const h=embedded?Math.max(1,stage.clientHeight):w*540/960;
+let lastSize="";
+function resize(force){
+  const stage=$("#stagewrap"), embedded=document.body.classList.contains("embedded");
+  const w=Math.max(200,stage.clientWidth||window.innerWidth), port=w<620;
+  const h=embedded?Math.max(120,stage.clientHeight||window.innerHeight):w*540/960;
+  const small=Math.min(window.screen?.width||w,window.screen?.height||h)<600||w<700;
+  const dpr=Math.min(small?1:1.5,window.devicePixelRatio||1);
+  const key=Math.round(w)+"x"+Math.round(h)+"@"+dpr;
+  if(!force&&key===lastSize) return false;
+  lastSize=key;
   const aspect=w/h;
-  if(!LY||LY.port!==port||Math.abs((LY.aspect||16/9)-aspect)>.025){
-    LY=mkLayout(port,aspect);
-    if(Wd.lines.length){relayLines();cacheBoardMetrics();}
-    M.x=M.tx=LY.stand;
-  }
-  const dpr=Math.min(1.5,window.devicePixelRatio||1), scale=Math.min(w/LY.W,h/LY.H);
-  const ox=(w-LY.W*scale)/2, oy=(h-LY.H*scale)/2;
-  cv.style.width=w+"px"; cv.style.height=h+"px";
+  if(!LY||LY.port!==port||Math.abs((LY.aspect||16/9)-aspect)>.01){ LY=mkLayout(port,aspect); M.x=M.tx=LY.stand; }
+  SCALE=Math.min(w/LY.W,h/LY.H);
+  if(Wd.lines.length) cacheBoardMetrics();
+  const ox=(w-LY.W*SCALE)/2, oy=(h-LY.H*SCALE)/2;
+  if(!embedded){ cv.style.width=w+"px"; cv.style.height=h+"px"; } else { cv.style.width=""; cv.style.height=""; }
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
-  K=scale*dpr;
-  cx.setTransform(K,0,0,K,ox*dpr,oy*dpr); cx.textAlign="left"; drawRoom();
-  roomCache=document.createElement("canvas"); roomCache.width=cv.width; roomCache.height=cv.height;
-  roomCache.getContext("2d").drawImage(cv,0,0);
+  K=SCALE*dpr; OX=ox*dpr; OY=oy*dpr;
+  cx.setTransform(K,0,0,K,OX,OY); cx.textAlign="left"; drawRoom();
+  if(!roomCache) roomCache=document.createElement("canvas");
+  roomCache.width=cv.width; roomCache.height=cv.height;
+  const rc=roomCache.getContext("2d"); rc.setTransform(1,0,0,1,0,0); rc.drawImage(cv,0,0);
+  return true;
 }
 LY=mkLayout(false); resize(); M.x=M.tx=LY.stand; M.fd=M.fv=-1;
 loadScene(0,"rest"); setCap("Play dabao, main projectile motion samjhati hoon."); M.act="wave";
 setTimeout(()=>{ if(!S.playing&&!S.paused&&M.act==="wave") M.act="idle"; },4500);
-window.addEventListener("resize",()=>{resize();wakeScene();});
 window.addEventListener("pointerdown",wakeScene,{passive:true});
 window.addEventListener("keydown",wakeScene);
-if(window.ResizeObserver) new ResizeObserver(resize).observe($("#stagewrap"));
-if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').then(()=>{ Wd.lines.forEach(l=>{cx.font=LY.fs+"px "+HAND;l.w=cx.measureText(l.t).width;}); }).catch(()=>{});
+let resizeTimer=0;
+const scheduleResize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(resize())wakeScene();},100);};
+if(window.ResizeObserver) new ResizeObserver(scheduleResize).observe($("#stagewrap"));
+else window.addEventListener("resize",scheduleResize);
+if(document.fonts&&document.fonts.load) document.fonts.load('34px "Patrick Hand"').then(()=>{ if(Wd.lines.length)cacheBoardMetrics(); wakeScene(); }).catch(()=>{});
 
 /* PadhAI host bridge: exact uploaded classroom design, driven by live lesson data. */
 window.addEventListener("message", event => {
@@ -657,7 +684,7 @@ window.addEventListener("message", event => {
     const visual = allowed.includes(data.visual) ? data.visual : "concept";
     SL[0] = { title: String(data.title || "Mimi Classroom").slice(0, 80), lines, init: [], say: [], visual };
     hostQuiz = null; $("#quiz").hidden = true;
-    S.sc = 0; S.i = 0; S.voice = false; loadScene(0, "play");
+    S.sc = 0; S.i = 0; S.voice = false; resize(true); loadScene(0, "play");
     if (visual === "projectile") { Wd.vecT = now(); Wd.shots = [mkShot(50, now())]; }
     M.act = "idle"; M.tid = null; M.bubble = ""; setCap(""); wakeScene();
   } else if (data.action === "point") {
