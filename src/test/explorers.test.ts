@@ -44,7 +44,7 @@ describe("Safe formula expression parser", () => {
       expect(() => parseExpression(expression, ["x"])).toThrow();
     }
     expect(() => parseExpression("x", ["x"])).not.toThrow();
-    expect(readFileSync("public/scenes/formula.js", "utf8")).not.toMatch(/\\beval\\s*\\(|new Function/);
+    expect(readFileSync("public/scenes/formula.js", "utf8")).not.toMatch(/\beval\s*\(|new Function/);
   });
 
   it("handles division by zero and non-finite results as errors", () => {
