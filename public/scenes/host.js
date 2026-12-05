@@ -21,5 +21,15 @@ window.addEventListener("message",event=>{
   note.textContent=String(data.text||"").slice(0,500);
  }else if(data.action==="idle"){
   const note=document.getElementById("scene-narration");if(note)note.textContent="";
+ }else if(data.action==="quiz"&&typeof data.question==="string"&&Array.isArray(data.options)&&data.options.length===4){
+  const card=document.createElement("section");card.className="stage-readout";
+  const question=document.createElement("strong");question.textContent=data.question;card.append(question);
+  const choices=document.createElement("div");choices.className="variable-controls";
+  const feedback=document.createElement("p");feedback.className="stage-caption";
+  data.options.forEach((option,index)=>{const button=document.createElement("button");button.type="button";button.className="stage-node";button.textContent=String(option);button.addEventListener("click",()=>{
+   if(!Number.isInteger(data.correctIndex)||data.correctIndex<0||data.correctIndex>3)return;
+   [...choices.querySelectorAll("button")].forEach((item,i)=>{item.disabled=true;item.classList.toggle("active",i===data.correctIndex);});
+   feedback.textContent=(index===data.correctIndex?"Correct. ":"Not quite. ")+String(data.explanation||"");});choices.append(button);});
+  card.append(choices,feedback);root.append(card);
  }else if(data.action==="reset"&&lastRender)render(lastRender);
 });
