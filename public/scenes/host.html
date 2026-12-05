@@ -20,15 +20,15 @@
 .stage-diagram.flow,.stage-diagram.timeline{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
 .stage-diagram.cycle{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
 .stage-node{position:relative;min-height:78px;padding:12px 9px;border:1px solid #567467;border-radius:12px;background:#203e33;color:#d5e3d7;font-weight:700;overflow-wrap:anywhere;transition:background .2s,border-color .2s,transform .2s}
-.stage-node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;z-index:2;color:#f2c95d;font-size:1.2rem;transform:translate(50%,-50%)}
+.stage-node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;z-index:2;color:#f2c95d;font-size:1.2rem;transform:translate(50%,-50%);animation:arrow-nudge 1.25s ease-in-out infinite}
 .stage-diagram.cycle .stage-node:last-child::after{content:"↻";right:8px;top:8px;transform:none}
-.stage-node.active{background:#f2c95d;color:#18291f;border-color:#fff0b0;transform:translateY(-2px);box-shadow:0 0 0 3px #f2c95d33;animation:pulse 1.4s ease-in-out infinite}
+.stage-node:not(.active){opacity:.58}.stage-node.done{opacity:.82}.stage-node.active{opacity:1;background:#f2c95d;color:#18291f;border-color:#fff0b0;transform:translateY(-2px);box-shadow:0 0 0 3px #f2c95d33;animation:pulse 1.4s ease-in-out infinite}
 .stage-node.done{border-color:#4dd4a6;color:#a8f0d6}
 .stage-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;background:#18352d;border:1px solid #47675b;border-radius:10px}
 .stage-count{font-size:.78rem;color:#c1d6c9;white-space:nowrap}
 .stage-readout{padding:10px;border-left:4px solid #f2c95d;background:#203e33;border-radius:8px}
 .stage-current{color:#fff0b0}.stage-caption{margin:4px 0 0;color:#d5e3d7}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #f2c95d20}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #f2c95d20}}@keyframes arrow-nudge{50%{translate:3px 0}}
 @media(max-width:420px){body{padding:8px}.stage-diagram.flow,.stage-diagram.timeline,.stage-diagram.cycle{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-node:not(:last-child)::after{right:2px;top:auto;bottom:-15px;transform:none}.stage-controls{grid-template-columns:1fr auto}.stage-slider{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
