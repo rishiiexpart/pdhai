@@ -77,9 +77,88 @@
       "tryThis": "Double velocity while mass stays fixed."
     }
   },
-  "Laws of Motion::Friction": null,
+  "Laws of Motion::Friction": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Kinetic friction",
+      "variables": [
+        {
+          "name": "mu",
+          "label": "Coefficient of friction",
+          "unit": "",
+          "min": 0,
+          "max": 1.5,
+          "value": 0.3,
+          "step": 0.01
+        },
+        {
+          "name": "N",
+          "label": "Normal reaction",
+          "unit": "N",
+          "min": 0,
+          "max": 500,
+          "value": 100,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Friction force",
+        "unit": "N",
+        "expr": "mu*N"
+      },
+      "graphVar": "N",
+      "insight": "For fixed normal reaction, friction is proportional to the coefficient.",
+      "tryThis": "Increase the coefficient while keeping the normal reaction fixed."
+    }
+  },
   "Laws of Motion::Free-body diagrams": null,
-  "Work, Energy and Power::Work by a force": null,
+  "Work, Energy and Power::Work by a force": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Work by a constant force",
+      "variables": [
+        {
+          "name": "F",
+          "label": "Force",
+          "unit": "N",
+          "min": 0,
+          "max": 100,
+          "value": 20,
+          "step": 1
+        },
+        {
+          "name": "d",
+          "label": "Displacement",
+          "unit": "m",
+          "min": 0,
+          "max": 20,
+          "value": 5,
+          "step": 0.1
+        },
+        {
+          "name": "theta",
+          "label": "Angle",
+          "unit": "rad",
+          "min": 0,
+          "max": 3.14159,
+          "value": 0,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Work",
+        "unit": "J",
+        "expr": "F*d*cos(theta)"
+      },
+      "graphVar": "d",
+      "insight": "Work depends on force, displacement and the angle between them.",
+      "tryThis": "Change the angle from zero to π/2."
+    }
+  },
   "Work, Energy and Power::Kinetic energy and work-energy theorem": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -152,16 +231,323 @@
       "tryThis": "Raise the height with mass fixed."
     }
   },
-  "Work, Energy and Power::Conservation of energy and power": null,
-  "Gravitation::Universal law of gravitation": null,
-  "Gravitation::Acceleration due to gravity": null,
+  "Work, Energy and Power::Conservation of energy and power": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Average power",
+      "variables": [
+        {
+          "name": "W",
+          "label": "Work",
+          "unit": "J",
+          "min": 0,
+          "max": 5000,
+          "value": 1000,
+          "step": 10
+        },
+        {
+          "name": "t",
+          "label": "Time",
+          "unit": "s",
+          "min": 0.1,
+          "max": 100,
+          "value": 10,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Power",
+        "unit": "W",
+        "expr": "W/t"
+      },
+      "graphVar": "t",
+      "insight": "For fixed work, power decreases as the time taken increases.",
+      "tryThis": "Double the time for the same work."
+    }
+  },
+  "Gravitation::Universal law of gravitation": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Universal gravitation",
+      "variables": [
+        {
+          "name": "m1",
+          "label": "Mass 1",
+          "unit": "kg",
+          "min": 1,
+          "max": 1000,
+          "value": 10,
+          "step": 1
+        },
+        {
+          "name": "m2",
+          "label": "Mass 2",
+          "unit": "kg",
+          "min": 1,
+          "max": 1000,
+          "value": 20,
+          "step": 1
+        },
+        {
+          "name": "r",
+          "label": "Separation",
+          "unit": "m",
+          "min": 1,
+          "max": 100,
+          "value": 5,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Force",
+        "unit": "N",
+        "expr": "6.674e-11*m1*m2/r^2"
+      },
+      "graphVar": "r",
+      "insight": "Gravitational force follows an inverse-square dependence on separation.",
+      "tryThis": "Double the separation and compare force."
+    }
+  },
+  "Gravitation::Acceleration due to gravity": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Gravity at distance r",
+      "variables": [
+        {
+          "name": "M",
+          "label": "Planet mass",
+          "unit": "kg",
+          "min": 100000000000000000000,
+          "max": 1e+25,
+          "value": 5.97e+24,
+          "step": 100000000000000000000
+        },
+        {
+          "name": "r",
+          "label": "Distance from centre",
+          "unit": "m",
+          "min": 1000000,
+          "max": 100000000,
+          "value": 6370000,
+          "step": 100000
+        }
+      ],
+      "output": {
+        "label": "Acceleration",
+        "unit": "m/s²",
+        "expr": "6.674e-11*M/r^2"
+      },
+      "graphVar": "r",
+      "insight": "Gravity decreases with the square of distance from the centre.",
+      "tryThis": "Increase the distance from the centre."
+    }
+  },
   "Gravitation::Gravitational potential and energy": null,
-  "Gravitation::Satellites and escape speed": null,
+  "Gravitation::Satellites and escape speed": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Escape speed",
+      "variables": [
+        {
+          "name": "M",
+          "label": "Planet mass",
+          "unit": "kg",
+          "min": 100000000000000000000,
+          "max": 1e+25,
+          "value": 5.97e+24,
+          "step": 100000000000000000000
+        },
+        {
+          "name": "r",
+          "label": "Planet radius",
+          "unit": "m",
+          "min": 1000000,
+          "max": 100000000,
+          "value": 6370000,
+          "step": 100000
+        }
+      ],
+      "output": {
+        "label": "Escape speed",
+        "unit": "m/s",
+        "expr": "sqrt(2*6.674e-11*M/r)"
+      },
+      "graphVar": "r",
+      "insight": "Escape speed depends on the square root of mass-to-radius ratio.",
+      "tryThis": "Increase the planet radius while mass stays fixed."
+    }
+  },
   "Rotational Motion::Centre of mass": null,
-  "Rotational Motion::Torque and angular momentum": null,
-  "Rotational Motion::Moment of inertia": null,
-  "Rotational Motion::Rolling motion": null,
-  "Current Electricity::Current and drift velocity": null,
+  "Rotational Motion::Torque and angular momentum": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Torque",
+      "variables": [
+        {
+          "name": "r",
+          "label": "Lever arm",
+          "unit": "m",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.05
+        },
+        {
+          "name": "F",
+          "label": "Force",
+          "unit": "N",
+          "min": 0,
+          "max": 100,
+          "value": 20,
+          "step": 1
+        },
+        {
+          "name": "theta",
+          "label": "Angle",
+          "unit": "rad",
+          "min": 0,
+          "max": 3.14159,
+          "value": 1.5708,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Torque",
+        "unit": "N·m",
+        "expr": "r*F*sin(theta)"
+      },
+      "graphVar": "r",
+      "insight": "Torque is greatest when force is perpendicular to the lever arm.",
+      "tryThis": "Change the angle toward π/2."
+    }
+  },
+  "Rotational Motion::Moment of inertia": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Point-mass moment of inertia",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Mass",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 20,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "r",
+          "label": "Distance from axis",
+          "unit": "m",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.05
+        }
+      ],
+      "output": {
+        "label": "Moment of inertia",
+        "unit": "kg·m²",
+        "expr": "m*r^2"
+      },
+      "graphVar": "r",
+      "insight": "Moment of inertia depends on the square of distance from the axis.",
+      "tryThis": "Double the distance from the axis."
+    }
+  },
+  "Rotational Motion::Rolling motion": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Rolling without slipping",
+      "variables": [
+        {
+          "name": "omega",
+          "label": "Angular speed",
+          "unit": "rad/s",
+          "min": 0,
+          "max": 50,
+          "value": 10,
+          "step": 0.5
+        },
+        {
+          "name": "r",
+          "label": "Radius",
+          "unit": "m",
+          "min": 0.01,
+          "max": 2,
+          "value": 0.3,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Linear speed",
+        "unit": "m/s",
+        "expr": "omega*r"
+      },
+      "graphVar": "omega",
+      "insight": "For rolling without slipping, linear speed equals angular speed times radius.",
+      "tryThis": "Double the radius at fixed angular speed."
+    }
+  },
+  "Current Electricity::Current and drift velocity": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Drift-current relation",
+      "variables": [
+        {
+          "name": "n",
+          "label": "Carrier density",
+          "unit": "m⁻³",
+          "min": 100000000000000000000,
+          "max": 1e+29,
+          "value": 1e+28,
+          "step": 1e+26
+        },
+        {
+          "name": "A",
+          "label": "Area",
+          "unit": "m²",
+          "min": 1e-8,
+          "max": 0.0001,
+          "value": 0.000001,
+          "step": 1e-8
+        },
+        {
+          "name": "vd",
+          "label": "Drift speed",
+          "unit": "m/s",
+          "min": 0,
+          "max": 0.01,
+          "value": 0.001,
+          "step": 0.0001
+        }
+      ],
+      "output": {
+        "label": "Current",
+        "unit": "A",
+        "expr": "n*A*1.602e-19*vd"
+      },
+      "graphVar": "vd",
+      "insight": "Current increases with carrier density, area and drift speed.",
+      "tryThis": "Double drift speed with the other values fixed."
+    }
+  },
   "Current Electricity::Ohm’s law and resistivity": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -198,9 +584,119 @@
       "tryThis": "Double current and observe voltage."
     }
   },
-  "Current Electricity::Series and parallel circuits": null,
-  "Current Electricity::Kirchhoff’s laws": null,
-  "Current Electricity::Cells and internal resistance": null,
+  "Current Electricity::Series and parallel circuits": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Series equivalent resistance",
+      "variables": [
+        {
+          "name": "R1",
+          "label": "Resistance 1",
+          "unit": "Ω",
+          "min": 0.1,
+          "max": 100,
+          "value": 5,
+          "step": 0.1
+        },
+        {
+          "name": "R2",
+          "label": "Resistance 2",
+          "unit": "Ω",
+          "min": 0.1,
+          "max": 100,
+          "value": 10,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Equivalent resistance",
+        "unit": "Ω",
+        "expr": "R1+R2"
+      },
+      "graphVar": "R1",
+      "insight": "In series, resistances add directly.",
+      "tryThis": "Double one resistor and compare the total."
+    }
+  },
+  "Current Electricity::Kirchhoff’s laws": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Kirchhoff loop method",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Choose loop",
+          "caption": "Select a closed path in the circuit"
+        },
+        {
+          "label": "Set direction",
+          "caption": "Choose a loop traversal direction"
+        },
+        {
+          "label": "Assign signs",
+          "caption": "Use voltage-rise and voltage-drop signs"
+        },
+        {
+          "label": "Apply KVL",
+          "caption": "Set the algebraic sum of potential changes to zero"
+        },
+        {
+          "label": "Solve",
+          "caption": "Find the unknown current or voltage"
+        }
+      ],
+      "tryThis": "Move through a loop-analysis workflow."
+    }
+  },
+  "Current Electricity::Cells and internal resistance": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Terminal voltage",
+      "variables": [
+        {
+          "name": "E",
+          "label": "EMF",
+          "unit": "V",
+          "min": 0,
+          "max": 24,
+          "value": 12,
+          "step": 0.1
+        },
+        {
+          "name": "I",
+          "label": "Current",
+          "unit": "A",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.05
+        },
+        {
+          "name": "r",
+          "label": "Internal resistance",
+          "unit": "Ω",
+          "min": 0,
+          "max": 5,
+          "value": 0.5,
+          "step": 0.05
+        }
+      ],
+      "output": {
+        "label": "Terminal voltage",
+        "unit": "V",
+        "expr": "E-I*r"
+      },
+      "graphVar": "I",
+      "insight": "Terminal voltage falls as current increases for a discharging cell.",
+      "tryThis": "Increase current and observe the terminal voltage."
+    }
+  },
   "Current Electricity::Electrical power": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -237,8 +733,87 @@
       "tryThis": "Double current with voltage fixed."
     }
   },
-  "Electrostatic Potential & Capacitance::Electric potential": null,
-  "Electrostatic Potential & Capacitance::Potential energy of charges": null,
+  "Electrostatic Potential & Capacitance::Electric potential": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Electric potential of a point charge",
+      "variables": [
+        {
+          "name": "Q",
+          "label": "Charge",
+          "unit": "C",
+          "min": -0.001,
+          "max": 0.001,
+          "value": 0.0001,
+          "step": 0.00001
+        },
+        {
+          "name": "r",
+          "label": "Distance",
+          "unit": "m",
+          "min": 0.01,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Potential",
+        "unit": "V",
+        "expr": "8.99e9*Q/r"
+      },
+      "graphVar": "r",
+      "insight": "Potential decreases inversely with distance from a point charge.",
+      "tryThis": "Double the distance."
+    }
+  },
+  "Electrostatic Potential & Capacitance::Potential energy of charges": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Potential energy of two charges",
+      "variables": [
+        {
+          "name": "q1",
+          "label": "Charge 1",
+          "unit": "C",
+          "min": -0.001,
+          "max": 0.001,
+          "value": 0.0001,
+          "step": 0.00001
+        },
+        {
+          "name": "q2",
+          "label": "Charge 2",
+          "unit": "C",
+          "min": -0.001,
+          "max": 0.001,
+          "value": 0.0002,
+          "step": 0.00001
+        },
+        {
+          "name": "r",
+          "label": "Separation",
+          "unit": "m",
+          "min": 0.01,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Potential energy",
+        "unit": "J",
+        "expr": "8.99e9*q1*q2/r"
+      },
+      "graphVar": "r",
+      "insight": "The sign of potential energy depends on the signs of the charges.",
+      "tryThis": "Reverse the sign of one charge."
+    }
+  },
   "Electrostatic Potential & Capacitance::Capacitance and dielectrics": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -275,7 +850,42 @@
       "tryThis": "Increase stored charge at fixed voltage."
     }
   },
-  "Electrostatic Potential & Capacitance::Capacitor combinations and stored energy": null,
+  "Electrostatic Potential & Capacitance::Capacitor combinations and stored energy": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Energy stored in a capacitor",
+      "variables": [
+        {
+          "name": "C",
+          "label": "Capacitance",
+          "unit": "F",
+          "min": 0.000001,
+          "max": 0.01,
+          "value": 0.001,
+          "step": 0.00001
+        },
+        {
+          "name": "V",
+          "label": "Voltage",
+          "unit": "V",
+          "min": 0,
+          "max": 100,
+          "value": 12,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Stored energy",
+        "unit": "J",
+        "expr": "0.5*C*V^2"
+      },
+      "graphVar": "V",
+      "insight": "Stored energy increases with the square of voltage.",
+      "tryThis": "Double voltage and compare energy."
+    }
+  },
   "Some Basic Concepts of Chemistry::Mole concept and molar mass": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -312,13 +922,164 @@
       "tryThis": "Double the sample mass."
     }
   },
-  "Some Basic Concepts of Chemistry::Percentage composition": null,
-  "Some Basic Concepts of Chemistry::Empirical and molecular formulae": null,
-  "Some Basic Concepts of Chemistry::Stoichiometry and limiting reagent": null,
+  "Some Basic Concepts of Chemistry::Percentage composition": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Mass percentage",
+      "variables": [
+        {
+          "name": "part",
+          "label": "Component mass",
+          "unit": "g",
+          "min": 0,
+          "max": 100,
+          "value": 20,
+          "step": 0.1
+        },
+        {
+          "name": "total",
+          "label": "Total sample mass",
+          "unit": "g",
+          "min": 0.1,
+          "max": 200,
+          "value": 100,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Mass percentage",
+        "unit": "%",
+        "expr": "100*part/total"
+      },
+      "graphVar": "part",
+      "insight": "Mass percentage is the component mass divided by total mass, multiplied by 100.",
+      "tryThis": "Double the component mass."
+    }
+  },
+  "Some Basic Concepts of Chemistry::Empirical and molecular formulae": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Empirical formula workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Mass or percentage",
+          "caption": "Start with the composition data"
+        },
+        {
+          "label": "Moles",
+          "caption": "Convert each element amount to moles"
+        },
+        {
+          "label": "Ratio",
+          "caption": "Divide by the smallest mole amount"
+        },
+        {
+          "label": "Whole numbers",
+          "caption": "Convert to the simplest whole-number ratio"
+        },
+        {
+          "label": "Empirical formula",
+          "caption": "Write the simplest atom ratio"
+        }
+      ],
+      "tryThis": "Follow the conversion from composition to simplest ratio."
+    }
+  },
+  "Some Basic Concepts of Chemistry::Stoichiometry and limiting reagent": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Limiting reagent workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Balance equation",
+          "caption": "Write a balanced chemical equation"
+        },
+        {
+          "label": "Convert to moles",
+          "caption": "Convert each reactant amount to moles"
+        },
+        {
+          "label": "Compare ratios",
+          "caption": "Compare available moles with equation coefficients"
+        },
+        {
+          "label": "Find limiting reagent",
+          "caption": "Identify the reactant consumed first"
+        },
+        {
+          "label": "Product amount",
+          "caption": "Calculate product from the limiting reagent"
+        }
+      ],
+      "tryThis": "Choose each step to identify the limiting reagent."
+    }
+  },
   "Chemical Bonding::Ionic and covalent bonds": null,
   "Chemical Bonding::Lewis structures and formal charge": null,
-  "Chemical Bonding::VSEPR and molecular shapes": null,
-  "Chemical Bonding::Hybridisation": null,
+  "Chemical Bonding::VSEPR and molecular shapes": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "VSEPR shape prediction",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Lewis structure",
+          "caption": "Draw the electron-dot structure"
+        },
+        {
+          "label": "Count domains",
+          "caption": "Count bonding and lone-pair domains"
+        },
+        {
+          "label": "Repulsion",
+          "caption": "Arrange domains to minimise repulsion"
+        },
+        {
+          "label": "Molecular shape",
+          "caption": "Name the shape from atom positions"
+        }
+      ],
+      "tryThis": "Move through the shape-prediction method."
+    }
+  },
+  "Chemical Bonding::Hybridisation": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Hybridisation workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Central atom",
+          "caption": "Identify the central atom"
+        },
+        {
+          "label": "Electron domains",
+          "caption": "Count sigma bonds and lone pairs"
+        },
+        {
+          "label": "Steric number",
+          "caption": "Determine the steric number"
+        },
+        {
+          "label": "Hybridisation",
+          "caption": "Relate steric number to hybrid orbitals"
+        }
+      ],
+      "tryThis": "Use electron domains to predict hybridisation."
+    }
+  },
   "Chemical Bonding::Molecular orbital theory": null,
   "Chemical Bonding::Hydrogen bonding": null,
   "Solutions::Concentration of solutions": {
@@ -357,7 +1118,42 @@
       "tryThis": "Double solution volume."
     }
   },
-  "Solutions::Solubility and Henry’s law": null,
+  "Solutions::Solubility and Henry’s law": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Henry’s law",
+      "variables": [
+        {
+          "name": "k",
+          "label": "Henry constant",
+          "unit": "mol/(L·bar)",
+          "min": 0.01,
+          "max": 5,
+          "value": 1,
+          "step": 0.01
+        },
+        {
+          "name": "P",
+          "label": "Gas pressure",
+          "unit": "bar",
+          "min": 0,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Solubility",
+        "unit": "mol/L",
+        "expr": "k*P"
+      },
+      "graphVar": "P",
+      "insight": "At constant temperature, gas solubility is proportional to pressure.",
+      "tryThis": "Double the gas pressure."
+    }
+  },
   "Solutions::Raoult’s law": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -394,8 +1190,74 @@
       "tryThis": "Move mole fraction from 0.5 to 1."
     }
   },
-  "Solutions::Colligative properties": null,
-  "Electrochemistry::Galvanic cells": null,
+  "Solutions::Colligative properties": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Boiling-point elevation",
+      "variables": [
+        {
+          "name": "Kb",
+          "label": "Ebullioscopic constant",
+          "unit": "K·kg/mol",
+          "min": 0.1,
+          "max": 5,
+          "value": 0.512,
+          "step": 0.01
+        },
+        {
+          "name": "m",
+          "label": "Molality",
+          "unit": "mol/kg",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Boiling-point rise",
+        "unit": "K",
+        "expr": "Kb*m"
+      },
+      "graphVar": "m",
+      "insight": "Boiling-point elevation is proportional to molality for a dilute solution.",
+      "tryThis": "Double the molality."
+    }
+  },
+  "Electrochemistry::Galvanic cells": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Galvanic cell operation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Oxidation",
+          "caption": "Anode releases electrons"
+        },
+        {
+          "label": "Electron flow",
+          "caption": "Electrons travel through the external circuit"
+        },
+        {
+          "label": "Reduction",
+          "caption": "Cathode accepts electrons"
+        },
+        {
+          "label": "Ion movement",
+          "caption": "Salt bridge maintains charge balance"
+        },
+        {
+          "label": "Electrical work",
+          "caption": "Cell reaction drives current"
+        }
+      ],
+      "tryThis": "Trace electron flow from anode to cathode."
+    }
+  },
   "Electrochemistry::Electrode potential and Nernst equation": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -441,9 +1303,132 @@
       "tryThis": "Increase Q tenfold."
     }
   },
-  "Electrochemistry::Conductivity": null,
-  "Electrochemistry::Electrolysis and Faraday’s laws": null,
-  "Chemical Kinetics::Rate of reaction": null,
+  "Electrochemistry::Conductivity": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Conductivity from conductance",
+      "variables": [
+        {
+          "name": "G",
+          "label": "Conductance",
+          "unit": "S",
+          "min": 0.001,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        },
+        {
+          "name": "l",
+          "label": "Electrode distance",
+          "unit": "m",
+          "min": 0.001,
+          "max": 0.1,
+          "value": 0.01,
+          "step": 0.001
+        },
+        {
+          "name": "A",
+          "label": "Electrode area",
+          "unit": "m²",
+          "min": 0.00001,
+          "max": 0.01,
+          "value": 0.001,
+          "step": 0.00001
+        }
+      ],
+      "output": {
+        "label": "Conductivity",
+        "unit": "S/m",
+        "expr": "G*l/A"
+      },
+      "graphVar": "l",
+      "insight": "Conductivity depends on conductance and the cell dimensions.",
+      "tryThis": "Increase electrode distance."
+    }
+  },
+  "Electrochemistry::Electrolysis and Faraday’s laws": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Faraday electrolysis relation",
+      "variables": [
+        {
+          "name": "Z",
+          "label": "Electrochemical equivalent",
+          "unit": "g/C",
+          "min": 0.00001,
+          "max": 0.01,
+          "value": 0.001,
+          "step": 0.00001
+        },
+        {
+          "name": "I",
+          "label": "Current",
+          "unit": "A",
+          "min": 0,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "t",
+          "label": "Time",
+          "unit": "s",
+          "min": 0,
+          "max": 3600,
+          "value": 60,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Deposited mass",
+        "unit": "g",
+        "expr": "Z*I*t"
+      },
+      "graphVar": "t",
+      "insight": "Deposited mass is proportional to current and time.",
+      "tryThis": "Double the electrolysis time."
+    }
+  },
+  "Chemical Kinetics::Rate of reaction": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Average reaction rate",
+      "variables": [
+        {
+          "name": "deltaC",
+          "label": "Concentration change",
+          "unit": "mol/L",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.01
+        },
+        {
+          "name": "t",
+          "label": "Time",
+          "unit": "s",
+          "min": 0.1,
+          "max": 100,
+          "value": 10,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Average rate",
+        "unit": "mol/(L·s)",
+        "expr": "deltaC/t"
+      },
+      "graphVar": "t",
+      "insight": "Average rate is concentration change divided by time.",
+      "tryThis": "Double the time for the same concentration change."
+    }
+  },
   "Chemical Kinetics::Rate law and reaction order": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -489,7 +1474,42 @@
       "tryThis": "Double concentration."
     }
   },
-  "Chemical Kinetics::Integrated rate equations": null,
+  "Chemical Kinetics::Integrated rate equations": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "First-order concentration fraction",
+      "variables": [
+        {
+          "name": "k",
+          "label": "Rate constant",
+          "unit": "s⁻¹",
+          "min": 0,
+          "max": 1,
+          "value": 0.2,
+          "step": 0.01
+        },
+        {
+          "name": "t",
+          "label": "Time",
+          "unit": "s",
+          "min": 0,
+          "max": 20,
+          "value": 5,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Remaining fraction",
+        "unit": "",
+        "expr": "exp(-k*t)"
+      },
+      "graphVar": "t",
+      "insight": "For a first-order reaction, the remaining fraction decays exponentially.",
+      "tryThis": "Double the time."
+    }
+  },
   "Chemical Kinetics::Arrhenius equation and activation energy": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -536,14 +1556,137 @@
     }
   },
   "Chemical Equilibrium::Dynamic equilibrium": null,
-  "Chemical Equilibrium::Equilibrium constant": null,
-  "Chemical Equilibrium::Reaction quotient": null,
-  "Chemical Equilibrium::Le Chatelier’s principle": null,
+  "Chemical Equilibrium::Equilibrium constant": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Simple equilibrium ratio",
+      "variables": [
+        {
+          "name": "products",
+          "label": "Product concentration term",
+          "unit": "",
+          "min": 0.01,
+          "max": 10,
+          "value": 2,
+          "step": 0.01
+        },
+        {
+          "name": "reactants",
+          "label": "Reactant concentration term",
+          "unit": "",
+          "min": 0.01,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Equilibrium ratio",
+        "unit": "",
+        "expr": "products/reactants"
+      },
+      "graphVar": "products",
+      "insight": "The equilibrium ratio compares product and reactant terms.",
+      "tryThis": "Increase the product term."
+    }
+  },
+  "Chemical Equilibrium::Reaction quotient": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Reaction quotient",
+      "variables": [
+        {
+          "name": "products",
+          "label": "Product term",
+          "unit": "",
+          "min": 0.01,
+          "max": 10,
+          "value": 2,
+          "step": 0.01
+        },
+        {
+          "name": "reactants",
+          "label": "Reactant term",
+          "unit": "",
+          "min": 0.01,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Reaction quotient",
+        "unit": "",
+        "expr": "products/reactants"
+      },
+      "graphVar": "products",
+      "insight": "Compare Q with K to predict the direction of net change.",
+      "tryThis": "Change the product term and compare Q."
+    }
+  },
+  "Chemical Equilibrium::Le Chatelier’s principle": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Le Chatelier response",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Equilibrium",
+          "caption": "A reversible system is at equilibrium"
+        },
+        {
+          "label": "Disturbance",
+          "caption": "Change concentration, pressure or temperature"
+        },
+        {
+          "label": "System response",
+          "caption": "The system shifts to oppose the disturbance"
+        },
+        {
+          "label": "New equilibrium",
+          "caption": "A new equilibrium composition is reached"
+        }
+      ],
+      "tryThis": "Choose a disturbance and predict the shift."
+    }
+  },
   "Sets, Relations and Functions::Sets and set operations": null,
   "Sets, Relations and Functions::Cartesian products": null,
   "Sets, Relations and Functions::Relations and their types": null,
   "Sets, Relations and Functions::Functions, domain and range": null,
-  "Trigonometric Functions::Angles and radian measure": null,
+  "Trigonometric Functions::Angles and radian measure": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Degrees to radians",
+      "variables": [
+        {
+          "name": "deg",
+          "label": "Angle",
+          "unit": "degrees",
+          "min": 0,
+          "max": 360,
+          "value": 90,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Angle",
+        "unit": "rad",
+        "expr": "deg*pi/180"
+      },
+      "graphVar": "deg",
+      "insight": "Radians measure angle as arc length divided by radius.",
+      "tryThis": "Convert 180 degrees to radians."
+    }
+  },
   "Trigonometric Functions::Trigonometric ratios and graphs": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -572,7 +1715,33 @@
     }
   },
   "Trigonometric Functions::Trigonometric identities": null,
-  "Trigonometric Functions::Trigonometric equations": null,
+  "Trigonometric Functions::Trigonometric equations": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Cosine graph",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Angle",
+          "unit": "rad",
+          "min": 0,
+          "max": 6.283,
+          "value": 1.57,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "cos(x)",
+        "unit": "",
+        "expr": "cos(x)"
+      },
+      "graphVar": "x",
+      "insight": "Cosine repeats every 2π radians.",
+      "tryThis": "Move x through one full cycle."
+    }
+  },
   "Sequences and Series::Arithmetic progressions": {
     "reviewStatus": "draft",
     "scene": "formula",
@@ -663,8 +1832,69 @@
       "tryThis": "Try a ratio below one."
     }
   },
-  "Sequences and Series::Arithmetic and geometric means": null,
-  "Sequences and Series::Special series and sums": null,
+  "Sequences and Series::Arithmetic and geometric means": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Arithmetic mean",
+      "variables": [
+        {
+          "name": "a",
+          "label": "First value",
+          "unit": "",
+          "min": -20,
+          "max": 20,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "b",
+          "label": "Second value",
+          "unit": "",
+          "min": -20,
+          "max": 20,
+          "value": 8,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Arithmetic mean",
+        "unit": "",
+        "expr": "(a+b)/2"
+      },
+      "graphVar": "a",
+      "insight": "The arithmetic mean lies halfway between two values.",
+      "tryThis": "Move one value while keeping the other fixed."
+    }
+  },
+  "Sequences and Series::Special series and sums": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Sum of first n natural numbers",
+      "variables": [
+        {
+          "name": "n",
+          "label": "Number of terms",
+          "unit": "",
+          "min": 1,
+          "max": 100,
+          "value": 10,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Sum",
+        "unit": "",
+        "expr": "n*(n+1)/2"
+      },
+      "graphVar": "n",
+      "insight": "The sum grows quadratically with the number of terms.",
+      "tryThis": "Double n and compare the sum."
+    }
+  },
   "Matrices and Determinants::Types of matrices": null,
   "Matrices and Determinants::Matrix operations": null,
   "Matrices and Determinants::Determinants and their properties": null,
@@ -700,10 +1930,134 @@
       "tryThis": "Move x and compare the value."
     }
   },
-  "Integrals::Substitution": null,
-  "Integrals::Integration by parts and partial fractions": null,
-  "Integrals::Definite integrals and their properties": null,
-  "Continuity and Differentiability::Continuity at a point": null,
+  "Integrals::Substitution": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Integration by substitution",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Choose inner function",
+          "caption": "Identify a useful inner expression"
+        },
+        {
+          "label": "Differentiate",
+          "caption": "Set u equal to the inner function"
+        },
+        {
+          "label": "Replace",
+          "caption": "Rewrite the integral using u and du"
+        },
+        {
+          "label": "Integrate",
+          "caption": "Integrate with respect to u"
+        },
+        {
+          "label": "Back-substitute",
+          "caption": "Return to the original variable"
+        }
+      ],
+      "tryThis": "Follow the substitution method."
+    }
+  },
+  "Integrals::Integration by parts and partial fractions": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Integration techniques",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Identify form",
+          "caption": "Choose a product or rational expression"
+        },
+        {
+          "label": "Select method",
+          "caption": "Use parts or partial fractions"
+        },
+        {
+          "label": "Rewrite",
+          "caption": "Transform into simpler integrals"
+        },
+        {
+          "label": "Integrate",
+          "caption": "Evaluate each simpler term"
+        },
+        {
+          "label": "Combine",
+          "caption": "Add terms and the constant"
+        }
+      ],
+      "tryThis": "Choose the method and follow its steps."
+    }
+  },
+  "Integrals::Definite integrals and their properties": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Definite integral evaluation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Set limits",
+          "caption": "Identify lower and upper limits"
+        },
+        {
+          "label": "Find antiderivative",
+          "caption": "Integrate the function"
+        },
+        {
+          "label": "Apply upper limit",
+          "caption": "Evaluate at the upper bound"
+        },
+        {
+          "label": "Apply lower limit",
+          "caption": "Evaluate at the lower bound"
+        },
+        {
+          "label": "Subtract",
+          "caption": "Upper value minus lower value"
+        }
+      ],
+      "tryThis": "Move through the evaluation steps."
+    }
+  },
+  "Continuity and Differentiability::Continuity at a point": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Continuity test at x=a",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Function value",
+          "caption": "Check whether f(a) exists"
+        },
+        {
+          "label": "Left limit",
+          "caption": "Find the limit from the left"
+        },
+        {
+          "label": "Right limit",
+          "caption": "Find the limit from the right"
+        },
+        {
+          "label": "Compare",
+          "caption": "Check both limits are equal"
+        },
+        {
+          "label": "Conclude",
+          "caption": "The common limit must equal f(a)"
+        }
+      ],
+      "tryThis": "Check all three conditions for continuity."
+    }
+  },
   "Continuity and Differentiability::Differentiability": null,
   "Continuity and Differentiability::Chain rule and implicit differentiation": {
     "reviewStatus": "draft",
@@ -733,7 +2087,34 @@
     }
   },
   "Continuity and Differentiability::Logarithmic derivatives and second derivatives": null,
-  "Limits, Continuity & Differentiability::Limits and standard limits": null,
+  "Limits, Continuity & Differentiability::Limits and standard limits": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Limit evaluation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Approach point",
+          "caption": "Identify the value x approaches"
+        },
+        {
+          "label": "Substitute",
+          "caption": "Try direct substitution"
+        },
+        {
+          "label": "Indeterminate form",
+          "caption": "Simplify if direct substitution is inconclusive"
+        },
+        {
+          "label": "Evaluate limit",
+          "caption": "Find the common limiting value"
+        }
+      ],
+      "tryThis": "Follow the steps for a standard limit."
+    }
+  },
   "Limits, Continuity & Differentiability::Continuity": null,
   "Limits, Continuity & Differentiability::Derivatives from first principles": null,
   "Limits, Continuity & Differentiability::Rules of differentiation": {
@@ -808,11 +2189,100 @@
       "tryThis": "Change c until the discriminant reaches zero."
     }
   },
-  "Quadratic Equations::Relations between roots and coefficients": null,
+  "Quadratic Equations::Relations between roots and coefficients": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Sum of roots",
+      "variables": [
+        {
+          "name": "a",
+          "label": "Coefficient a",
+          "unit": "",
+          "min": 0.1,
+          "max": 10,
+          "value": 1,
+          "step": 0.1
+        },
+        {
+          "name": "b",
+          "label": "Coefficient b",
+          "unit": "",
+          "min": -20,
+          "max": 20,
+          "value": -5,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Sum of roots",
+        "unit": "",
+        "expr": "-b/a"
+      },
+      "graphVar": "b",
+      "insight": "The sum of roots is minus b divided by a.",
+      "tryThis": "Change b while keeping a fixed."
+    }
+  },
   "Quadratic Equations::Forming a quadratic equation": null,
   "Quadratic Equations::Nature and location of roots": null,
-  "Cell: The Unit of Life::Cell theory": null,
-  "Cell: The Unit of Life::Prokaryotic and eukaryotic cells": null,
+  "Cell: The Unit of Life::Cell theory": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Development of cell theory",
+      "layout": "timeline",
+      "stages": [
+        {
+          "label": "Hooke",
+          "caption": "Cork compartments were described as cells"
+        },
+        {
+          "label": "Schleiden",
+          "caption": "Plants were described as being made of cells"
+        },
+        {
+          "label": "Schwann",
+          "caption": "Animals were also described as cellular"
+        },
+        {
+          "label": "Virchow",
+          "caption": "Cells arise from pre-existing cells"
+        }
+      ],
+      "tryThis": "Move through the development of cell theory."
+    }
+  },
+  "Cell: The Unit of Life::Prokaryotic and eukaryotic cells": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Cell organisation comparison",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Boundary",
+          "caption": "Both cell types have a plasma membrane"
+        },
+        {
+          "label": "Genetic material",
+          "caption": "Prokaryotic DNA is not enclosed in a nucleus"
+        },
+        {
+          "label": "Nucleus",
+          "caption": "Eukaryotic cells have a membrane-bound nucleus"
+        },
+        {
+          "label": "Organelles",
+          "caption": "Membrane-bound organelles are characteristic of eukaryotes"
+        }
+      ],
+      "tryThis": "Compare the cell organisation at each step."
+    }
+  },
   "Cell: The Unit of Life::Cell membrane and transport": {
     "reviewStatus": "draft",
     "scene": "stages",
@@ -931,7 +2401,38 @@
       "tryThis": "Follow one complete turn of the cycle."
     }
   },
-  "Photosynthesis in Higher Plants::C4 pathway and photorespiration": null,
+  "Photosynthesis in Higher Plants::C4 pathway and photorespiration": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "C4 pathway",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Initial fixation",
+          "caption": "PEP carboxylase fixes CO₂ in mesophyll cells"
+        },
+        {
+          "label": "Four-carbon acid",
+          "caption": "A four-carbon compound is formed"
+        },
+        {
+          "label": "Transport",
+          "caption": "The compound moves to bundle-sheath cells"
+        },
+        {
+          "label": "CO₂ release",
+          "caption": "CO₂ is released near Rubisco"
+        },
+        {
+          "label": "Calvin cycle",
+          "caption": "CO₂ enters the Calvin cycle"
+        }
+      ],
+      "tryThis": "Trace carbon movement through the C4 pathway."
+    }
+  },
   "Photosynthesis in Higher Plants::Factors affecting photosynthesis": null,
   "Molecular Basis of Inheritance::DNA and RNA structure": null,
   "Molecular Basis of Inheritance::DNA replication": {
@@ -1026,10 +2527,130 @@
       "tryThis": "Trace how codons become an amino-acid chain."
     }
   },
-  "Molecular Basis of Inheritance::Gene regulation": null,
-  "Molecular Basis of Inheritance::DNA fingerprinting": null,
-  "Biotechnology Principles::Tools of recombinant DNA technology": null,
-  "Biotechnology Principles::Restriction enzymes and vectors": null,
+  "Molecular Basis of Inheritance::Gene regulation": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Lac operon regulation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "No lactose",
+          "caption": "Repressor binds the operator"
+        },
+        {
+          "label": "Operon off",
+          "caption": "RNA polymerase is blocked"
+        },
+        {
+          "label": "Lactose present",
+          "caption": "Inducer binds and changes the repressor"
+        },
+        {
+          "label": "Operator free",
+          "caption": "RNA polymerase can transcribe structural genes"
+        }
+      ],
+      "tryThis": "Predict whether the operon is on or off."
+    }
+  },
+  "Molecular Basis of Inheritance::DNA fingerprinting": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "DNA fingerprinting workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Sample collection",
+          "caption": "Obtain biological material"
+        },
+        {
+          "label": "DNA isolation",
+          "caption": "Extract DNA from cells"
+        },
+        {
+          "label": "Fragment analysis",
+          "caption": "Generate or amplify variable DNA regions"
+        },
+        {
+          "label": "Separation",
+          "caption": "Separate DNA fragments by size"
+        },
+        {
+          "label": "Profile comparison",
+          "caption": "Compare banding or marker patterns"
+        }
+      ],
+      "tryThis": "Follow the stages used to compare DNA profiles."
+    }
+  },
+  "Biotechnology Principles::Tools of recombinant DNA technology": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Recombinant DNA workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Isolate DNA",
+          "caption": "Obtain the gene of interest and vector"
+        },
+        {
+          "label": "Cut DNA",
+          "caption": "Use compatible restriction enzymes"
+        },
+        {
+          "label": "Join fragments",
+          "caption": "DNA ligase joins insert and vector"
+        },
+        {
+          "label": "Introduce vector",
+          "caption": "Transfer recombinant DNA into host cells"
+        },
+        {
+          "label": "Select clones",
+          "caption": "Identify cells carrying the desired construct"
+        }
+      ],
+      "tryThis": "Trace the main steps of recombinant DNA technology."
+    }
+  },
+  "Biotechnology Principles::Restriction enzymes and vectors": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Gene cloning tools",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Target DNA",
+          "caption": "Identify the gene of interest"
+        },
+        {
+          "label": "Restriction enzyme",
+          "caption": "Cut DNA at specific recognition sites"
+        },
+        {
+          "label": "Vector",
+          "caption": "Prepare a suitable cloning vector"
+        },
+        {
+          "label": "Ligation",
+          "caption": "Join insert and vector DNA"
+        },
+        {
+          "label": "Host cell",
+          "caption": "Introduce the recombinant vector"
+        }
+      ],
+      "tryThis": "Select each tool's role in cloning."
+    }
+  },
   "Biotechnology Principles::PCR and gene cloning": {
     "reviewStatus": "draft",
     "scene": "stages",
@@ -1058,7 +2679,38 @@
       "tryThis": "Select the PCR stage and explain its role."
     }
   },
-  "Biotechnology Principles::Bioreactors and downstream processing": null,
+  "Biotechnology Principles::Bioreactors and downstream processing": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Bioprocess workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Inoculum",
+          "caption": "Prepare the production microorganism or cells"
+        },
+        {
+          "label": "Bioreactor",
+          "caption": "Maintain controlled growth conditions"
+        },
+        {
+          "label": "Harvest",
+          "caption": "Separate product-containing material"
+        },
+        {
+          "label": "Purification",
+          "caption": "Remove impurities and concentrate product"
+        },
+        {
+          "label": "Quality check",
+          "caption": "Test the final product"
+        }
+      ],
+      "tryThis": "Follow the production-to-purification sequence."
+    }
+  },
   "Human Reproduction::Male reproductive system": null,
   "Human Reproduction::Female reproductive system": null,
   "Human Reproduction::Gametogenesis and menstrual cycle": {
@@ -1127,28 +2779,307 @@
   },
   "Introduction to Accounting::Meaning and objectives of accounting": null,
   "Introduction to Accounting::Accounting terms": null,
-  "Introduction to Accounting::Accounting equation": null,
-  "Introduction to Accounting::Recording transactions": null,
+  "Introduction to Accounting::Accounting equation": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Accounting equation",
+      "variables": [
+        {
+          "name": "L",
+          "label": "Liabilities",
+          "unit": "₹",
+          "min": 0,
+          "max": 1000000,
+          "value": 200000,
+          "step": 1000
+        },
+        {
+          "name": "C",
+          "label": "Owner’s capital",
+          "unit": "₹",
+          "min": 0,
+          "max": 1000000,
+          "value": 300000,
+          "step": 1000
+        }
+      ],
+      "output": {
+        "label": "Assets",
+        "unit": "₹",
+        "expr": "L+C"
+      },
+      "graphVar": "C",
+      "insight": "Assets equal liabilities plus owner’s capital.",
+      "tryThis": "Increase capital and observe assets."
+    }
+  },
+  "Introduction to Accounting::Recording transactions": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Recording a transaction",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Identify accounts",
+          "caption": "Find the accounts affected"
+        },
+        {
+          "label": "Classify",
+          "caption": "Determine debit and credit"
+        },
+        {
+          "label": "Journal",
+          "caption": "Record the entry in the journal"
+        },
+        {
+          "label": "Ledger",
+          "caption": "Post to the relevant ledger accounts"
+        },
+        {
+          "label": "Trial balance",
+          "caption": "Check debit and credit totals"
+        }
+      ],
+      "tryThis": "Trace one transaction through the books."
+    }
+  },
   "Journal, Ledger & Trial Balance::Debit and credit rules": null,
-  "Journal, Ledger & Trial Balance::Journal entries": null,
-  "Journal, Ledger & Trial Balance::Ledger posting": null,
-  "Journal, Ledger & Trial Balance::Trial balance": null,
+  "Journal, Ledger & Trial Balance::Journal entries": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Journal entry workflow",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Read transaction",
+          "caption": "Identify the business event"
+        },
+        {
+          "label": "Accounts",
+          "caption": "Select the affected accounts"
+        },
+        {
+          "label": "Debit",
+          "caption": "Apply the debit rule"
+        },
+        {
+          "label": "Credit",
+          "caption": "Apply the credit rule"
+        },
+        {
+          "label": "Narration",
+          "caption": "Write a short explanation"
+        }
+      ],
+      "tryThis": "Move through a journal entry."
+    }
+  },
+  "Journal, Ledger & Trial Balance::Ledger posting": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Ledger posting",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Journal entry",
+          "caption": "Start from the journal"
+        },
+        {
+          "label": "Debit side",
+          "caption": "Post the debit account entry"
+        },
+        {
+          "label": "Credit side",
+          "caption": "Post the credit account entry"
+        },
+        {
+          "label": "Balance",
+          "caption": "Calculate the ledger balance"
+        }
+      ],
+      "tryThis": "Follow a journal entry into ledger accounts."
+    }
+  },
+  "Journal, Ledger & Trial Balance::Trial balance": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Trial balance preparation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Close ledgers",
+          "caption": "Find each ledger account balance"
+        },
+        {
+          "label": "List balances",
+          "caption": "Place debit and credit balances"
+        },
+        {
+          "label": "Total columns",
+          "caption": "Add both columns"
+        },
+        {
+          "label": "Compare",
+          "caption": "Check whether debit equals credit"
+        }
+      ],
+      "tryThis": "Move through trial balance preparation."
+    }
+  },
   "Theory Base of Accounting::Accounting concepts": null,
   "Theory Base of Accounting::Accounting conventions": null,
   "Theory Base of Accounting::Accounting standards": null,
   "Theory Base of Accounting::Cash and accrual basis": null,
   "Partnership Firms::Partnership deed and profit sharing": null,
-  "Partnership Firms::Admission of a partner": null,
-  "Partnership Firms::Retirement and death of a partner": null,
+  "Partnership Firms::Admission of a partner": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Admission of a partner",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "New ratio",
+          "caption": "Calculate the new profit-sharing ratio"
+        },
+        {
+          "label": "Sacrificing ratio",
+          "caption": "Find the old partners’ sacrifice"
+        },
+        {
+          "label": "Goodwill",
+          "caption": "Adjust goodwill where required"
+        },
+        {
+          "label": "Capital",
+          "caption": "Adjust capitals and assets/liabilities"
+        },
+        {
+          "label": "New balance sheet",
+          "caption": "Prepare the revised balance sheet"
+        }
+      ],
+      "tryThis": "Follow the broad admission adjustments."
+    }
+  },
+  "Partnership Firms::Retirement and death of a partner": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Retirement adjustments",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "New ratio",
+          "caption": "Calculate the continuing partners’ ratio"
+        },
+        {
+          "label": "Gaining ratio",
+          "caption": "Find the gaining ratio"
+        },
+        {
+          "label": "Goodwill",
+          "caption": "Adjust the retiring partner’s share"
+        },
+        {
+          "label": "Revaluation",
+          "caption": "Adjust assets and liabilities"
+        },
+        {
+          "label": "Settlement",
+          "caption": "Settle the retiring partner’s amount"
+        }
+      ],
+      "tryThis": "Move through the retirement adjustments."
+    }
+  },
   "Partnership Firms::Dissolution of a firm": null,
   "Share Capital::Types of shares": null,
-  "Share Capital::Issue of shares": null,
+  "Share Capital::Issue of shares": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Issue of shares",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Application",
+          "caption": "Receive applications"
+        },
+        {
+          "label": "Allotment",
+          "caption": "Allot shares to applicants"
+        },
+        {
+          "label": "Call",
+          "caption": "Demand further instalments"
+        },
+        {
+          "label": "Receipt",
+          "caption": "Receive share money"
+        },
+        {
+          "label": "Accounting",
+          "caption": "Record the share capital entries"
+        }
+      ],
+      "tryThis": "Trace the stages of a share issue."
+    }
+  },
   "Share Capital::Oversubscription and pro-rata allotment": null,
   "Share Capital::Forfeiture and reissue": null,
   "Company Accounts & Ratios::Share capital": null,
   "Company Accounts & Ratios::Debentures": null,
   "Company Accounts & Ratios::Company financial statements": null,
-  "Company Accounts & Ratios::Accounting ratios": null,
+  "Company Accounts & Ratios::Accounting ratios": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Net profit ratio",
+      "variables": [
+        {
+          "name": "profit",
+          "label": "Net profit",
+          "unit": "₹",
+          "min": 0,
+          "max": 1000000,
+          "value": 120000,
+          "step": 1000
+        },
+        {
+          "name": "sales",
+          "label": "Net sales",
+          "unit": "₹",
+          "min": 1,
+          "max": 5000000,
+          "value": 1000000,
+          "step": 1000
+        }
+      ],
+      "output": {
+        "label": "Net profit ratio",
+        "unit": "%",
+        "expr": "100*profit/sales"
+      },
+      "graphVar": "profit",
+      "insight": "The ratio compares net profit with net sales.",
+      "tryThis": "Increase sales while profit stays fixed."
+    }
+  },
   "Nature & Purpose of Business::Economic and non-economic activities": null,
   "Nature & Purpose of Business::Industry and commerce": null,
   "Nature & Purpose of Business::Business objectives": null,
@@ -1250,11 +3181,90 @@
   "National Income Accounting::Final and intermediate goods": null,
   "National Income Accounting::GDP, GNP and national income": null,
   "National Income Accounting::Methods of measuring national income": null,
-  "National Income Accounting::Nominal and real GDP": null,
+  "National Income Accounting::Nominal and real GDP": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Real GDP",
+      "variables": [
+        {
+          "name": "nominal",
+          "label": "Nominal GDP",
+          "unit": "₹ crore",
+          "min": 1,
+          "max": 1000000,
+          "value": 500000,
+          "step": 1000
+        },
+        {
+          "name": "deflator",
+          "label": "GDP deflator",
+          "unit": "",
+          "min": 1,
+          "max": 300,
+          "value": 125,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Real GDP",
+        "unit": "₹ crore",
+        "expr": "100*nominal/deflator"
+      },
+      "graphVar": "nominal",
+      "insight": "Real GDP adjusts nominal GDP for the price level.",
+      "tryThis": "Increase the deflator with nominal GDP fixed."
+    }
+  },
   "Money, Banking & Income Determination::Functions of money": null,
   "Money, Banking & Income Determination::Commercial banks and credit creation": null,
   "Money, Banking & Income Determination::Central bank and monetary policy": null,
-  "Money, Banking & Income Determination::Aggregate demand and income equilibrium": null,
+  "Money, Banking & Income Determination::Aggregate demand and income equilibrium": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Simple aggregate demand",
+      "variables": [
+        {
+          "name": "C",
+          "label": "Consumption",
+          "unit": "₹ crore",
+          "min": 0,
+          "max": 100000,
+          "value": 50000,
+          "step": 100
+        },
+        {
+          "name": "I",
+          "label": "Investment",
+          "unit": "₹ crore",
+          "min": 0,
+          "max": 100000,
+          "value": 20000,
+          "step": 100
+        },
+        {
+          "name": "G",
+          "label": "Government spending",
+          "unit": "₹ crore",
+          "min": 0,
+          "max": 100000,
+          "value": 15000,
+          "step": 100
+        }
+      ],
+      "output": {
+        "label": "Aggregate demand",
+        "unit": "₹ crore",
+        "expr": "C+I+G"
+      },
+      "graphVar": "C",
+      "insight": "In this simplified model, aggregate demand is C plus I plus G.",
+      "tryThis": "Increase government spending."
+    }
+  },
   "Introductory Macroeconomics::National income": null,
   "Introductory Macroeconomics::Money and banking": null,
   "Introductory Macroeconomics::Income determination": null,
