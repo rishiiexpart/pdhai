@@ -65,7 +65,7 @@
     if (EMOTION[hint]) return hint;
     const value = String(text || '').toLowerCase();
     if (/\b(wow|amazing|brilliant|shabash|excellent|great|वाह|शाबाश|बहुत बढ़िया)\b/.test(value) || /!{1,}/.test(value)) return 'encouraging';
-    if (/\\?$|\b(why|how|what|wonder|सोचो|क्यों|कैसे|क्या)\b/.test(value)) return 'curious';
+    if (/\?$|\b(why|how|what|wonder|सोचो|क्यों|कैसे|क्या)\b/.test(value)) return 'curious';
     if (/\b(calm|slowly|ध्यान से|आराम से|धीरे)\b/.test(value)) return 'calm';
     return 'neutral';
   }
