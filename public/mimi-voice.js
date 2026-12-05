@@ -19,6 +19,7 @@
   let runId = 0;
   let activeUtterance = null;
   let selectedVoice = null;
+  let gapTimer = 0;
 
   function languageTag(lang) {
     return /^hi/i.test(String(lang || '')) ? 'hi-IN' : 'en-IN';
@@ -83,7 +84,6 @@
     selectedVoice = chooseVoice(lang);
     const parts = splitSentences(content);
     let index = 0;
-    let gapTimer = 0;
     options.onStart?.();
     const finish = () => {
       if (id !== runId) return;
