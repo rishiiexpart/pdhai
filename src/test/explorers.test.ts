@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 
 const formulaSource = readFileSync("public/scenes/formula.js", "utf8");
 const parserSource = formulaSource.slice(0, formulaSource.indexOf("const el=")).replaceAll("export function ", "function ");
-const { evaluateExpression, parseExpression } = runInNewContext(parserSource + "\\n({ evaluateExpression, parseExpression })") as {
+const { evaluateExpression, parseExpression } = runInNewContext(parserSource + "\n({ evaluateExpression, parseExpression })") as {
   evaluateExpression: (rpn: unknown[], vars?: Record<string, number>) => number;
   parseExpression: (expression: string, names?: string[]) => unknown[];
 };
