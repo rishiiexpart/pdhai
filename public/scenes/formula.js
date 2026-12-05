@@ -16,7 +16,7 @@ export function parseExpression(source, names=[]) {
   if(t.type==="("){if(!need)throw Error("Missing operator");stack.push(t);need=true;continue;}
   if(t.type===")"){if(need)throw Error("Empty parentheses");while(stack.length&&stack.at(-1).type!=="(")out.push(stack.pop());if(!stack.length)throw Error("Mismatched parentheses");stack.pop();if(stack.at(-1)?.type==="fn")out.push(stack.pop());need=false;continue;}
   let op=t.value;if(need){if(op!=="+"&&op!=="-")throw Error("Missing operand");op=op==="+"?"u+":"u-";}
-  const p=PREC[op];while(stack.length&&stack.at(-1).type==="op"){const q=PREC[stack.at(-1).value];if(q>p||(q===p&&op!=="^"&&op!=="u-"&&op!=="u+"))out.push(stack.pop());else break;}
+  const p=PREC[op];if(!need||op==="u+"||op==="u-"){while(stack.length&&stack.at(-1).type==="op"){const q=PREC[stack.at(-1).value];if(q>p||(q===p&&op!=="^"&&op!=="u-"&&op!=="u+"))out.push(stack.pop());else break;}}
   stack.push({type:"op",value:op});need=true;
  }
  if(need)throw Error("Expression ends with operator");while(stack.length){const t=stack.pop();if(t.type==="("||t.type==="fn")throw Error("Mismatched parentheses");out.push(t);}return out;
@@ -27,7 +27,7 @@ export function evaluateExpression(rpn, vars={}) {
   if(t.type==="fn"){const a=s.pop();if(a===undefined)throw Error("Invalid function");s.push(FUN[t.value](a));continue;}
   const op=t.value;if(op==="u+"||op==="u-"){const a=s.pop();if(a===undefined)throw Error("Invalid unary operator");s.push(op==="u-"?-a:a);continue;}
   const b=s.pop(),a=s.pop();if(a===undefined||b===undefined)throw Error("Invalid operator");if(op==="/"&&b===0)throw Error("Division by zero");
-  s.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/ "?a/b:op==="/"?a/b:Math.pow(a,b));
+  s.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:Math.pow(a,b));
  }if(s.length!==1||!Number.isFinite(s[0]))throw Error("Result is not finite");return s[0];
 }
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
