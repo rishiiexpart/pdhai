@@ -16,7 +16,7 @@ export function parseExpression(source, names=[]) {
   if(t.type==="("){if(!need)throw Error("Missing operator");stack.push(t);need=true;continue;}
   if(t.type===")"){if(need)throw Error("Empty parentheses");while(stack.length&&stack.at(-1).type!=="(")out.push(stack.pop());if(!stack.length)throw Error("Mismatched parentheses");stack.pop();if(stack.at(-1)?.type==="fn")out.push(stack.pop());need=false;continue;}
   let op=t.value;if(need){if(op!=="+"&&op!=="-")throw Error("Missing operand");op=op==="+"?"u+":"u-";}
-  const p=PREC[op];if(!need||op==="u+"||op==="u-"){while(stack.length&&stack.at(-1).type==="op"){const q=PREC[stack.at(-1).value];if(q>p||(q===p&&op!=="^"&&op!=="u-"&&op!=="u+"))out.push(stack.pop());else break;}}
+  const p=PREC[op];if(!need){while(stack.length&&stack.at(-1).type==="op"){const q=PREC[stack.at(-1).value];if(q>p||(q===p&&op!=="^"&&op!=="u-"&&op!=="u+"))out.push(stack.pop());else break;}}
   stack.push({type:"op",value:op});need=true;
  }
  if(need)throw Error("Expression ends with operator");while(stack.length){const t=stack.pop();if(t.type==="("||t.type==="fn")throw Error("Mismatched parentheses");out.push(t);}return out;
