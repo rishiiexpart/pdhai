@@ -2,15 +2,17 @@
 
 - Chapters: 82
 - Topic entries: 338
-- Formula explorers: 21
-- Stage explorers: 15
+- Formula explorers: 54
+- Stage explorers: 42
 - Custom scenes: 0
-- Null (existing classroom fallback): 302
-- Review status: every non-null entry is marked `draft`; none is approved for publication.
+- Null (existing SmartLearn classroom fallback): 242
+- Review status: all 96 non-null catalogue entries are marked `draft`; none is approved for publication.
 
 ## Null-topic reasons
 
-These topics remain on the existing SmartLearn classroom because they are primarily descriptive recall, literary interpretation, vocabulary, writing practice, broad theory, or multi-factor concepts not yet represented accurately by the supported one-to-three-variable formula engine or an ordered process. No decorative or invented animation is assigned.
+Null entries intentionally retain the existing SmartLearn classroom because the topic is primarily descriptive recall, literary interpretation, vocabulary, writing practice, broad theory, or a multi-factor concept that cannot yet be represented accurately by the supported one-to-three-variable formula explorer or an ordered process. This avoids assigning decorative or scientifically misleading animations.
+
+## Null topics by chapter
 
 - `Units and Measurements::SI units and physical quantities`
 - `Units and Measurements::Dimensional analysis`
@@ -18,54 +20,19 @@ These topics remain on the existing SmartLearn classroom because they are primar
 - `Units and Measurements::Errors in measurement`
 - `Laws of Motion::Inertia and Newton’s first law`
 - `Laws of Motion::Action and reaction`
-- `Laws of Motion::Friction`
 - `Laws of Motion::Free-body diagrams`
-- `Work, Energy and Power::Work by a force`
-- `Work, Energy and Power::Conservation of energy and power`
-- `Gravitation::Universal law of gravitation`
-- `Gravitation::Acceleration due to gravity`
 - `Gravitation::Gravitational potential and energy`
-- `Gravitation::Satellites and escape speed`
 - `Rotational Motion::Centre of mass`
-- `Rotational Motion::Torque and angular momentum`
-- `Rotational Motion::Moment of inertia`
-- `Rotational Motion::Rolling motion`
-- `Current Electricity::Current and drift velocity`
-- `Current Electricity::Series and parallel circuits`
-- `Current Electricity::Kirchhoff’s laws`
-- `Current Electricity::Cells and internal resistance`
-- `Electrostatic Potential & Capacitance::Electric potential`
-- `Electrostatic Potential & Capacitance::Potential energy of charges`
-- `Electrostatic Potential & Capacitance::Capacitor combinations and stored energy`
-- `Some Basic Concepts of Chemistry::Percentage composition`
-- `Some Basic Concepts of Chemistry::Empirical and molecular formulae`
-- `Some Basic Concepts of Chemistry::Stoichiometry and limiting reagent`
 - `Chemical Bonding::Ionic and covalent bonds`
 - `Chemical Bonding::Lewis structures and formal charge`
-- `Chemical Bonding::VSEPR and molecular shapes`
-- `Chemical Bonding::Hybridisation`
 - `Chemical Bonding::Molecular orbital theory`
 - `Chemical Bonding::Hydrogen bonding`
-- `Solutions::Solubility and Henry’s law`
-- `Solutions::Colligative properties`
-- `Electrochemistry::Galvanic cells`
-- `Electrochemistry::Conductivity`
-- `Electrochemistry::Electrolysis and Faraday’s laws`
-- `Chemical Kinetics::Rate of reaction`
-- `Chemical Kinetics::Integrated rate equations`
 - `Chemical Equilibrium::Dynamic equilibrium`
-- `Chemical Equilibrium::Equilibrium constant`
-- `Chemical Equilibrium::Reaction quotient`
-- `Chemical Equilibrium::Le Chatelier’s principle`
 - `Sets, Relations and Functions::Sets and set operations`
 - `Sets, Relations and Functions::Cartesian products`
 - `Sets, Relations and Functions::Relations and their types`
 - `Sets, Relations and Functions::Functions, domain and range`
-- `Trigonometric Functions::Angles and radian measure`
 - `Trigonometric Functions::Trigonometric identities`
-- `Trigonometric Functions::Trigonometric equations`
-- `Sequences and Series::Arithmetic and geometric means`
-- `Sequences and Series::Special series and sums`
 - `Matrices and Determinants::Types of matrices`
 - `Matrices and Determinants::Matrix operations`
 - `Matrices and Determinants::Determinants and their properties`
@@ -74,56 +41,33 @@ These topics remain on the existing SmartLearn classroom because they are primar
 - `Matrices::Matrix operations`
 - `Matrices::Transpose and symmetric matrices`
 - `Matrices::Inverse of a matrix`
-- `Integrals::Substitution`
-- `Integrals::Integration by parts and partial fractions`
-- `Integrals::Definite integrals and their properties`
-- `Continuity and Differentiability::Continuity at a point`
 - `Continuity and Differentiability::Differentiability`
 - `Continuity and Differentiability::Logarithmic derivatives and second derivatives`
-- `Limits, Continuity & Differentiability::Limits and standard limits`
 - `Limits, Continuity & Differentiability::Continuity`
 - `Limits, Continuity & Differentiability::Derivatives from first principles`
-- `Quadratic Equations::Relations between roots and coefficients`
 - `Quadratic Equations::Forming a quadratic equation`
 - `Quadratic Equations::Nature and location of roots`
-- `Cell: The Unit of Life::Cell theory`
-- `Cell: The Unit of Life::Prokaryotic and eukaryotic cells`
 - `Cell: The Unit of Life::Nucleus and chromosomes`
 - `Photosynthesis in Higher Plants::Chloroplasts and pigments`
-- `Photosynthesis in Higher Plants::C4 pathway and photorespiration`
 - `Photosynthesis in Higher Plants::Factors affecting photosynthesis`
 - `Molecular Basis of Inheritance::DNA and RNA structure`
-- `Molecular Basis of Inheritance::Gene regulation`
-- `Molecular Basis of Inheritance::DNA fingerprinting`
-- `Biotechnology Principles::Tools of recombinant DNA technology`
-- `Biotechnology Principles::Restriction enzymes and vectors`
-- `Biotechnology Principles::Bioreactors and downstream processing`
 - `Human Reproduction::Male reproductive system`
 - `Human Reproduction::Female reproductive system`
 - `Introduction to Accounting::Meaning and objectives of accounting`
 - `Introduction to Accounting::Accounting terms`
-- `Introduction to Accounting::Accounting equation`
-- `Introduction to Accounting::Recording transactions`
 - `Journal, Ledger & Trial Balance::Debit and credit rules`
-- `Journal, Ledger & Trial Balance::Journal entries`
-- `Journal, Ledger & Trial Balance::Ledger posting`
-- `Journal, Ledger & Trial Balance::Trial balance`
 - `Theory Base of Accounting::Accounting concepts`
 - `Theory Base of Accounting::Accounting conventions`
 - `Theory Base of Accounting::Accounting standards`
 - `Theory Base of Accounting::Cash and accrual basis`
 - `Partnership Firms::Partnership deed and profit sharing`
-- `Partnership Firms::Admission of a partner`
-- `Partnership Firms::Retirement and death of a partner`
 - `Partnership Firms::Dissolution of a firm`
 - `Share Capital::Types of shares`
-- `Share Capital::Issue of shares`
 - `Share Capital::Oversubscription and pro-rata allotment`
 - `Share Capital::Forfeiture and reissue`
 - `Company Accounts & Ratios::Share capital`
 - `Company Accounts & Ratios::Debentures`
 - `Company Accounts & Ratios::Company financial statements`
-- `Company Accounts & Ratios::Accounting ratios`
 - `Nature & Purpose of Business::Economic and non-economic activities`
 - `Nature & Purpose of Business::Industry and commerce`
 - `Nature & Purpose of Business::Business objectives`
@@ -161,11 +105,9 @@ These topics remain on the existing SmartLearn classroom because they are primar
 - `National Income Accounting::Final and intermediate goods`
 - `National Income Accounting::GDP, GNP and national income`
 - `National Income Accounting::Methods of measuring national income`
-- `National Income Accounting::Nominal and real GDP`
 - `Money, Banking & Income Determination::Functions of money`
 - `Money, Banking & Income Determination::Commercial banks and credit creation`
 - `Money, Banking & Income Determination::Central bank and monetary policy`
-- `Money, Banking & Income Determination::Aggregate demand and income equilibrium`
 - `Introductory Macroeconomics::National income`
 - `Introductory Macroeconomics::Money and banking`
 - `Introductory Macroeconomics::Income determination`
