@@ -472,7 +472,7 @@
     </form>
 
 
-  <script>
+  <script src="/mimi-voice.js"></script>\n<script>
     const DB = {
       boards: {
         asseb: {
@@ -1330,7 +1330,7 @@
     }
     function stStop() {
       ST.run++; clearTimeout(ST.timer); slCall('pause');
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      window.PadhAIMimiVoice?.stop();
     }
     function stMark() {
       const sp = $('#stSpeech'); sp.textContent = 'Mimi: ';
@@ -1356,11 +1356,12 @@
       stMark();
       const text = ST.sents[ST.si];
       const next = () => { if (run !== ST.run) return; ST.si++; stStep(run); };
-      if (ST.voice && 'speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN'; u.voice = getMimiSpeechVoice(u.lang) || null; u.rate = 0.94 * ST.speed; u.pitch = 1.04;
-        u.onend = next; u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(); };
-        speechSynthesis.speak(u);
+      if (ST.voice && window.PadhAIMimiVoice?.supported()) {
+        window.PadhAIMimiVoice.speak(text, {
+          lang: S.lang === 'hinglish' ? 'hi-IN' : 'en-IN',
+          speed: ST.speed,
+          emotion: window.PadhAIMimiVoice.inferEmotion(text)
+        , onEnd: next });
       } else {
         ST.timer = setTimeout(next, Math.max(1600, text.length * 65) / ST.speed);
       }
@@ -2153,58 +2154,18 @@
       runMimi(v, mimiMode);
     };
 
-    // ---- Voice 1: speech-to-text input + Mimi readout (Web Speech API, free) ----
-    // Prefer a voice already installed by Android/Chrome; never calls a paid API.
-    function getMimiSpeechVoice(lang) {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = speechSynthesis.getVoices() || [];
-      const base = lang.toLowerCase().startsWith('hi') ? 'hi' : 'en';
-      const exact = voices.filter(v => (v.lang || '').toLowerCase().startsWith(base));
-      const region = exact.filter(v => (v.lang || '').toLowerCase() === (base === 'hi' ? 'hi-in' : 'en-in'));
-      const pool = region.length ? region : exact;
-      // Prefer a higher-quality installed voice when Android/Chrome exposes one.
-      const quality = v => {
-        const name = (v.name || '').toLowerCase();
-        let score = 0;
-        if (/google|neural|natural|enhanced/.test(name)) score += 4;
-        if (/india|hindi|english.*india|en-in|hi-in/.test(name)) score += 2;
-        if (v.localService) score += 1;
-        if (v.default) score += 0.5;
-        return score;
-      };
-      return [...pool].sort((a, b) => quality(b) - quality(a))[0] || null;
-    }
-
-    function speakMimiText(text, btn) {
-      if (!('speechSynthesis' in window)) return;
+    // ---- Shared Mimi voice controller: no external API or automatic model download ----
+    function speakMimiText(text, btn, emotion) {
+      if (!window.PadhAIMimiVoice?.supported()) return;
       const wasSpeaking = btn && btn.dataset.speaking === '1';
-      speechSynthesis.cancel();
+      window.PadhAIMimiVoice.stop();
       if (btn) { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; }
       if (wasSpeaking) return;
-      const clean = String(text)
-        .replace(/```[\s\S]*?```/g, ' ')
-        .replace(/[*#_`~>]+/g, '')
-        .replace(/\$\$?/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (!clean) return;
-      const lang = S.lang === 'hinglish' ? 'hi-IN' : 'en-IN';
-      const voice = getMimiSpeechVoice(lang);
-      // Queue sentence-sized pieces so the system voice has natural breathing pauses.
-      const parts = clean.match(/[^.!?\u0964]+[.!?\u0964]*/g) || [clean];
-      const utterances = parts.map(part => part.trim()).filter(Boolean);
       if (btn) { btn.dataset.speaking = '1'; btn.textContent = '⏹ Stop'; }
-      utterances.forEach((part, index) => {
-        const u = new SpeechSynthesisUtterance(part);
-        u.lang = lang;
-        if (voice) u.voice = voice;
-        u.rate = 0.94;
-        u.pitch = 1.04;
-        if (btn && index === utterances.length - 1) {
-          u.onend = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
-          u.onerror = () => { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; };
-        }
-        speechSynthesis.speak(u);
+      window.PadhAIMimiVoice.speak(text, {
+        lang: S.lang === 'hinglish' ? 'hi-IN' : 'en-IN',
+        emotion: window.PadhAIMimiVoice.inferEmotion(text, emotion),
+        onEnd: () => { if (btn) { btn.dataset.speaking = '0'; btn.textContent = '🔊 Listen'; } }
       });
     }
 
