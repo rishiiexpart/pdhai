@@ -1,0 +1,1530 @@
+{
+  "Units and Measurements::SI units and physical quantities": null,
+  "Units and Measurements::Dimensional analysis": null,
+  "Units and Measurements::Significant figures": null,
+  "Units and Measurements::Errors in measurement": null,
+  "Laws of Motion::Inertia and Newton’s first law": null,
+  "Laws of Motion::Newton’s second law: F = ma": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Newton’s second law",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Mass",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "a",
+          "label": "Acceleration",
+          "unit": "m/s²",
+          "min": 0,
+          "max": 20,
+          "value": 3,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Force",
+        "unit": "N",
+        "expr": "m*a"
+      },
+      "graphVar": "a",
+      "insight": "Force is proportional to acceleration when mass is fixed.",
+      "tryThis": "Double acceleration and compare force."
+    }
+  },
+  "Laws of Motion::Action and reaction": null,
+  "Laws of Motion::Momentum and impulse": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Momentum",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Mass",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "v",
+          "label": "Velocity",
+          "unit": "m/s",
+          "min": 0,
+          "max": 30,
+          "value": 5,
+          "step": 0.5
+        }
+      ],
+      "output": {
+        "label": "Momentum",
+        "unit": "kg·m/s",
+        "expr": "m*v"
+      },
+      "graphVar": "v",
+      "insight": "Momentum depends on both mass and velocity.",
+      "tryThis": "Double velocity while mass stays fixed."
+    }
+  },
+  "Laws of Motion::Friction": null,
+  "Laws of Motion::Free-body diagrams": null,
+  "Work, Energy and Power::Work by a force": null,
+  "Work, Energy and Power::Kinetic energy and work-energy theorem": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Kinetic energy",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Mass",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "v",
+          "label": "Speed",
+          "unit": "m/s",
+          "min": 0,
+          "max": 20,
+          "value": 4,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Kinetic energy",
+        "unit": "J",
+        "expr": "0.5*m*v^2"
+      },
+      "graphVar": "v",
+      "insight": "Kinetic energy changes with the square of speed.",
+      "tryThis": "Double speed and compare energy."
+    }
+  },
+  "Work, Energy and Power::Potential energy": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Gravitational potential energy",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Mass",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "h",
+          "label": "Height",
+          "unit": "m",
+          "min": 0,
+          "max": 30,
+          "value": 5,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Potential energy",
+        "unit": "J",
+        "expr": "m*9.8*h"
+      },
+      "graphVar": "h",
+      "insight": "Near Earth, potential energy is proportional to height.",
+      "tryThis": "Raise the height with mass fixed."
+    }
+  },
+  "Work, Energy and Power::Conservation of energy and power": null,
+  "Gravitation::Universal law of gravitation": null,
+  "Gravitation::Acceleration due to gravity": null,
+  "Gravitation::Gravitational potential and energy": null,
+  "Gravitation::Satellites and escape speed": null,
+  "Rotational Motion::Centre of mass": null,
+  "Rotational Motion::Torque and angular momentum": null,
+  "Rotational Motion::Moment of inertia": null,
+  "Rotational Motion::Rolling motion": null,
+  "Current Electricity::Current and drift velocity": null,
+  "Current Electricity::Ohm’s law and resistivity": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Ohm’s law",
+      "variables": [
+        {
+          "name": "I",
+          "label": "Current",
+          "unit": "A",
+          "min": 0,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "R",
+          "label": "Resistance",
+          "unit": "Ω",
+          "min": 0.1,
+          "max": 100,
+          "value": 5,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Voltage",
+        "unit": "V",
+        "expr": "I*R"
+      },
+      "graphVar": "I",
+      "insight": "At fixed resistance, voltage is proportional to current.",
+      "tryThis": "Double current and observe voltage."
+    }
+  },
+  "Current Electricity::Series and parallel circuits": null,
+  "Current Electricity::Kirchhoff’s laws": null,
+  "Current Electricity::Cells and internal resistance": null,
+  "Current Electricity::Electrical power": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Electrical power",
+      "variables": [
+        {
+          "name": "V",
+          "label": "Voltage",
+          "unit": "V",
+          "min": 0,
+          "max": 24,
+          "value": 12,
+          "step": 0.1
+        },
+        {
+          "name": "I",
+          "label": "Current",
+          "unit": "A",
+          "min": 0,
+          "max": 5,
+          "value": 1,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Power",
+        "unit": "W",
+        "expr": "V*I"
+      },
+      "graphVar": "I",
+      "insight": "Electrical power is voltage multiplied by current.",
+      "tryThis": "Double current with voltage fixed."
+    }
+  },
+  "Electrostatic Potential & Capacitance::Electric potential": null,
+  "Electrostatic Potential & Capacitance::Potential energy of charges": null,
+  "Electrostatic Potential & Capacitance::Capacitance and dielectrics": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Capacitance",
+      "variables": [
+        {
+          "name": "Q",
+          "label": "Charge",
+          "unit": "C",
+          "min": 0,
+          "max": 0.02,
+          "value": 0.006,
+          "step": 0.0001
+        },
+        {
+          "name": "V",
+          "label": "Potential difference",
+          "unit": "V",
+          "min": 0.1,
+          "max": 100,
+          "value": 12,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Capacitance",
+        "unit": "F",
+        "expr": "Q/V"
+      },
+      "graphVar": "Q",
+      "insight": "At fixed voltage, capacitance rises with charge.",
+      "tryThis": "Increase stored charge at fixed voltage."
+    }
+  },
+  "Electrostatic Potential & Capacitance::Capacitor combinations and stored energy": null,
+  "Some Basic Concepts of Chemistry::Mole concept and molar mass": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Mole concept",
+      "variables": [
+        {
+          "name": "m",
+          "label": "Sample mass",
+          "unit": "g",
+          "min": 0.1,
+          "max": 100,
+          "value": 18,
+          "step": 0.1
+        },
+        {
+          "name": "M",
+          "label": "Molar mass",
+          "unit": "g/mol",
+          "min": 1,
+          "max": 200,
+          "value": 18,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Amount",
+        "unit": "mol",
+        "expr": "m/M"
+      },
+      "graphVar": "m",
+      "insight": "For fixed molar mass, amount rises with sample mass.",
+      "tryThis": "Double the sample mass."
+    }
+  },
+  "Some Basic Concepts of Chemistry::Percentage composition": null,
+  "Some Basic Concepts of Chemistry::Empirical and molecular formulae": null,
+  "Some Basic Concepts of Chemistry::Stoichiometry and limiting reagent": null,
+  "Chemical Bonding::Ionic and covalent bonds": null,
+  "Chemical Bonding::Lewis structures and formal charge": null,
+  "Chemical Bonding::VSEPR and molecular shapes": null,
+  "Chemical Bonding::Hybridisation": null,
+  "Chemical Bonding::Molecular orbital theory": null,
+  "Chemical Bonding::Hydrogen bonding": null,
+  "Solutions::Concentration of solutions": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Molar concentration",
+      "variables": [
+        {
+          "name": "n",
+          "label": "Amount of solute",
+          "unit": "mol",
+          "min": 0.01,
+          "max": 5,
+          "value": 1,
+          "step": 0.01
+        },
+        {
+          "name": "V",
+          "label": "Solution volume",
+          "unit": "L",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Molarity",
+        "unit": "mol/L",
+        "expr": "n/V"
+      },
+      "graphVar": "V",
+      "insight": "At fixed solute amount, dilution lowers molarity.",
+      "tryThis": "Double solution volume."
+    }
+  },
+  "Solutions::Solubility and Henry’s law": null,
+  "Solutions::Raoult’s law": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Raoult’s law",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Mole fraction",
+          "unit": "",
+          "min": 0,
+          "max": 1,
+          "value": 0.5,
+          "step": 0.01
+        },
+        {
+          "name": "P0",
+          "label": "Pure vapour pressure",
+          "unit": "kPa",
+          "min": 1,
+          "max": 200,
+          "value": 80,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Partial pressure",
+        "unit": "kPa",
+        "expr": "x*P0"
+      },
+      "graphVar": "x",
+      "insight": "Partial pressure is proportional to mole fraction.",
+      "tryThis": "Move mole fraction from 0.5 to 1."
+    }
+  },
+  "Solutions::Colligative properties": null,
+  "Electrochemistry::Galvanic cells": null,
+  "Electrochemistry::Electrode potential and Nernst equation": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Nernst equation at 25 °C",
+      "variables": [
+        {
+          "name": "E0",
+          "label": "Standard potential",
+          "unit": "V",
+          "min": -2,
+          "max": 2,
+          "value": 1.1,
+          "step": 0.01
+        },
+        {
+          "name": "T",
+          "label": "Temperature",
+          "unit": "K",
+          "min": 250,
+          "max": 350,
+          "value": 298,
+          "step": 1
+        },
+        {
+          "name": "Q",
+          "label": "Reaction quotient",
+          "unit": "",
+          "min": 0.01,
+          "max": 10,
+          "value": 1,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "Cell potential",
+        "unit": "V",
+        "expr": "E0-(8.314*T/96485)*ln(Q)"
+      },
+      "graphVar": "Q",
+      "insight": "Reaction quotient changes cell potential logarithmically.",
+      "tryThis": "Increase Q tenfold."
+    }
+  },
+  "Electrochemistry::Conductivity": null,
+  "Electrochemistry::Electrolysis and Faraday’s laws": null,
+  "Chemical Kinetics::Rate of reaction": null,
+  "Chemical Kinetics::Rate law and reaction order": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Rate law",
+      "variables": [
+        {
+          "name": "k",
+          "label": "Rate constant",
+          "unit": "",
+          "min": 0.1,
+          "max": 5,
+          "value": 1,
+          "step": 0.1
+        },
+        {
+          "name": "c",
+          "label": "Concentration",
+          "unit": "mol/L",
+          "min": 0,
+          "max": 5,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "n",
+          "label": "Order",
+          "unit": "",
+          "min": 0,
+          "max": 3,
+          "value": 1,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Relative rate",
+        "unit": "",
+        "expr": "k*c^n"
+      },
+      "graphVar": "c",
+      "insight": "For positive order, increasing concentration increases rate.",
+      "tryThis": "Double concentration."
+    }
+  },
+  "Chemical Kinetics::Integrated rate equations": null,
+  "Chemical Kinetics::Arrhenius equation and activation energy": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Arrhenius equation",
+      "variables": [
+        {
+          "name": "A",
+          "label": "Frequency factor",
+          "unit": "s⁻¹",
+          "min": 1,
+          "max": 100000,
+          "value": 10000,
+          "step": 100
+        },
+        {
+          "name": "Ea",
+          "label": "Activation energy",
+          "unit": "J/mol",
+          "min": 1000,
+          "max": 60000,
+          "value": 20000,
+          "step": 100
+        },
+        {
+          "name": "T",
+          "label": "Temperature",
+          "unit": "K",
+          "min": 250,
+          "max": 700,
+          "value": 300,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Rate constant",
+        "unit": "s⁻¹",
+        "expr": "A*exp(-Ea/(8.314*T))"
+      },
+      "graphVar": "T",
+      "insight": "Increasing temperature raises the rate constant for positive activation energy.",
+      "tryThis": "Increase temperature and compare."
+    }
+  },
+  "Chemical Equilibrium::Dynamic equilibrium": null,
+  "Chemical Equilibrium::Equilibrium constant": null,
+  "Chemical Equilibrium::Reaction quotient": null,
+  "Chemical Equilibrium::Le Chatelier’s principle": null,
+  "Sets, Relations and Functions::Sets and set operations": null,
+  "Sets, Relations and Functions::Cartesian products": null,
+  "Sets, Relations and Functions::Relations and their types": null,
+  "Sets, Relations and Functions::Functions, domain and range": null,
+  "Trigonometric Functions::Angles and radian measure": null,
+  "Trigonometric Functions::Trigonometric ratios and graphs": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Sine wave",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Angle",
+          "unit": "rad",
+          "min": 0,
+          "max": 6.283,
+          "value": 1.57,
+          "step": 0.01
+        }
+      ],
+      "output": {
+        "label": "sin(x)",
+        "unit": "",
+        "expr": "sin(x)"
+      },
+      "graphVar": "x",
+      "insight": "The sine function repeats after 2π radians.",
+      "tryThis": "Move x through one full cycle."
+    }
+  },
+  "Trigonometric Functions::Trigonometric identities": null,
+  "Trigonometric Functions::Trigonometric equations": null,
+  "Sequences and Series::Arithmetic progressions": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "AP nth term",
+      "variables": [
+        {
+          "name": "a",
+          "label": "First term",
+          "unit": "",
+          "min": -20,
+          "max": 20,
+          "value": 2,
+          "step": 0.5
+        },
+        {
+          "name": "d",
+          "label": "Common difference",
+          "unit": "",
+          "min": -5,
+          "max": 5,
+          "value": 3,
+          "step": 0.1
+        },
+        {
+          "name": "n",
+          "label": "Term number",
+          "unit": "",
+          "min": 1,
+          "max": 20,
+          "value": 5,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Nth term",
+        "unit": "",
+        "expr": "a+(n-1)*d"
+      },
+      "graphVar": "n",
+      "insight": "Each step adds the same common difference.",
+      "tryThis": "Change the common difference."
+    }
+  },
+  "Sequences and Series::Geometric progressions": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "GP nth term",
+      "variables": [
+        {
+          "name": "a",
+          "label": "First term",
+          "unit": "",
+          "min": 0.1,
+          "max": 10,
+          "value": 2,
+          "step": 0.1
+        },
+        {
+          "name": "r",
+          "label": "Common ratio",
+          "unit": "",
+          "min": 0.1,
+          "max": 3,
+          "value": 1.5,
+          "step": 0.05
+        },
+        {
+          "name": "n",
+          "label": "Term number",
+          "unit": "",
+          "min": 1,
+          "max": 12,
+          "value": 4,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Nth term",
+        "unit": "",
+        "expr": "a*r^(n-1)"
+      },
+      "graphVar": "n",
+      "insight": "Each term is multiplied by the common ratio.",
+      "tryThis": "Try a ratio below one."
+    }
+  },
+  "Sequences and Series::Arithmetic and geometric means": null,
+  "Sequences and Series::Special series and sums": null,
+  "Matrices and Determinants::Types of matrices": null,
+  "Matrices and Determinants::Matrix operations": null,
+  "Matrices and Determinants::Determinants and their properties": null,
+  "Matrices and Determinants::Inverse matrices and linear equations": null,
+  "Matrices::Types of matrices": null,
+  "Matrices::Matrix operations": null,
+  "Matrices::Transpose and symmetric matrices": null,
+  "Matrices::Inverse of a matrix": null,
+  "Integrals::Antiderivatives and standard integrals": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Antiderivative of x",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Input x",
+          "unit": "",
+          "min": -5,
+          "max": 5,
+          "value": 2,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Antiderivative x²/2",
+        "unit": "",
+        "expr": "0.5*x^2"
+      },
+      "graphVar": "x",
+      "insight": "An antiderivative of x is x²/2 plus a constant.",
+      "tryThis": "Move x and compare the value."
+    }
+  },
+  "Integrals::Substitution": null,
+  "Integrals::Integration by parts and partial fractions": null,
+  "Integrals::Definite integrals and their properties": null,
+  "Continuity and Differentiability::Continuity at a point": null,
+  "Continuity and Differentiability::Differentiability": null,
+  "Continuity and Differentiability::Chain rule and implicit differentiation": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Derivative of x²",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Input x",
+          "unit": "",
+          "min": -5,
+          "max": 5,
+          "value": 2,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "dy/dx",
+        "unit": "",
+        "expr": "2*x"
+      },
+      "graphVar": "x",
+      "insight": "The slope of y=x² changes linearly with x.",
+      "tryThis": "Move x across zero."
+    }
+  },
+  "Continuity and Differentiability::Logarithmic derivatives and second derivatives": null,
+  "Limits, Continuity & Differentiability::Limits and standard limits": null,
+  "Limits, Continuity & Differentiability::Continuity": null,
+  "Limits, Continuity & Differentiability::Derivatives from first principles": null,
+  "Limits, Continuity & Differentiability::Rules of differentiation": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Derivative of x²",
+      "variables": [
+        {
+          "name": "x",
+          "label": "Input x",
+          "unit": "",
+          "min": -5,
+          "max": 5,
+          "value": 2,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "dy/dx",
+        "unit": "",
+        "expr": "2*x"
+      },
+      "graphVar": "x",
+      "insight": "The slope of y=x² changes linearly with x.",
+      "tryThis": "Move x across zero."
+    }
+  },
+  "Quadratic Equations::Roots and discriminant": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Quadratic positive root",
+      "variables": [
+        {
+          "name": "a",
+          "label": "Coefficient a",
+          "unit": "",
+          "min": 0.1,
+          "max": 5,
+          "value": 1,
+          "step": 0.1
+        },
+        {
+          "name": "b",
+          "label": "Coefficient b",
+          "unit": "",
+          "min": -10,
+          "max": 10,
+          "value": -5,
+          "step": 0.1
+        },
+        {
+          "name": "c",
+          "label": "Coefficient c",
+          "unit": "",
+          "min": -10,
+          "max": 10,
+          "value": 6,
+          "step": 0.1
+        }
+      ],
+      "output": {
+        "label": "Positive-form root",
+        "unit": "",
+        "expr": "(-b+sqrt(b^2-4*a*c))/(2*a)"
+      },
+      "graphVar": "c",
+      "insight": "A real root exists only when the discriminant is non-negative.",
+      "tryThis": "Change c until the discriminant reaches zero."
+    }
+  },
+  "Quadratic Equations::Relations between roots and coefficients": null,
+  "Quadratic Equations::Forming a quadratic equation": null,
+  "Quadratic Equations::Nature and location of roots": null,
+  "Cell: The Unit of Life::Cell theory": null,
+  "Cell: The Unit of Life::Prokaryotic and eukaryotic cells": null,
+  "Cell: The Unit of Life::Cell membrane and transport": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Membrane transport",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Diffusion",
+          "caption": "Particles move down a concentration gradient"
+        },
+        {
+          "label": "Osmosis",
+          "caption": "Water moves across a selectively permeable membrane"
+        },
+        {
+          "label": "Facilitated diffusion",
+          "caption": "Transport proteins help passive movement"
+        },
+        {
+          "label": "Active transport",
+          "caption": "Energy moves substances against a gradient"
+        }
+      ],
+      "tryThis": "Compare passive and active transport."
+    }
+  },
+  "Cell: The Unit of Life::Cell organelles": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Protein pathway",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Nucleus",
+          "caption": "DNA instructions are transcribed"
+        },
+        {
+          "label": "Ribosome",
+          "caption": "Protein is synthesised"
+        },
+        {
+          "label": "Rough ER",
+          "caption": "Protein enters the endomembrane pathway"
+        },
+        {
+          "label": "Golgi apparatus",
+          "caption": "Protein is modified and sorted"
+        },
+        {
+          "label": "Vesicle",
+          "caption": "Protein is transported to its destination"
+        }
+      ],
+      "tryThis": "Trace the route of a secreted protein."
+    }
+  },
+  "Cell: The Unit of Life::Nucleus and chromosomes": null,
+  "Photosynthesis in Higher Plants::Chloroplasts and pigments": null,
+  "Photosynthesis in Higher Plants::Light reactions": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Light reactions",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Light absorption",
+          "caption": "Photosystems capture light energy"
+        },
+        {
+          "label": "Water splitting",
+          "caption": "Water releases electrons, protons and oxygen"
+        },
+        {
+          "label": "Electron transport",
+          "caption": "Electrons move through carriers"
+        },
+        {
+          "label": "ATP formation",
+          "caption": "A proton gradient drives ATP synthesis"
+        },
+        {
+          "label": "NADPH formation",
+          "caption": "NADP⁺ is reduced to NADPH"
+        }
+      ],
+      "tryThis": "Select each stage and explain its role."
+    }
+  },
+  "Photosynthesis in Higher Plants::Calvin cycle": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Calvin cycle",
+      "layout": "cycle",
+      "stages": [
+        {
+          "label": "Carbon fixation",
+          "caption": "CO₂ combines with RuBP"
+        },
+        {
+          "label": "Reduction",
+          "caption": "ATP and NADPH help form triose phosphate"
+        },
+        {
+          "label": "Regeneration",
+          "caption": "RuBP is regenerated"
+        }
+      ],
+      "tryThis": "Follow one complete turn of the cycle."
+    }
+  },
+  "Photosynthesis in Higher Plants::C4 pathway and photorespiration": null,
+  "Photosynthesis in Higher Plants::Factors affecting photosynthesis": null,
+  "Molecular Basis of Inheritance::DNA and RNA structure": null,
+  "Molecular Basis of Inheritance::DNA replication": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "DNA replication",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Unwinding",
+          "caption": "Helicase separates DNA strands"
+        },
+        {
+          "label": "Priming",
+          "caption": "Primase lays RNA primers"
+        },
+        {
+          "label": "Elongation",
+          "caption": "DNA polymerase adds complementary nucleotides"
+        },
+        {
+          "label": "Joining",
+          "caption": "Ligase joins Okazaki fragments"
+        },
+        {
+          "label": "Proofreading",
+          "caption": "Errors are checked and corrected"
+        }
+      ],
+      "tryThis": "Move through the stages in order."
+    }
+  },
+  "Molecular Basis of Inheritance::Transcription": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Transcription",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Initiation",
+          "caption": "RNA polymerase binds the promoter"
+        },
+        {
+          "label": "Elongation",
+          "caption": "RNA is built from the DNA template"
+        },
+        {
+          "label": "Termination",
+          "caption": "RNA synthesis ends"
+        },
+        {
+          "label": "Processing",
+          "caption": "Eukaryotic RNA is capped, tailed and spliced"
+        }
+      ],
+      "tryThis": "Identify what happens at each stage."
+    }
+  },
+  "Molecular Basis of Inheritance::Genetic code and translation": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Translation",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Initiation",
+          "caption": "Ribosome assembles at the start codon"
+        },
+        {
+          "label": "Codon reading",
+          "caption": "tRNA brings the matching amino acid"
+        },
+        {
+          "label": "Peptide bond",
+          "caption": "Amino acids join into a growing chain"
+        },
+        {
+          "label": "Translocation",
+          "caption": "Ribosome moves to the next codon"
+        },
+        {
+          "label": "Termination",
+          "caption": "A stop codon releases the polypeptide"
+        }
+      ],
+      "tryThis": "Trace how codons become an amino-acid chain."
+    }
+  },
+  "Molecular Basis of Inheritance::Gene regulation": null,
+  "Molecular Basis of Inheritance::DNA fingerprinting": null,
+  "Biotechnology Principles::Tools of recombinant DNA technology": null,
+  "Biotechnology Principles::Restriction enzymes and vectors": null,
+  "Biotechnology Principles::PCR and gene cloning": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "PCR cycle",
+      "layout": "cycle",
+      "stages": [
+        {
+          "label": "Denaturation",
+          "caption": "Heat separates DNA strands"
+        },
+        {
+          "label": "Annealing",
+          "caption": "Primers bind to target sequences"
+        },
+        {
+          "label": "Extension",
+          "caption": "DNA polymerase copies the target"
+        },
+        {
+          "label": "Repeat",
+          "caption": "Cycles amplify the DNA target"
+        }
+      ],
+      "tryThis": "Select the PCR stage and explain its role."
+    }
+  },
+  "Biotechnology Principles::Bioreactors and downstream processing": null,
+  "Human Reproduction::Male reproductive system": null,
+  "Human Reproduction::Female reproductive system": null,
+  "Human Reproduction::Gametogenesis and menstrual cycle": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Menstrual cycle",
+      "layout": "cycle",
+      "stages": [
+        {
+          "label": "Menstrual",
+          "caption": "Uterine lining is shed"
+        },
+        {
+          "label": "Follicular",
+          "caption": "Follicle develops and estrogen rises"
+        },
+        {
+          "label": "Ovulation",
+          "caption": "The oocyte is released"
+        },
+        {
+          "label": "Luteal",
+          "caption": "Corpus luteum secretes progesterone"
+        }
+      ],
+      "tryThis": "Move through the cycle and note hormonal changes."
+    }
+  },
+  "Human Reproduction::Fertilisation, pregnancy and parturition": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "From fertilisation to birth",
+      "layout": "timeline",
+      "stages": [
+        {
+          "label": "Fertilisation",
+          "caption": "Sperm and ovum fuse"
+        },
+        {
+          "label": "Cleavage",
+          "caption": "The zygote divides repeatedly"
+        },
+        {
+          "label": "Implantation",
+          "caption": "Blastocyst attaches to uterine lining"
+        },
+        {
+          "label": "Embryonic development",
+          "caption": "Organs begin to form"
+        },
+        {
+          "label": "Foetal growth",
+          "caption": "Body systems mature"
+        },
+        {
+          "label": "Parturition",
+          "caption": "Birth occurs"
+        }
+      ],
+      "tryThis": "Put the developmental events in order."
+    }
+  },
+  "Introduction to Accounting::Meaning and objectives of accounting": null,
+  "Introduction to Accounting::Accounting terms": null,
+  "Introduction to Accounting::Accounting equation": null,
+  "Introduction to Accounting::Recording transactions": null,
+  "Journal, Ledger & Trial Balance::Debit and credit rules": null,
+  "Journal, Ledger & Trial Balance::Journal entries": null,
+  "Journal, Ledger & Trial Balance::Ledger posting": null,
+  "Journal, Ledger & Trial Balance::Trial balance": null,
+  "Theory Base of Accounting::Accounting concepts": null,
+  "Theory Base of Accounting::Accounting conventions": null,
+  "Theory Base of Accounting::Accounting standards": null,
+  "Theory Base of Accounting::Cash and accrual basis": null,
+  "Partnership Firms::Partnership deed and profit sharing": null,
+  "Partnership Firms::Admission of a partner": null,
+  "Partnership Firms::Retirement and death of a partner": null,
+  "Partnership Firms::Dissolution of a firm": null,
+  "Share Capital::Types of shares": null,
+  "Share Capital::Issue of shares": null,
+  "Share Capital::Oversubscription and pro-rata allotment": null,
+  "Share Capital::Forfeiture and reissue": null,
+  "Company Accounts & Ratios::Share capital": null,
+  "Company Accounts & Ratios::Debentures": null,
+  "Company Accounts & Ratios::Company financial statements": null,
+  "Company Accounts & Ratios::Accounting ratios": null,
+  "Nature & Purpose of Business::Economic and non-economic activities": null,
+  "Nature & Purpose of Business::Industry and commerce": null,
+  "Nature & Purpose of Business::Business objectives": null,
+  "Nature & Purpose of Business::Business risk": null,
+  "Forms of Business Organisation::Sole proprietorship": null,
+  "Forms of Business Organisation::Partnership": null,
+  "Forms of Business Organisation::Cooperative societies": null,
+  "Forms of Business Organisation::Joint-stock companies": null,
+  "Principles & Functions of Management::Nature of management": null,
+  "Principles & Functions of Management::Fayol’s principles": null,
+  "Principles & Functions of Management::Taylor’s scientific management": null,
+  "Principles & Functions of Management::Planning and organising": null,
+  "Financial Management & Marketing::Financial decisions": null,
+  "Financial Management & Marketing::Capital structure": null,
+  "Financial Management & Marketing::Working capital": null,
+  "Financial Management & Marketing::Marketing mix": null,
+  "Organising, Staffing, Directing & Controlling::Organisation structure and delegation": null,
+  "Organising, Staffing, Directing & Controlling::Recruitment and selection": null,
+  "Organising, Staffing, Directing & Controlling::Motivation and leadership": null,
+  "Organising, Staffing, Directing & Controlling::Controlling process": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Management control",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Set standards",
+          "caption": "Define expected performance"
+        },
+        {
+          "label": "Measure",
+          "caption": "Record actual performance"
+        },
+        {
+          "label": "Compare",
+          "caption": "Check results against standards"
+        },
+        {
+          "label": "Correct",
+          "caption": "Take corrective action"
+        }
+      ],
+      "tryThis": "Move through the control cycle."
+    }
+  },
+  "Micro Economics Basics::Scarcity and opportunity cost": null,
+  "Micro Economics Basics::Production possibility curve": null,
+  "Micro Economics Basics::Consumer behaviour and demand": null,
+  "Micro Economics Basics::Supply and market equilibrium": null,
+  "Microeconomics Basics::Scarcity and opportunity cost": null,
+  "Microeconomics Basics::Production possibility curve": null,
+  "Microeconomics Basics::Consumer behaviour and demand": null,
+  "Microeconomics Basics::Supply and market equilibrium": null,
+  "Statistics for Economics::Collection of data": null,
+  "Statistics for Economics::Organisation and presentation of data": null,
+  "Statistics for Economics::Measures of central tendency": {
+    "reviewStatus": "draft",
+    "scene": "formula",
+    "spec": {
+      "type": "formula",
+      "title": "Arithmetic mean",
+      "variables": [
+        {
+          "name": "sum",
+          "label": "Sum of observations",
+          "unit": "",
+          "min": 0,
+          "max": 1000,
+          "value": 120,
+          "step": 1
+        },
+        {
+          "name": "n",
+          "label": "Number of observations",
+          "unit": "",
+          "min": 1,
+          "max": 100,
+          "value": 10,
+          "step": 1
+        }
+      ],
+      "output": {
+        "label": "Mean",
+        "unit": "",
+        "expr": "sum/n"
+      },
+      "graphVar": "n",
+      "insight": "The mean is the total divided by the observation count.",
+      "tryThis": "Double the count while holding the sum fixed."
+    }
+  },
+  "Statistics for Economics::Correlation and index numbers": null,
+  "Indian Economic Development Overview::Indian economy on the eve of independence": null,
+  "Indian Economic Development Overview::Planning and economic reforms": null,
+  "Indian Economic Development Overview::Poverty and employment": null,
+  "Indian Economic Development Overview::Sustainable development": null,
+  "National Income Accounting::Final and intermediate goods": null,
+  "National Income Accounting::GDP, GNP and national income": null,
+  "National Income Accounting::Methods of measuring national income": null,
+  "National Income Accounting::Nominal and real GDP": null,
+  "Money, Banking & Income Determination::Functions of money": null,
+  "Money, Banking & Income Determination::Commercial banks and credit creation": null,
+  "Money, Banking & Income Determination::Central bank and monetary policy": null,
+  "Money, Banking & Income Determination::Aggregate demand and income equilibrium": null,
+  "Introductory Macroeconomics::National income": null,
+  "Introductory Macroeconomics::Money and banking": null,
+  "Introductory Macroeconomics::Income determination": null,
+  "Introductory Macroeconomics::Government budget and balance of payments": null,
+  "Indian Economic Development::Indian economy before independence": null,
+  "Indian Economic Development::Economic reforms since 1991": null,
+  "Indian Economic Development::Human capital and rural development": null,
+  "Indian Economic Development::Employment and sustainable development": null,
+  "Statistics & Introductory Economics::Data collection and presentation": null,
+  "Statistics & Introductory Economics::Averages and correlation": null,
+  "Statistics & Introductory Economics::Consumer demand": null,
+  "Statistics & Introductory Economics::Supply and market equilibrium": null,
+  "Macroeconomics & Indian Economy::National income": null,
+  "Macroeconomics & Indian Economy::Money and banking": null,
+  "Macroeconomics & Indian Economy::Government budget": null,
+  "Macroeconomics & Indian Economy::Economic reforms and development": null,
+  "Writing and City Life::Mesopotamian geography": null,
+  "Writing and City Life::Urbanisation and trade": null,
+  "Writing and City Life::Writing and record keeping": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Early record keeping",
+      "layout": "timeline",
+      "stages": [
+        {
+          "label": "Trade records",
+          "caption": "Goods and exchanges needed tracking"
+        },
+        {
+          "label": "Tokens and signs",
+          "caption": "Markers represented quantities"
+        },
+        {
+          "label": "Cuneiform",
+          "caption": "Wedge-shaped signs recorded information"
+        },
+        {
+          "label": "Scribes",
+          "caption": "Trained specialists maintained records"
+        }
+      ],
+      "tryThis": "Follow how record keeping developed."
+    }
+  },
+  "Writing and City Life::Social life in Mesopotamian cities": null,
+  "An Empire Across Three Continents::Roman Empire and its provinces": null,
+  "An Empire Across Three Continents::Political institutions": null,
+  "An Empire Across Three Continents::Economy and labour": null,
+  "An Empire Across Three Continents::Culture and late antiquity": null,
+  "Themes in Indian History I::Harappan civilisation": null,
+  "Themes in Indian History I::Early states and economies": null,
+  "Themes in Indian History I::Kinship, caste and class": null,
+  "Themes in Indian History I::Buddhism and early traditions": null,
+  "Themes in Indian History I-III::Harappan civilisation and early states": null,
+  "Themes in Indian History I-III::Social and religious traditions": null,
+  "Themes in Indian History I-III::Medieval travellers and kingdoms": null,
+  "Themes in Indian History I-III::Colonial rule and the national movement": null,
+  "Colonialism & Countryside::Permanent Settlement": null,
+  "Colonialism & Countryside::Zamindars and peasants": null,
+  "Colonialism & Countryside::Santhals and Paharias": null,
+  "Colonialism & Countryside::Deccan riots and colonial records": null,
+  "Constitution: Why and How?::Why a constitution is needed": null,
+  "Constitution: Why and How?::Constituent Assembly": null,
+  "Constitution: Why and How?::Guiding values": null,
+  "Constitution: Why and How?::Making and adoption of the Constitution": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Constitution-making",
+      "layout": "timeline",
+      "stages": [
+        {
+          "label": "Assembly",
+          "caption": "Constituent Assembly representatives debated"
+        },
+        {
+          "label": "Committees",
+          "caption": "Drafting committees prepared provisions"
+        },
+        {
+          "label": "Debate",
+          "caption": "Members discussed and revised proposals"
+        },
+        {
+          "label": "Adoption",
+          "caption": "The Constitution was adopted"
+        },
+        {
+          "label": "Commencement",
+          "caption": "The Constitution came into force"
+        }
+      ],
+      "tryThis": "Arrange the constitution-making stages."
+    }
+  },
+  "Rights in the Indian Constitution::Fundamental rights": null,
+  "Rights in the Indian Constitution::Right to equality and freedom": null,
+  "Rights in the Indian Constitution::Constitutional remedies": null,
+  "Rights in the Indian Constitution::Directive Principles": null,
+  "Indian Constitution at Work::Fundamental rights": null,
+  "Indian Constitution at Work::Election and representation": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Election process",
+      "layout": "flow",
+      "stages": [
+        {
+          "label": "Electoral rolls",
+          "caption": "Eligible voters are registered"
+        },
+        {
+          "label": "Nomination",
+          "caption": "Candidates file nominations"
+        },
+        {
+          "label": "Campaign",
+          "caption": "Candidates communicate platforms"
+        },
+        {
+          "label": "Polling",
+          "caption": "Voters cast their votes"
+        },
+        {
+          "label": "Counting",
+          "caption": "Votes are counted and results declared"
+        }
+      ],
+      "tryThis": "Choose a stage and explain its purpose."
+    }
+  },
+  "Indian Constitution at Work::Legislature, executive and judiciary": null,
+  "Indian Constitution at Work::Federalism and local government": null,
+  "Political Theory::Meaning of political theory": null,
+  "Political Theory::Freedom and equality": null,
+  "Political Theory::Social justice and rights": null,
+  "Political Theory::Citizenship and nationalism": null,
+  "Challenges of Nation Building::Partition and its consequences": null,
+  "Challenges of Nation Building::Integration of princely states": null,
+  "Challenges of Nation Building::Reorganisation of states": null,
+  "Challenges of Nation Building::Building national unity": null,
+  "Contemporary World Politics::Cold War and bipolarity": {
+    "reviewStatus": "draft",
+    "scene": "stages",
+    "spec": {
+      "type": "stages",
+      "title": "Cold War phases",
+      "layout": "timeline",
+      "stages": [
+        {
+          "label": "Two power centres",
+          "caption": "USA and USSR led rival blocs"
+        },
+        {
+          "label": "Alliances",
+          "caption": "NATO and Warsaw Pact shaped security"
+        },
+        {
+          "label": "Proxy conflicts",
+          "caption": "Rivalry played out in regional conflicts"
+        },
+        {
+          "label": "Détente",
+          "caption": "Periods of tension were followed by easing"
+        },
+        {
+          "label": "End",
+          "caption": "The Soviet Union dissolved in 1991"
+        }
+      ],
+      "tryThis": "Move through the broad phases of the Cold War."
+    }
+  },
+  "Contemporary World Politics::End of the bipolar world": null,
+  "Contemporary World Politics::International organisations": null,
+  "Contemporary World Politics::Globalisation and security": null,
+  "Politics in India Since Independence::Nation building": null,
+  "Politics in India Since Independence::One-party dominance": null,
+  "Politics in India Since Independence::Planned development": null,
+  "Politics in India Since Independence::Regional aspirations and democratic challenges": null,
+  "Geography as a Discipline::Meaning and scope of geography": null,
+  "Geography as a Discipline::Branches of geography": null,
+  "Geography as a Discipline::Physical and human geography": null,
+  "Geography as a Discipline::Geography and other disciplines": null,
+  "Climate and Drainage::Climate controls": null,
+  "Climate and Drainage::Indian monsoon": null,
+  "Climate and Drainage::Himalayan drainage": null,
+  "Climate and Drainage::Peninsular drainage": null,
+  "Fundamentals of Physical Geography::Earth’s origin and interior": null,
+  "Fundamentals of Physical Geography::Geomorphic processes": null,
+  "Fundamentals of Physical Geography::Atmosphere and climate": null,
+  "Fundamentals of Physical Geography::Oceans and ecosystems": null,
+  "India: Physical Environment::Location and physiography": null,
+  "India: Physical Environment::Drainage systems": null,
+  "India: Physical Environment::Climate": null,
+  "India: Physical Environment::Natural vegetation and soils": null,
+  "Human Geography::Nature and scope": null,
+  "Human Geography::Population distribution": null,
+  "Human Geography::Human development": null,
+  "Human Geography::Economic activities and settlements": null,
+  "Fundamentals of Human Geography::Nature and scope": null,
+  "Fundamentals of Human Geography::Population and human development": null,
+  "Fundamentals of Human Geography::Economic activities": null,
+  "Fundamentals of Human Geography::Transport, trade and settlements": null,
+  "India: People and Economy::Population and migration": null,
+  "India: People and Economy::Human settlements": null,
+  "India: People and Economy::Resources and agriculture": null,
+  "India: People and Economy::Industries, transport and trade": null,
+  "Introducing Sociology::Sociology and society": null,
+  "Introducing Sociology::Social groups": null,
+  "Introducing Sociology::Social institutions": null,
+  "Introducing Sociology::Culture and socialisation": null,
+  "Social Institutions::Family and kinship": null,
+  "Social Institutions::Marriage": null,
+  "Social Institutions::Religion": null,
+  "Social Institutions::Education and economic institutions": null,
+  "Indian Society & Social Change::Demographic structure": null,
+  "Indian Society & Social Change::Caste, tribe and social inequality": null,
+  "Indian Society & Social Change::Cultural and structural change": null,
+  "Indian Society & Social Change::Social movements": null,
+  "Reading & Note Making::Reading comprehension": null,
+  "Reading & Note Making::Identifying main ideas": null,
+  "Reading & Note Making::Note-making format and abbreviations": null,
+  "Reading & Note Making::Summary writing": null,
+  "Hornbill Core::The Portrait of a Lady": null,
+  "Hornbill Core::We’re Not Afraid to Die": null,
+  "Hornbill Core::Discovering Tut": null,
+  "Hornbill Core::A Photograph": null,
+  "Hornbill & Snapshots::The Portrait of a Lady": null,
+  "Hornbill & Snapshots::A Photograph": null,
+  "Hornbill & Snapshots::The Summer of the Beautiful White Horse": null,
+  "Hornbill & Snapshots::The Address": null,
+  "Hornbill, Snapshots & Writing::The Portrait of a Lady": null,
+  "Hornbill, Snapshots & Writing::The Address": null,
+  "Hornbill, Snapshots & Writing::Note making and summaries": null,
+  "Hornbill, Snapshots & Writing::Letters and article writing": null,
+  "Business Correspondence & Grammar::Business letters": null,
+  "Business Correspondence & Grammar::Enquiries, orders and complaints": null,
+  "Business Correspondence & Grammar::Tenses and subject-verb agreement": null,
+  "Business Correspondence & Grammar::Editing and sentence transformation": null,
+  "Prose, Poetry & Grammar::Prose comprehension": null,
+  "Prose, Poetry & Grammar::Poetic devices": null,
+  "Prose, Poetry & Grammar::Theme and character analysis": null,
+  "Prose, Poetry & Grammar::Grammar and sentence structure": null,
+  "Flamingo & Vistas Core::The Last Lesson": null,
+  "Flamingo & Vistas Core::Lost Spring": null,
+  "Flamingo & Vistas Core::My Mother at Sixty-six": null,
+  "Flamingo & Vistas Core::The Third Level": null,
+  "Flamingo & Vistas::The Last Lesson": null,
+  "Flamingo & Vistas::Lost Spring": null,
+  "Flamingo & Vistas::My Mother at Sixty-six": null,
+  "Flamingo & Vistas::The Third Level": null,
+  "Composition & Literature::Notice and invitation writing": null,
+  "Composition & Literature::Formal letters": null,
+  "Composition & Literature::Article and report writing": null,
+  "Composition & Literature::Literary themes and character analysis": null,
+  "Literature & Writing Skills::Prose themes and characters": null,
+  "Literature & Writing Skills::Poetry and poetic devices": null,
+  "Literature & Writing Skills::Formal letters": null,
+  "Literature & Writing Skills::Articles and reports": null,
+  "Core Literature & Composition::Prose comprehension": null,
+  "Core Literature & Composition::Poetry analysis": null,
+  "Core Literature & Composition::Letter writing": null,
+  "Core Literature & Composition::Article and speech writing": null,
+  "Flamingo, Vistas & Writing Skills::The Last Lesson": null,
+  "Flamingo, Vistas & Writing Skills::My Mother at Sixty-six": null,
+  "Flamingo, Vistas & Writing Skills::The Third Level": null,
+  "Flamingo, Vistas & Writing Skills::Notices, letters and reports": null
+}
