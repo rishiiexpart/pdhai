@@ -198,7 +198,7 @@ describe("SmartLearn board mode", () => {
 
   it("does not let embedded SmartLearn cancel parent-page narration", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
-    expect(classroom).toContain('if(!document.body.classList.contains("embedded") && "speechSynthesis" in window) PadhAIMimiVoice?.stop();');
+    expect(classroom).toContain('if(!document.body.classList.contains("embedded")) window.PadhAIMimiVoice?.stop();');
   });
 
   it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
