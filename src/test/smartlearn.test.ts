@@ -183,9 +183,22 @@ describe("SmartLearn board mode", () => {
     expect(html).toContain("$('#stDoubtAnswer').textContent = 'Mimi: ' + ans;");
   });
 
+  it("loads one shared Mimi voice controller for chat and SmartLearn without model downloads", () => {
+    const voice = readFileSync("public/mimi-voice.js", "utf8");
+    const classroom = readFileSync("public/mimi-classroom.html", "utf8");
+    expect(html).toContain('<script src="/mimi-voice.js"></script>');
+    expect(classroom).toContain('<script src="/mimi-voice.js"></script>');
+    expect(html).toContain("window.PadhAIMimiVoice.speak(text");
+    expect(classroom).toContain("window.PadhAIMimiVoice.speak(text");
+    expect(voice).toContain("const EMOTION");
+    expect(voice).toContain("function chooseVoice(lang)");
+    expect(voice).not.toContain("indexedDB");
+    expect(voice).not.toContain("localStorage");
+  });
+
   it("does not let embedded SmartLearn cancel parent-page narration", () => {
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
-    expect(classroom).toContain('if(!document.body.classList.contains("embedded") && "speechSynthesis" in window) speechSynthesis.cancel();');
+    expect(classroom).toContain('if(!document.body.classList.contains("embedded") && "speechSynthesis" in window) PadhAIMimiVoice?.stop();');
   });
 
   it("restarts Mimi speech from a direct voice-button or play-button interaction", () => {
