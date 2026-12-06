@@ -88,6 +88,18 @@ describe("Chapter test builder", () => {
     expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.textContent).toContain("Generate extra practice");
   });
 
+  it("shows the selected exam's official paper archive with a clear import-status note", () => {
+    const app = boot();
+    app.S.view = "chaptertest";
+    app.render();
+
+    const archive = document.querySelector("#main .test-result");
+    expect(archive?.textContent).toContain("Official question-paper archives");
+    expect(archive?.textContent).toContain("not yet imported into PadhAI");
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("#main a")];
+    expect(links.some(link => link.href.includes("jeemain.nta.nic.in"))).toBe(true);
+  });
+
   it("opens the customizer directly instead of listing preset chapter tests", () => {
     const app = boot();
     app.S.view = "tests";
