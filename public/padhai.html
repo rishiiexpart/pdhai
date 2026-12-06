@@ -492,13 +492,13 @@
     .app-nav button:nth-child(3) span{font-weight:800}
     .app-nav button:nth-child(3)[aria-current="page"]{background:linear-gradient(145deg,#E4F2FF,#D9F1F2);box-shadow:inset 0 0 0 1px #BBDFF2}
     .fab{display:inline-flex;align-items:center;gap:8px;overflow:visible;isolation:isolate;padding:12px 17px;border:1px solid rgba(255,255,255,.65);background:linear-gradient(120deg,#237FE0,#4D9DF4 55%,#37B8C5);box-shadow:0 8px 24px rgba(35,127,224,.3);color:#fff}
-    .fab:before{content:"";position:absolute;z-index:-1;inset:-6px;border-radius:999px;padding:2px;background:conic-gradient(from 0deg,rgba(64,188,255,0),#71D7FF,#FFFFFF,#74F0D0,rgba(64,188,255,0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mimiOrbit 3.8s linear infinite;pointer-events:none}
-    .fab:after{content:"";position:absolute;z-index:-2;inset:-13px;border-radius:999px;background:radial-gradient(ellipse,rgba(64,165,255,.25),transparent 68%);filter:blur(5px);animation:mimiGlow 2.4s ease-in-out infinite alternate;pointer-events:none}
-    .fab-spark{font-size:1.05rem;text-shadow:0 0 10px rgba(255,255,255,.95);animation:mimiSpark 1.8s ease-in-out infinite}
-    @keyframes mimiOrbit{to{transform:rotate(360deg)}}
-    @keyframes mimiGlow{to{opacity:.45;transform:scale(1.12)}}
-    @keyframes mimiSpark{50%{transform:scale(1.2);filter:brightness(1.35)}}
-    @media(prefers-reduced-motion:reduce){.fab:before,.fab:after,.fab-spark{animation:none!important}}
+    /* One electron-like highlight travels along the fixed pill edge. */
+    @property --mimi-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+    .fab:before{content:"";position:absolute;z-index:2;inset:-5px;border-radius:999px;padding:2px;background:conic-gradient(from var(--mimi-angle),transparent 0deg 326deg,rgba(92,213,255,.12) 333deg,#FFFFFF 343deg,#54D8FF 350deg,rgba(84,216,255,.12) 357deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mimiEdgeTravel 2.8s linear infinite;pointer-events:none}
+    .fab:after{content:"";position:absolute;z-index:-2;inset:-12px;border-radius:999px;background:radial-gradient(ellipse,rgba(64,165,255,.22),transparent 68%);filter:blur(5px);pointer-events:none}
+    .fab-spark{font-size:1.05rem;text-shadow:0 0 10px rgba(255,255,255,.95)}
+    @keyframes mimiEdgeTravel{to{--mimi-angle:360deg}}
+    @media(prefers-reduced-motion:reduce){.fab:before{animation:none!important}}
     @media(max-width:380px){.home-dashboard .top-content-feature{min-height:188px;padding:15px}.home-dashboard .top-content-feature:after{right:17px;top:44px;width:56px;height:56px}.home-dashboard .top-content-feature .top-content-feature-detail{max-width:78%}}
   </style>
 </head>
