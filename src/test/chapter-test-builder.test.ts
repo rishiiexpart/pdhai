@@ -82,6 +82,39 @@ describe("Chapter test builder", () => {
     expect(document.querySelector("#main")?.textContent).toContain("matching questions available");
   });
 
+  it("opens the customizer directly instead of listing preset chapter tests", () => {
+    const app = boot();
+    app.S.view = "tests";
+    app.render();
+
+    expect(app.S.view).toBe("chaptertest");
+    expect(app.S.sub).toBeNull();
+    expect(app.S.ch).toBeNull();
+    expect(document.querySelector("#main")?.textContent).toContain("Customise your test");
+    expect(document.querySelector("#main")?.textContent).not.toContain("Laws of Motion Test");
+    expect(document.querySelector("#main")?.textContent).not.toContain("Rotational Motion Test");
+    expect(document.querySelector("#main")?.textContent).toContain("Select chapters");
+  });
+
+  it("shows a resume action before the customizer when an unfinished test exists", () => {
+    const app = boot();
+    app.S.activeTest = {
+      selected: [{ sub: "Physics", ch: "Laws of Motion" }],
+      questions: [{ q: "Saved question", opts: ["A", "B"], ans: 0, exp: "Explanation" }],
+      answers: {}, remainingSeconds: 120, completed: false
+    };
+    app.S.view = "tests";
+    app.render();
+
+    expect(document.querySelector("#main")?.textContent).toContain("Resume your previous test");
+    const resume = [...document.querySelectorAll<HTMLButtonElement>("#main button")]
+      .find(button => button.textContent === "Resume test");
+    expect(resume).toBeTruthy();
+    resume?.click();
+    expect(app.S.view).toBe("testSession");
+    expect(document.querySelector("#main")?.textContent).toContain("Saved question");
+  });
+
   it("filters difficulty and exam instead of using unrelated fallback questions", () => {
     const app = boot();
     app.S.sub = { name: "Physics" };
