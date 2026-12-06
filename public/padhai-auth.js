@@ -157,7 +157,8 @@ function updateAccountButton() {
     const controls = header.querySelector(".controls");
     if (controls) controls.prepend(button);
   }
-  button.textContent = session?.user ? "My Account" : "Login";
+  const label = session?.user ? "My Account" : "Login";
+  if (button.textContent !== label) button.textContent = label;
 }
 function signOutPrompt() {
   const email = session?.user?.email || "Student";
