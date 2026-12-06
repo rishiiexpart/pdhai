@@ -208,6 +208,21 @@ describe("SmartLearn board mode", () => {
     expect(html).toContain("!speechSynthesis.speaking && ST.slides[ST.i] && ST.sents.length");
   });
 
+
+  it("cancels an in-flight classroom iframe when switching to Visual or leaving SmartLearn", () => {
+    expect(html).toContain("SL.frame = frame;");
+    expect(html).toContain("if (SL.frame !== frame || ST.mode !== 'smartlearn' || !frame.isConnected)");
+    expect(html).toContain("if (ST.mode === 'visual') { slOff();");
+    expect(html).toContain("stStop();\n      slOff();\n      stCloseDoubt(true);");
+  });
+
+  it("clears stale iframe state and its timeout when SmartLearn loading fails", () => {
+    expect(html).toContain("SL.promise = null;");
+    expect(html).toContain("clearTimeout(timeoutId);");
+    expect(html).toContain("if (SL.frame === frame && !SL.ready) slOff();");
+    expect(html).toContain("frame.onerror = () => { if (SL.frame === frame) slOff(); finish(false); };");
+  });
+
   it("never injects a bare <script> tag that would break the page tests", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });
