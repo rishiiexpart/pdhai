@@ -1563,9 +1563,11 @@
       catch (_) { slOff(); }
     }
     function slOff() {
-      SL.ready = false; SL.state = 'failed'; $('#stSlide')?.classList.remove('sl-on');
-      if (SL.frame) { SL.frame.remove(); SL.frame = null; }
-      SL.src = '';
+      const frame = SL.frame;
+      SL.frame = null; SL.ready = false; SL.state = 'failed'; SL.src = ''; SL.promise = null;
+      $('#stSlide')?.classList.remove('sl-on');
+      if (frame) frame.remove();
+      $('#slHost')?.replaceChildren();
     }
     function slCall(action, ...args) {
       if (action === 'point') slSend('point', { index: args[0], text: args[1] });
@@ -1587,29 +1589,51 @@
       if (!canvasAvailable) { slOff(); return false; }
       const requestedKey = S.ch + '::' + ST.topic;
       const entry = await topicSceneEntry();
+      if (ST.mode !== 'smartlearn') return false;
       if (requestedKey !== S.ch + '::' + ST.topic) return slLoad();
       const src = entry?.scene ? '/scenes/host.html' : '/mimi-classroom.html';
       if (SL.ready && SL.src === src) { await slSync(); return true; }
       if (SL.state === 'loading' && SL.promise) await SL.promise;
+      if (ST.mode !== 'smartlearn') return false;
       if (SL.ready && SL.src === src) { await slSync(); return true; }
       if (requestedKey !== S.ch + '::' + ST.topic) return slLoad();
       if (SL.frame) slOff();
       SL.state = 'loading';
-      SL.promise = new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.title = entry?.scene ? 'PadhAI interactive topic explorer' : 'Mimi animated classroom';
-        frame.setAttribute('loading', 'eager'); frame.setAttribute('allow', 'autoplay');
-        frame.src = src;
-        frame.style.cssText = 'display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#DDF0EB';
-        frame.onload = () => {
-          SL.frame = frame; SL.src = src; SL.ready = true; SL.state = 'ready';
-          $('#stSlide').classList.add('sl-on'); slSync(); resolve(true);
-        };
-        frame.onerror = () => { slOff(); resolve(false); };
-        $('#slHost').replaceChildren(frame);
-        setTimeout(() => { if (!SL.ready && SL.state === 'loading') { slOff(); resolve(false); } }, 12000);
-      });
-      return SL.promise;
+      let finishLoad;
+      const loadPromise = new Promise(resolve => { finishLoad = resolve; });
+      SL.promise = loadPromise;
+      let settled = false;
+      let timeoutId = 0;
+      const finish = ok => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        if (SL.promise === loadPromise) SL.promise = null;
+        finishLoad(ok);
+      };
+      const frame = document.createElement('iframe');
+      SL.frame = frame;
+      frame.title = entry?.scene ? 'PadhAI interactive topic explorer' : 'Mimi animated classroom';
+      frame.setAttribute('loading', 'eager'); frame.setAttribute('allow', 'autoplay');
+      frame.style.cssText = 'display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#DDF0EB';
+      frame.onload = () => {
+        if (SL.frame !== frame || ST.mode !== 'smartlearn' || !frame.isConnected) {
+          if (SL.frame === frame) slOff();
+          finish(false); return;
+        }
+        SL.src = src; SL.ready = true; SL.state = 'ready';
+        $('#stSlide').classList.add('sl-on');
+        finish(true);
+        slSync();
+      };
+      frame.onerror = () => { if (SL.frame === frame) slOff(); finish(false); };
+      $('#slHost').replaceChildren(frame);
+      frame.src = src;
+      timeoutId = window.setTimeout(() => {
+        if (SL.frame === frame && !SL.ready) slOff();
+        finish(false);
+      }, 12000);
+      return loadPromise;
     }
     function slBoard(_lines, _visual = 'auto') {
       if (ST.mode !== 'smartlearn') return;
@@ -1736,6 +1760,7 @@
       slQuizToken++;
       ST.controller?.abort(); ST.requestId++; ST.busy = false;
       stStop();
+      slOff();
       stCloseDoubt(true);
       $('#stage').hidden = true;
       try { screen.orientation?.unlock?.(); } catch (_) {}
@@ -2589,7 +2614,7 @@
       lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
       $('#stBody').classList.toggle('visual', ST.visual);
       lsSet('padhai-board-mode-v2', ST.mode); stModeLabel();
-      if (ST.mode === 'visual') { $('#stSlide').classList.remove('sl-on'); try { window.MimiClassroom?.pause?.(); } catch (_) {} return; }
+      if (ST.mode === 'visual') { slOff(); $('#stSlide').classList.remove('sl-on'); try { window.MimiClassroom?.pause?.(); } catch (_) {} return; }
       if (SL.state === 'ready') { $('#stSlide').classList.add('sl-on'); slSync(); } else if (ST.slides.length) slLoad();
     };
     $('#stDoubt').onsubmit = async e => {
