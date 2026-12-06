@@ -1915,7 +1915,7 @@
         };
         addVideoLink('Best matching lectures', 'Search across trusted educators for this exact chapter.', queryBase, 'TOP MATCH');
         addVideoLink('Manzil Batch · Physics Wallah', 'JEE-focused Manzil lessons and chapter sessions.', ['Physics Wallah Manzil Batch', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'POPULAR SERIES');
-        if (/physics/i.test(subjectLabel) || S.exam === 'jee') {
+        if (/physics/i.test(subjectLabel)) {
           addVideoLink('Eduniti', 'Physics revision, PYQs and problem-solving sessions.', ['Eduniti', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
           addVideoLink('Physics Galaxy', 'Concept lessons and advanced problem-solving.', ['Physics Galaxy', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
         }
