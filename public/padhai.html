@@ -1192,6 +1192,18 @@
       { tag: 'Board PYQ', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
     ];
 
+    function studentAuthToken() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || !key.startsWith('sb-') || !key.endsWith('-auth-token')) continue;
+          const session = JSON.parse(localStorage.getItem(key) || 'null');
+          if (typeof session?.access_token === 'string') return session.access_token;
+        }
+      } catch (_) {}
+      return null;
+    }
+
     function saveProg() {
       if (!S.profile) return;
       const all = lsGet(EXAM_PROGRESS_KEY, {});
@@ -1887,7 +1899,18 @@
                 } else {
                   ob.classList.add('bad');
                 }
-                if (answered === qs.length) { S.prog.tests++; S.prog.testHistory.push({ exam: examScope(S.profile), subject: S.sub.name, chapter: S.ch, score, total: qs.length, at: new Date().toISOString() }); }
+                if (answered === qs.length) {
+                  S.prog.tests++;
+                  const attemptedAt = new Date().toISOString();
+                  const attempt = { exam: examScope(S.profile), subject: S.sub.name, chapter: S.ch, score, total: qs.length, at: attemptedAt };
+                  S.prog.testHistory.push(attempt);
+                  const token = studentAuthToken();
+                  if (token) fetch('/api/student/test-attempt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                    body: JSON.stringify({ examScope: attempt.exam, subject: attempt.subject, chapter: attempt.chapter, score: attempt.score, total: attempt.total, attemptedAt })
+                  }).catch(() => {});
+                }
                 saveProg();
                 const ex = el('div', 'row-sub');
                 ex.style.marginTop = '8px';
