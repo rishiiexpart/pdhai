@@ -21,13 +21,13 @@ describe("PadhAI student authentication", () => {
     expect(html.match(/<script>/g)).toHaveLength(1);
   });
 
-  it("keeps public learning available while protecting personal progress, Notes, Tests and Rishi DPP", () => {
+  it("keeps public learning available while protecting personal progress, Notes and Rishi DPP", () => {
     const auth = read("public/padhai-auth.js");
     const dpp = read("src/components/dpp/DppApp.tsx");
     expect(auth).toContain('const gatedNav = label === "Notes"');
     expect(auth).toContain('notesCard.textContent?.includes("Chapter Notes")');
     expect(auth).not.toContain('label === "Tests"');
-    expect(auth).toContain('target.closest(".prog-card, .rishi-feature, .material-card")');
+    expect(auth).toContain('target.closest(".prog-card, .rishi-feature")');
     expect(dpp).toContain("if (!signedIn)");
     expect(dpp).toContain("Sign in to use Rishi DPP");
   });
