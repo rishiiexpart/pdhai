@@ -1288,11 +1288,30 @@
         : [{ label: 'CBSE official previous-year papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }]
     };
 
+    function getCachedTestPracticeQuestions() {
+      const cached = lsGet('padhai-test-practice-bank-v1', []);
+      if (!Array.isArray(cached)) return [];
+      return cached.filter(q => q && typeof q.q === 'string' && Array.isArray(q.opts) && q.opts.length === 4);
+    }
+
+    function saveGeneratedTestPracticeQuestions(questions) {
+      const current = getCachedTestPracticeQuestions();
+      const seen = new Set(current.map(q => String(q.q).toLowerCase().replace(/\\s+/g, ' ').trim()));
+      const additions = questions.filter(q => {
+        const key = String(q.q).toLowerCase().replace(/\\s+/g, ' ').trim();
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+      lsSet('padhai-test-practice-bank-v1', current.concat(additions).slice(-2000));
+    }
+
     function getAvailableTestQuestions(selectedChapters, difficulty, sourceType) {
       const selected = new Set(selectedChapters.map(x => x.sub.toLowerCase() + '::' + x.ch.toLowerCase()));
-      return PYQ_BANK.filter(q =>
+      return PYQ_BANK.concat(getCachedTestPracticeQuestions()).filter(q =>
         q.exam === S.exam &&
         (!q.board || S.exam !== 'board' || q.board === S.board) &&
+        (q.classLevel == null || String(q.classLevel) === String(S.cls)) &&
+        (q.stream == null || q.stream === S.stream) &&
         selected.has(q.sub.toLowerCase() + '::' + q.ch.toLowerCase()) &&
         (difficulty === 'mixed' || q.difficulty === difficulty) &&
         (!sourceType || (q.sourceType || 'practice') === sourceType)
@@ -2434,6 +2453,7 @@
             let questions = getAvailableTestQuestions(selected, difficulty.value);
             if (questions.length < requested) {
               const extra = await generateTestPracticeQuestions(selected, requested - questions.length, difficulty.value);
+                  saveGeneratedTestPracticeQuestions(extra);
               questions = questions.concat(extra);
             }
             if (order.value === 'random') questions = questions.slice().sort(() => Math.random() - 0.5);
