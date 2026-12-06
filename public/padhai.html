@@ -324,6 +324,14 @@
     .hd-left { display:flex; gap:6px; align-items:center; }
     .streak { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:var(--accent); }
     .fab { touch-action:none; user-select:none; background:linear-gradient(135deg,var(--accent),var(--cyan)); box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 45%,transparent); }
+    .manual-progress-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 16px}
+    .manual-progress-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+    .manual-progress-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:42px;text-align:left;background:transparent;color:var(--fg)}
+    .manual-topic-symbol{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface2));font-size:1.15rem}
+    .manual-progress-name{flex:1;min-width:0;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+    .manual-progress-tick{flex:0 0 auto;min-width:38px;min-height:38px;padding:5px 9px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--muted);font-size:1.05rem;font-weight:800}
+    .manual-progress-tick.is-done{border-color:#159768;background:#E5F7EF;color:#087A4D}
+    .chapter-manual-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);font-size:.85rem;font-weight:650}
     .prog-card { width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:12px 0; display:flex; flex-direction:column; gap:8px; }
     .prog-top { display:flex; justify-content:space-between; gap:8px; font-size:.86rem; font-weight:600; }
     .prog-top span:last-child { color:var(--accent); white-space:nowrap; }
@@ -1660,7 +1668,6 @@
          newly selected topic is being prepared. */
       if (slActive()) slSend('render', { title: topic, lines: [], visual: 'concept' });
       lsSet(lastStudyKey(), { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub.name, ch: S.ch, topic });
-      markTopicProgress(topic, false);
       bumpStreak();
       $('#stage').hidden = false; $('#stDoubt').hidden = true;
       $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
@@ -1670,7 +1677,7 @@
       try {
         const full = await loadTopicLesson(lessonContext(topic), personal, ST.controller.signal);
         if (requestId !== ST.requestId) return;
-        ST.slides = parseSlides(full); ST.busy = false; markTopicProgress(topic, true); stShow();
+        ST.slides = parseSlides(full); ST.busy = false; stShow();
       } catch (e) {
         if (requestId !== ST.requestId || e.name === 'AbortError') return;
         ST.busy = false; stControls(); $('#stRetry').hidden = false;
@@ -1709,9 +1716,40 @@
     }
 
     function chapterProgressKey(ch, subject = S.sub?.name || '') { return subject + '::' + ch; }
+    function topicProgressKey(topic, chapter = S.ch || '', subject = S.sub?.name || '') { return [subject, chapter, topic].join('::'); }
     function allChapters() { return activeExamSubjects().flatMap(sb => sb.chapters.map(ch => chapterProgressKey(ch, sb.name))); }
+    function allTopicKeys() { return activeExamSubjects().flatMap(sb => sb.chapters.flatMap(ch => (TOPICS[ch] || []).map(topic => topicProgressKey(topic, ch, sb.name)))); }
+    function isChapterDone(ch, subject = S.sub?.name || '') { return S.prog.doneCh.includes(chapterProgressKey(ch, subject)); }
+    function isTopicDone(topic, chapter = S.ch || '', subject = S.sub?.name || '') { return S.prog.lessonsCompleted.includes(topicProgressKey(topic, chapter, subject)); }
+    function toggleChapterDone(ch, subject = S.sub?.name || '') {
+      const key = chapterProgressKey(ch, subject);
+      S.prog.doneCh = isChapterDone(ch, subject) ? S.prog.doneCh.filter(x => x !== key) : [...S.prog.doneCh, key];
+      saveProg(); render();
+    }
+    function toggleTopicDone(topic, chapter = S.ch || '', subject = S.sub?.name || '') {
+      const key = topicProgressKey(topic, chapter, subject);
+      S.prog.lessonsCompleted = isTopicDone(topic, chapter, subject) ? S.prog.lessonsCompleted.filter(x => x !== key) : [...S.prog.lessonsCompleted, key];
+      saveProg(); render();
+    }
+    function topicSymbol(topic) {
+      const t = topic.toLowerCase();
+      if (/raoult|mole|solution|colligative|van.?t hoff|stoichiometr|chemical|reaction|electrochem|organic|inorganic/.test(t)) return '⚗️';
+      if (/atom|nucleus|electron|proton|neutron|quantum|molecule|bond|orbital/.test(t)) return '⚛️';
+      if (/force|motion|velocity|acceleration|rotation|gravitation|work|energy|wave|optics|current|magnetic|electric/.test(t)) return '🧲';
+      if (/cell|gene|dna|evolution|plant|animal|human|tissue|organ|biology|photosynthesis/.test(t)) return '🧬';
+      if (/history|revolution|empire|civilization|war|culture/.test(t)) return '🏛️';
+      if (/politic|constitution|democracy|government|rights|federal/.test(t)) return '⚖️';
+      if (/geography|climate|earth|river|soil|resource|map/.test(t)) return '🌍';
+      if (/account|journal|ledger|balance|cash|depreciation|partnership/.test(t)) return '📒';
+      if (/business|management|marketing|trade|commerce/.test(t)) return '💼';
+      if (/econom|demand|supply|market|money|inflation|national income/.test(t)) return '📈';
+      if (/psych|mind|behaviour|memory|learning/.test(t)) return '🧠';
+      if (/math|algebra|calculus|integral|derivative|probability|geometry|vector|matrix/.test(t)) return '📐';
+      if (/english|poem|prose|literature|grammar/.test(t)) return '📖';
+      return '🔎';
+    }
     function subjectStats() {
-      return activeExamSubjects().map(sb => ({ name: sb.name, total: sb.chapters.length, done: sb.chapters.filter(ch => S.prog.doneCh.includes(chapterProgressKey(ch, sb.name))).length }));
+      return activeExamSubjects().map(sb => ({ name: sb.name, total: sb.chapters.length, done: sb.chapters.filter(ch => isChapterDone(ch, sb.name)).length }));
     }
     function closeAnalysis() { $('#anSheet').hidden = true; $('#anBack').hidden = true; }
     function openAnalysis() {
@@ -1798,13 +1836,17 @@
         rishiImg.className = 'rishi-original-avatar'; rishiArt.appendChild(rishiImg); rishiCard.append(rishiCopy, rishiArt);
         rishiCard.onclick = () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; };
         featureGrid.append(mimiCard, rishiCard); main.appendChild(featureGrid);
-        const tot = allChapters().length, pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
+        const chapterTotal = allChapters().length, topicTotal = allTopicKeys().length;
+        const completedChapters = S.prog.doneCh.length, completedTopics = S.prog.lessonsCompleted.length;
+        const totalProgressItems = chapterTotal + topicTotal;
+        const completedProgressItems = completedChapters + completedTopics;
+        const pct = totalProgressItems ? Math.min(100, Math.round(completedProgressItems / totalProgressItems * 100)) : 0;
         const progressSection = el('section', 'home-progress-section');
         const progressHead = el('div', 'home-progress-head'), progressTitle = el('div');
         progressTitle.append(el('span', 'home-progress-kicker', 'YOUR LEARNING'), el('strong', null, 'Progress'));
         progressHead.append(progressTitle, el('strong', 'home-progress-value', pct + '%'));
         const pc = el('button', 'prog-card home-progress-card'); pc.type = 'button';
-        pc.innerHTML = `<div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests · ${S.prog.dppOpened} DPP opens</div><span class="home-progress-link">📊 View detailed analysis →</span>`;
+        pc.innerHTML = `<div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${completedChapters}/${chapterTotal} chapters · ${completedTopics}/${topicTotal} topics manually marked complete</div><span class="home-progress-link">✏️ Update your progress →</span>`;
         pc.onclick = openAnalysis; progressSection.append(progressHead, pc); main.appendChild(progressSection);
         const last = lsGet(lastStudyKey(), null);
         main.appendChild(el('p', 'sec-t home-section-title', 'Up Next'));
@@ -2062,26 +2104,45 @@
       } else if (S.view === 'chapters') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, 'Chapter chuno'));
-        tiles(S.sub.chapters.map(ch => ({ t: ch, d: S.prog.doneCh.includes(chapterProgressKey(ch)) ? '✓ Studied' : '', fn: () => {
-          S.ch = ch;
-          S.topic = null;
-          S.view = 'chapter';
-          const chapterKey = chapterProgressKey(ch);
-          if (!S.prog.doneCh.includes(chapterKey)) { S.prog.doneCh.push(chapterKey); saveProg(); }
-          render();
-        } })));
+        const chapterList = el('div', 'manual-progress-list');
+        S.sub.chapters.forEach((ch, index) => {
+          const item = el('div', 'manual-progress-item');
+          const open = el('button', 'manual-progress-open'); open.type = 'button';
+          open.append(el('span', 'manual-topic-symbol', '📚'), el('span', 'manual-progress-name', (index + 1) + '. ' + ch), el('span', 'topic-arrow', '→'));
+          open.onclick = () => { S.ch = ch; S.topic = null; S.view = 'chapter'; render(); };
+          const tick = el('button', 'manual-progress-tick' + (isChapterDone(ch) ? ' is-done' : ''));
+          tick.type = 'button'; tick.setAttribute('aria-label', (isChapterDone(ch) ? 'Unmark ' : 'Mark complete ') + ch);
+          tick.setAttribute('aria-pressed', String(isChapterDone(ch))); tick.textContent = isChapterDone(ch) ? '✓' : '○';
+          tick.onclick = () => toggleChapterDone(ch);
+          item.append(open, tick); chapterList.appendChild(item);
+        });
+        main.appendChild(chapterList);
       } else if (S.view === 'chapter') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
         main.appendChild(el('h1', null, S.ch));
 
-        main.appendChild(el('p', 'lead', 'Topics'));
+        const chapterDone = el('div', 'chapter-manual-status');
+        chapterDone.append(el('span', null, 'Chapter completion'), el('button', 'manual-progress-tick' + (isChapterDone(S.ch) ? ' is-done' : '')));
+        const chapterTick = chapterDone.querySelector('button');
+        chapterTick.type = 'button'; chapterTick.textContent = isChapterDone(S.ch) ? '✓ Completed' : '○ Mark chapter complete';
+        chapterTick.setAttribute('aria-pressed', String(isChapterDone(S.ch)));
+        chapterTick.onclick = () => toggleChapterDone(S.ch);
+        main.appendChild(chapterDone);
+        main.appendChild(el('p', 'lead', 'Topics · Tick each topic when you finish it'));
+        const topicList = el('div', 'manual-progress-list');
         (TOPICS[S.ch] || []).forEach((topic, index) => {
-          const row = el('button', 'row'); row.type = 'button';
-          const title = el('span', 'row-title', `${index + 1}. ${topic}`);
-          row.append(title, el('span', 'topic-arrow', '→'));
-          row.onclick = () => teachTopic(topic);
-          main.appendChild(row);
+          const row = el('div', 'manual-progress-item');
+          const open = el('button', 'manual-progress-open'); open.type = 'button';
+          open.append(el('span', 'manual-topic-symbol', topicSymbol(topic)), el('span', 'manual-progress-name', `${index + 1}. ${topic}`), el('span', 'topic-arrow', '→'));
+          open.onclick = () => teachTopic(topic);
+          const tick = el('button', 'manual-progress-tick' + (isTopicDone(topic) ? ' is-done' : ''));
+          tick.type = 'button'; tick.textContent = isTopicDone(topic) ? '✓' : '○';
+          tick.setAttribute('aria-label', (isTopicDone(topic) ? 'Unmark ' : 'Mark complete ') + topic);
+          tick.setAttribute('aria-pressed', String(isTopicDone(topic)));
+          tick.onclick = () => toggleTopicDone(topic);
+          row.append(open, tick); topicList.appendChild(row);
         });
+        main.appendChild(topicList);
 
         const materials = el('section', 'study-materials');
         const materialsHead = el('div', 'study-materials-head');
