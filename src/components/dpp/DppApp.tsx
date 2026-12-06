@@ -39,7 +39,6 @@ export function DppApp() {
   }, []);
 
   useEffect(() => {
-    if (!signedIn) return;
     try {
       const t = localStorage.getItem("dpp-theme");
       if (t === "light" || t === "dark") setTheme(t);
@@ -51,7 +50,7 @@ export function DppApp() {
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
-  }, [signedIn]);
+  }, []);
 
   const refreshList = async () => {
     setSavedLoading(true);
@@ -141,19 +140,6 @@ export function DppApp() {
   };
 
   const isDarkNow = theme === "dark" || (theme === "system" && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-  if (!authReady) return <div className="dpp-root"><div className="wrap"><p role="status">Checking your PadhAI account…</p></div></div>;
-  if (!signedIn) return (
-    <div className="dpp-root"><div className="wrap">
-      <div className="bar"><a className="link" href="/"><ArrowLeft size={14} aria-hidden="true" /> PadhAI</a></div>
-      <div className="rishi-avatar-row mt-5 mb-3 rounded-2xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
-        <div className="rishi-avatar-frame rishi-avatar-home"><CharacterAvatar character="rishi" className="h-full w-full rounded-full object-cover object-center" /></div>
-        <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Your DPP specialist</p><h1 className="m-0 text-2xl font-bold text-slate-900 dark:text-slate-100">Sign in to use Rishi DPP</h1><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Your DPP workspace is linked to your personal account.</p></div>
-      </div>
-      <a className="btn block text-center" href="/padhai.html?auth=login&amp;returnTo=%2Fcreate-dpp">Login or create account</a>
-      <p className="hint">Your existing guest learning pages remain available without login.</p>
-    </div></div>
-  );
 
   return (
     <div className="dpp-root" data-theme={theme === "system" ? undefined : theme}>
