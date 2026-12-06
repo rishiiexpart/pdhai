@@ -1271,20 +1271,72 @@
   ]
 };
 
+    // Legacy examples are practice samples, not verified official PYQs.
+    // Only source-checked records with sourceType="verified-pyq" may carry a PYQ label.
     const PYQ_BANK = [
-      { tag: 'JEE Main · 2024', exam: 'jee', difficulty: 'moderate', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
-      { tag: 'CBSE / ASSEB PYQ', exam: 'board', difficulty: 'easy', sub: 'Physics', ch: 'Current Electricity', q: 'SI unit of electrical resistivity is:', opts: ['Ohm (Ω)', 'Ohm-metre (Ω·m)', 'Siemens (S)', 'Volt (V)'], ans: 1, exp: 'ρ = R·A/L, so unit is Ω·m.' },
-      { tag: 'NEET PYQ', exam: 'neet', difficulty: 'easy', sub: 'Biology', ch: 'Cell: The Unit of Life', q: 'Which organelle is called the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP via oxidative phosphorylation.' },
-      { tag: 'Board PYQ', exam: 'board', difficulty: 'easy', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
+      { tag: 'PadhAI Practice Sample', sourceType: 'practice', exam: 'jee', difficulty: 'moderate', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
+      { tag: 'PadhAI Practice Sample', sourceType: 'practice', exam: 'board', difficulty: 'easy', sub: 'Physics', ch: 'Current Electricity', q: 'SI unit of electrical resistivity is:', opts: ['Ohm (Ω)', 'Ohm-metre (Ω·m)', 'Siemens (S)', 'Volt (V)'], ans: 1, exp: 'ρ = R·A/L, so unit is Ω·m.' },
+      { tag: 'PadhAI Practice Sample', sourceType: 'practice', exam: 'neet', difficulty: 'easy', sub: 'Biology', ch: 'Cell: The Unit of Life', q: 'Which organelle is called the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP via oxidative phosphorylation.' },
+      { tag: 'PadhAI Practice Sample', sourceType: 'practice', exam: 'board', difficulty: 'easy', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
     ];
 
-    function getAvailableTestQuestions(selectedChapters, difficulty) {
+    const PYQ_SOURCE_ARCHIVES = {
+      jee: [{ label: 'NTA JEE Main official archive', url: 'https://jeemain.nta.nic.in/' }],
+      neet: [{ label: 'NTA NEET official archive', url: 'https://neet.nta.nic.in/documents/' }],
+      board: S.board === 'asseb'
+        ? [{ label: 'ASSEB official downloads', url: 'https://site.sebaonline.org/downloads/' }, { label: 'AHSEC official portal', url: 'https://ahsec.assam.gov.in/' }]
+        : [{ label: 'CBSE official previous-year papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }]
+    };
+
+    function getAvailableTestQuestions(selectedChapters, difficulty, sourceType) {
       const selected = new Set(selectedChapters.map(x => x.sub.toLowerCase() + '::' + x.ch.toLowerCase()));
       return PYQ_BANK.filter(q =>
         q.exam === S.exam &&
+        (!q.board || S.exam !== 'board' || q.board === S.board) &&
         selected.has(q.sub.toLowerCase() + '::' + q.ch.toLowerCase()) &&
-        (difficulty === 'mixed' || q.difficulty === difficulty)
+        (difficulty === 'mixed' || q.difficulty === difficulty) &&
+        (!sourceType || (q.sourceType || 'practice') === sourceType)
       );
+    }
+
+    function parseGeneratedTestQuestions(raw, selectedChapters, count, difficulty) {
+      const clean = String(raw || '').replace(/```(?:json)?|```/gi, '').trim();
+      const a = clean.indexOf('['), z = clean.lastIndexOf(']');
+      if (a < 0 || z <= a) throw new Error('Practice questions could not be read. Please try again.');
+      const parsed = JSON.parse(clean.slice(a, z + 1));
+      if (!Array.isArray(parsed)) throw new Error('Practice question format was invalid.');
+      const allowed = new Map(selectedChapters.map(x => [x.sub.toLowerCase() + '::' + x.ch.toLowerCase(), x]));
+      const result = [];
+      parsed.forEach((item, index) => {
+        const fallback = selectedChapters[index % selectedChapters.length];
+        const sub = String(item.subject || fallback.sub);
+        const ch = String(item.chapter || fallback.ch);
+        if (!allowed.has(sub.toLowerCase() + '::' + ch.toLowerCase()) ||
+            typeof item.question !== 'string' || !item.question.trim() ||
+            !Array.isArray(item.options) || item.options.length !== 4 ||
+            !item.options.every(x => typeof x === 'string' && x.trim()) ||
+            !Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex > 3 ||
+            typeof item.explanation !== 'string' || !item.explanation.trim()) return;
+        result.push({
+          tag: 'AI Practice · not a PYQ', sourceType: 'ai-practice', exam: S.exam, board: S.board || null,
+          difficulty: ['easy','moderate','tough'].includes(item.difficulty) ? item.difficulty : (difficulty === 'mixed' ? 'moderate' : difficulty),
+          sub, ch, q: item.question.trim(), opts: item.options.map(x => x.trim()),
+          ans: item.correctIndex, exp: item.explanation.trim()
+        });
+      });
+      if (result.length < count) throw new Error('Only ' + result.length + ' valid practice questions were generated. Please retry or start a shorter test.');
+      return result.slice(0, count);
+    }
+
+    async function generateTestPracticeQuestions(selectedChapters, count, difficulty) {
+      const context = {
+        exam: S.exam === 'board' ? (S.board || 'board') : S.exam,
+        classLevel: S.cls || null, stream: S.stream || null, language: S.lang || 'hinglish',
+        chapters: selectedChapters
+      };
+      const prompt = 'Create exactly ' + count + ' original, accurate multiple-choice practice questions for the following exam and selected chapters. These are NOT previous-year questions; never claim they appeared in any real exam. Match the current syllabus and exam style. Use distinct concepts, plausible distractors, and a concise worked explanation. Return ONLY a JSON array. Each item must have these fields: {"subject":"exact selected subject","chapter":"exact selected chapter","question":"self-contained question","options":["A","B","C","D"],"correctIndex":0,"explanation":"verified explanation","difficulty":"easy|moderate|tough"}. Every chapter and subject must exactly match a selected pair. Exactly four options and exactly one correct answer. Do not invent PYQ years, shifts, or source citations. Context: ' + JSON.stringify(context) + '. Requested difficulty: ' + difficulty + '.';
+      const raw = await askMimi([{ role: 'user', content: prompt }], () => {}, null, null, 'chat');
+      return parseGeneratedTestQuestions(raw, selectedChapters, count, difficulty);
     }
 
     function studentAuthToken() {
@@ -2316,7 +2368,7 @@
         settings.appendChild(el('label', null, 'Test settings'));
         const grid = el('div', 'test-settings-grid');
         const countWrap = el('div'); countWrap.appendChild(el('label', null, 'Number of questions'));
-        const countInput = document.createElement('input'); countInput.type = 'number'; countInput.min = '1'; countInput.max = '500'; countInput.step = '1'; countInput.value = '1';
+        const countInput = document.createElement('input'); countInput.type = 'number'; countInput.min = '1'; countInput.max = '100'; countInput.step = '1'; countInput.value = '10';
         countWrap.appendChild(countInput);
         const difficultyWrap = el('div'); difficultyWrap.appendChild(el('label', null, 'Difficulty'));
         const difficulty = document.createElement('select');
@@ -2334,22 +2386,30 @@
         grid.append(countWrap, difficultyWrap, timerWrap, noTimerWrap, orderWrap);
         settings.appendChild(grid); builder.appendChild(settings);
         const availability = el('div', 'test-result');
-        const start = el('button', 'test-primary', 'Start test'); start.type = 'button';
+        const start = el('button', 'test-primary', 'Generate practice & start'); start.type = 'button';
+        const archiveBox = el('div', 'test-muted');
+        (PYQ_SOURCE_ARCHIVES[S.exam] || []).forEach(source => {
+          const link = el('a', null, source.label); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          link.style.cssText = 'display:inline-block;margin:4px 10px 0 0;color:var(--accent);text-decoration:underline';
+          archiveBox.appendChild(link);
+        });
         const refreshAvailability = () => {
           const selected = mode.value === 'direct' && S.sub && S.ch
             ? [{ sub: S.sub.name, ch: S.ch }]
             : [...chapterList.querySelectorAll('input:checked')].map(input => {
                 const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
               });
-          const available = getAvailableTestQuestions(selected, difficulty.value);
+          const verified = getAvailableTestQuestions(selected, difficulty.value, 'verified-pyq');
+          const practice = getAvailableTestQuestions(selected, difficulty.value).filter(q => q.sourceType !== 'verified-pyq');
           const requested = Number(countInput.value);
           availability.textContent = selected.length
-            ? available.length + ' matching questions available for ' + selected.length + ' selected chapter(s).'
+            ? verified.length + ' verified PYQs + ' + practice.length + ' saved practice samples. If the bank is short, Mimi can create extra practice questions (clearly labelled, not PYQs).'
             : 'Select at least one chapter.';
-          const invalid = !selected.length || !Number.isInteger(requested) || requested < 1 || requested > available.length ||
+          const invalid = !selected.length || !Number.isInteger(requested) || requested < 1 ||
             (!noTimer.checked && (!Number.isInteger(Number(timerInput.value)) || Number(timerInput.value) < 1 || Number(timerInput.value) > 180));
           start.disabled = invalid;
-          if (selected.length && requested > available.length) availability.textContent += ' You requested ' + requested + '; please reduce the count or choose chapters with more available questions.';
+          start.textContent = requested > verified.length + practice.length ? 'Generate extra practice & start' : 'Start test';
+          if (selected.length && verified.length + practice.length < requested) availability.textContent += ' Requested: ' + requested + '.';
         };
         mode.addEventListener('change', () => {
           chapterList.querySelectorAll('input').forEach(input => {
@@ -2360,24 +2420,50 @@
           refreshAvailability();
         });
         [chapterList, countInput, difficulty, timerInput, noTimer].forEach(node => node.addEventListener('change', refreshAvailability));
-        start.onclick = () => {
+        start.onclick = async () => {
           const selected = mode.value === 'direct' && S.sub && S.ch
             ? [{ sub: S.sub.name, ch: S.ch }]
             : [...chapterList.querySelectorAll('input:checked')].map(input => {
                 const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
               });
-          let questions = getAvailableTestQuestions(selected, difficulty.value);
-          if (order.value === 'random') questions = questions.slice().sort(() => Math.random() - 0.5);
-          questions = questions.slice(0, Number(countInput.value));
-          S.activeTest = {
-            questions, selected, answers: {}, remainingSeconds: noTimer.checked ? null : Number(timerInput.value) * 60,
-            durationMinutes: noTimer.checked ? null : Number(timerInput.value), mode: mode.value,
-            difficulty: difficulty.value, exam: examScope(S.profile), completed: false, result: null
-          };
-          lsSet('padhai-active-test-v1', S.activeTest);
-          S.view = 'testSession'; render();
+          const requested = Number(countInput.value);
+          if (!selected.length || !Number.isInteger(requested) || requested < 1) return;
+          start.disabled = true; start.textContent = 'Preparing your test…';
+          availability.textContent = 'Checking saved questions and preparing extra practice if needed…';
+          try {
+            let questions = getAvailableTestQuestions(selected, difficulty.value);
+            if (questions.length < requested) {
+              const extra = await generateTestPracticeQuestions(selected, requested - questions.length, difficulty.value);
+              questions = questions.concat(extra);
+            }
+            if (order.value === 'random') questions = questions.slice().sort(() => Math.random() - 0.5);
+            questions = questions.slice(0, requested);
+            S.activeTest = {
+              questions, selected, answers: {}, remainingSeconds: noTimer.checked ? null : Number(timerInput.value) * 60,
+              durationMinutes: noTimer.checked ? null : Number(timerInput.value), mode: mode.value,
+              difficulty: difficulty.value, exam: examScope(S.profile), completed: false, result: null
+            };
+            lsSet('padhai-active-test-v1', S.activeTest);
+            S.view = 'testSession'; render();
+          } catch (error) {
+            const saved = getAvailableTestQuestions(selected, difficulty.value);
+            if (saved.length) {
+              availability.textContent = 'Extra practice is temporarily unavailable. You can still start with ' + saved.length + ' saved question(s), or retry later.';
+              start.disabled = false; start.textContent = 'Start with saved questions';
+              start.onclick = () => {
+                S.activeTest = { questions: saved.slice(0, requested), selected, answers: {},
+                  remainingSeconds: noTimer.checked ? null : Number(timerInput.value) * 60,
+                  durationMinutes: noTimer.checked ? null : Number(timerInput.value), mode: mode.value,
+                  difficulty: difficulty.value, exam: examScope(S.profile), completed: false, result: null };
+                lsSet('padhai-active-test-v1', S.activeTest); S.view = 'testSession'; render();
+              };
+            } else {
+              availability.textContent = (error?.message || 'Practice generation is temporarily unavailable.') + ' Open the official paper archive below, or retry.';
+              start.disabled = false; start.textContent = 'Retry practice generation';
+            }
+          }
         };
-        builder.append(availability, start);
+        builder.append(availability, archiveBox, start);
         main.appendChild(builder);
         refreshAvailability();
       } else if (S.view === 'testSession') {
