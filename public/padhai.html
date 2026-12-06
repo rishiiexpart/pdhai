@@ -1950,37 +1950,41 @@
         const curatedChannels = [];
         if (S.exam === 'jee') {
           curatedChannels.push(
-            { name: 'JEE Wallah', detail: 'JEE Main/Advanced · Physics, Chemistry & Mathematics', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
-            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision & problem solving', url: 'https://www.youtube.com/@edunitimg/playlists' },
-            { name: 'Physics Galaxy', detail: 'Physics concepts · JEE problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld/playlists' }
+            { name: 'JEE Wallah', detail: 'JEE Main & Advanced · full Physics, Chemistry and Mathematics playlists', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
+            { name: 'Mohit Tyagi · Competishun', detail: 'In-depth JEE concepts and Advanced-level teaching', url: 'https://www.youtube.com/@MohitTyagi/playlists' },
+            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision and problem solving', url: 'https://www.youtube.com/@edunitimg/playlists' },
+            { name: 'Physics Galaxy', detail: 'JEE Physics concepts and advanced problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld/playlists' }
           );
         } else if (S.exam === 'neet') {
           curatedChannels.push(
-            { name: 'Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany & Zoology', url: 'https://www.youtube.com/@PW-NEETWallah/playlists' },
-            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics & Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
+            { name: 'PW NEET · Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany and Zoology', url: 'https://www.youtube.com/@PW-NEETWallah/playlists' },
+            { name: 'Dr. Anand Mani', detail: 'NEET Biology · NCERT line-by-line, concepts and PYQs', url: 'https://www.youtube.com/@dr.anandmani/playlists' },
+            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics and Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
         } else if (S.stream === 'Arts') {
           curatedChannels.push(
-            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures, NCERT & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
+            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures and NCERT explanations', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
           if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Adda247 Humanities Class 12', detail: 'History, Political Science, Geography, Economics, Sociology & Psychology', url: 'https://www.youtube.com/@humanitiesadda247/playlists' }
+            { name: 'Adda247 Humanities', detail: 'History, Political Science, Geography, Economics and other Humanities subjects', url: 'https://www.youtube.com/@humanitiesadda247/playlists' }
           );
           if (S.board === 'asseb') curatedChannels.unshift(
             { name: 'PW Assam Arts', detail: 'Assam HS Arts · regional board-focused classes', url: 'https://www.youtube.com/@AssamArtsPW/playlists' }
           );
         } else if (S.stream === 'Commerce') {
           curatedChannels.push(
-            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics & Applied Maths', url: 'https://www.youtube.com/@commercewallahpw/playlists' },
-            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies & Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial/playlists' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · complete subject courses', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
+            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics and Applied Maths', url: 'https://www.youtube.com/@commercewallahpw/playlists' },
+            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies and Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial/playlists' },
+            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · subject-wise school courses', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
         } else {
           curatedChannels.push(
-            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
+            { name: 'Physics Wallah', detail: 'Board Science · Physics, Chemistry, Mathematics and Biology', url: 'https://www.youtube.com/@PhysicsWallah/playlists' },
+            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures and revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' },
+            { name: 'LearnoHub', detail: 'Class 11–12 · chapter-wise Physics, Chemistry, Biology and Mathematics', url: 'https://www.youtube.com/@LearnoHubClass1112/playlists' }
           );
           if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Maths, Biology & English', url: 'https://www.youtube.com/@class12byunacademy/playlists' }
+            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Mathematics, Biology and English', url: 'https://www.youtube.com/@class12byunacademy/playlists' }
           );
           if (S.board === 'asseb') curatedChannels.unshift(
             { name: 'PW Assam Science', detail: 'Assam HS Science · regional board-focused classes', url: 'https://www.youtube.com/@PWAssam-Science/playlists' }
