@@ -222,6 +222,20 @@
     .stat-n { font-family:var(--display); font-weight:700; font-size:1.4rem; color:var(--accent); }
     .stat-l { font-size:.78rem; color:var(--muted); }
     .q-box { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .test-builder{display:grid;gap:14px}
+    .test-setting{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .test-setting label{display:block;font-weight:700;margin-bottom:7px}
+    .test-setting select,.test-setting input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+    .test-chapter-list{display:grid;grid-template-columns:1fr;gap:8px;max-height:300px;overflow:auto}
+    .test-chapter-choice{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:.88rem}
+    .test-chapter-choice input{width:18px;min-height:18px;flex:none;margin:2px 0 0}
+    .test-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .test-primary{width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;padding:13px;min-height:48px}
+    .test-muted{color:var(--muted);font-size:.84rem}
+    .test-option.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+    .test-clock{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--accent)}
+    .test-result{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2)}
+    @media(max-width:420px){.test-settings-grid{grid-template-columns:1fr}}
     .opt-btn { display:block; width:100%; text-align:left; margin-top:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface2); }
     .opt-btn.ok { border-color:var(--good); background:color-mix(in srgb,var(--good) 18%,var(--surface)); }
     .opt-btn.bad { border-color:var(--bad); background:color-mix(in srgb,var(--bad) 18%,var(--surface)); }
@@ -735,7 +749,7 @@
       cls: storedProfile?.cls || null, stream: storedProfile?.stream || null,
       sub: null, ch: null, topic: null, lang: 'english', theme: 'light',
       topContentSubject: null, topContentChapter: null, topContentCategory: 'lecture', manzilYear: null,
-      prog: loadExamProgress(storedProfile)
+      prog: loadExamProgress(storedProfile), testTimer: null, activeTest: null
     };
     try { const th = localStorage.getItem('padhai-theme'); if (th === 'light' || th === 'dark') S.theme = th; } catch (_) {}
     function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }
@@ -1258,11 +1272,20 @@
 };
 
     const PYQ_BANK = [
-      { tag: 'JEE Main · 2024', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
-      { tag: 'CBSE / ASSEB PYQ', sub: 'Physics', ch: 'Current Electricity', q: 'SI unit of electrical resistivity is:', opts: ['Ohm (Ω)', 'Ohm-metre (Ω·m)', 'Siemens (S)', 'Volt (V)'], ans: 1, exp: 'ρ = R·A/L, so unit is Ω·m.' },
-      { tag: 'NEET PYQ', sub: 'Biology', ch: 'Cell: The Unit of Life', q: 'Which organelle is called the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP via oxidative phosphorylation.' },
-      { tag: 'Board PYQ', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
+      { tag: 'JEE Main · 2024', exam: 'jee', difficulty: 'moderate', sub: 'Physics', ch: 'Laws of Motion', q: 'Three blocks of 5 kg, 3 kg and 2 kg are pulled on a smooth surface by 80 N on the 2 kg block. Tension between 5 kg and 3 kg is:', opts: ['40 N', '64 N', '80 N', '24 N'], ans: 0, exp: 'Total mass = 10 kg, a = 80/10 = 8 m/s². T1 pulls 5 kg block: T1 = 5 × 8 = 40 N.' },
+      { tag: 'CBSE / ASSEB PYQ', exam: 'board', difficulty: 'easy', sub: 'Physics', ch: 'Current Electricity', q: 'SI unit of electrical resistivity is:', opts: ['Ohm (Ω)', 'Ohm-metre (Ω·m)', 'Siemens (S)', 'Volt (V)'], ans: 1, exp: 'ρ = R·A/L, so unit is Ω·m.' },
+      { tag: 'NEET PYQ', exam: 'neet', difficulty: 'easy', sub: 'Biology', ch: 'Cell: The Unit of Life', q: 'Which organelle is called the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP via oxidative phosphorylation.' },
+      { tag: 'Board PYQ', exam: 'board', difficulty: 'easy', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
     ];
+
+    function getAvailableTestQuestions(selectedChapters, difficulty) {
+      const selected = new Set(selectedChapters.map(x => x.sub.toLowerCase() + '::' + x.ch.toLowerCase()));
+      return PYQ_BANK.filter(q =>
+        q.exam === S.exam &&
+        selected.has(q.sub.toLowerCase() + '::' + q.ch.toLowerCase()) &&
+        (difficulty === 'mixed' || q.difficulty === difficulty)
+      );
+    }
 
     function studentAuthToken() {
       try {
@@ -1350,6 +1373,7 @@
 
     function goBack() {
       if (S.view === 'profileBoard' || S.view === 'profileClass' || S.view === 'profileStream') S.view = S.view === 'profileBoard' ? 'profile' : S.view === 'profileClass' ? 'profileBoard' : 'profileClass';
+      else if (S.view === 'testSession') { S.activeTest = null; S.view = 'chaptertest'; }
       else if (S.view === 'chaptertest') S.view = 'tests';
       else if (S.view === 'chapter') S.view = 'chapters';
       else if (S.view === 'chapters') S.view = 'subjects';
@@ -1828,6 +1852,7 @@
     }
 
     function render() {
+      if (S.testTimer) { clearInterval(S.testTimer); S.testTimer = null; }
       applyTheme();
       renderHeader();
       main.classList.remove('home-dashboard');
@@ -2247,55 +2272,173 @@
         main.appendChild(materials);
       } else if (S.view === 'chaptertest') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
-        main.appendChild(el('h1', null, S.ch + ' — Test'));
-          const qs = getChapterQuestions(S.ch, S.sub.name);
-          let score = 0, answered = 0;
-          const resEl = el('div', 'q-box');
-          resEl.innerHTML = `<strong>${S.ch} — Chapter Test</strong><div class="row-sub">Click any option to see the instant answer and score.</div>`;
-          main.appendChild(resEl);
+        main.appendChild(el('h1', null, 'Customise your test'));
+        main.appendChild(el('p', 'lead', 'Choose a direct chapter test or combine selected chapters into one partial test.'));
+        const builder = el('div', 'test-builder');
+        const modeBox = el('section', 'test-setting');
+        modeBox.appendChild(el('label', null, 'Test mode'));
+        const mode = document.createElement('select');
+        mode.innerHTML = '<option value="direct">Direct chapter test</option><option value="partial">Custom / partial test</option>';
+        modeBox.appendChild(mode);
+        builder.appendChild(modeBox);
 
-          qs.forEach(item => {
-            const qb = el('div', 'q-box');
-            qb.innerHTML = `<div style="font-weight:600">${item.q}</div>`;
-            let locked = false;
-            item.opts.forEach((op, idx) => {
-              const ob = el('button', 'opt-btn', `${String.fromCharCode(65 + idx)}. ${op}`);
-              ob.type = 'button';
-              ob.onclick = () => {
-                if (locked) return;
-                locked = true;
-                answered++;
-                S.prog.totalQ++;
-                if (idx === item.ans) {
-                  score++;
-                  S.prog.correct++;
-                  ob.classList.add('ok');
-                } else {
-                  ob.classList.add('bad');
-                }
-                if (answered === qs.length) {
-                  S.prog.tests++;
-                  const attemptedAt = new Date().toISOString();
-                  const attempt = { exam: examScope(S.profile), subject: S.sub.name, chapter: S.ch, score, total: qs.length, at: attemptedAt };
-                  S.prog.testHistory.push(attempt);
-                  const token = studentAuthToken();
-                  if (token) fetch('/api/student/test-attempt', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-                    body: JSON.stringify({ examScope: attempt.exam, subject: attempt.subject, chapter: attempt.chapter, score: attempt.score, total: attempt.total, attemptedAt })
-                  }).catch(() => {});
-                }
-                saveProg();
-                const ex = el('div', 'row-sub');
-                ex.style.marginTop = '8px';
-                ex.textContent = `Explanation: ${item.exp}`;
-                qb.appendChild(ex);
-                resEl.innerHTML = `<strong>Score: ${score} / ${qs.length}</strong><div class="row-sub">Progress has been saved automatically.</div>`;
-              };
-              qb.appendChild(ob);
-            });
-            main.appendChild(qb);
+        const chapterBox = el('section', 'test-setting');
+        chapterBox.appendChild(el('label', null, 'Select chapters'));
+        chapterBox.appendChild(el('p', 'test-muted', 'Partial test mein sirf selected chapters ke questions include honge.'));
+        const chapterList = el('div', 'test-chapter-list');
+        const allChapters = activeExamSubjects().flatMap(subject => subject.chapters.map(ch => ({ sub: subject.name, ch })));
+        allChapters.forEach(item => {
+          const label = el('label', 'test-chapter-choice');
+          const check = document.createElement('input');
+          check.type = 'checkbox'; check.value = item.sub + '::' + item.ch;
+          check.checked = item.sub === S.sub.name && item.ch === S.ch;
+          check.disabled = mode.value === 'direct' && !(item.sub === S.sub.name && item.ch === S.ch);
+          const textNode = el('span', null, item.sub + ' · ' + item.ch);
+          label.append(check, textNode); chapterList.appendChild(label);
+        });
+        chapterBox.appendChild(chapterList);
+        builder.appendChild(chapterBox);
+
+        const settings = el('section', 'test-setting');
+        settings.appendChild(el('label', null, 'Test settings'));
+        const grid = el('div', 'test-settings-grid');
+        const countWrap = el('div'); countWrap.appendChild(el('label', null, 'Number of questions'));
+        const countInput = document.createElement('input'); countInput.type = 'number'; countInput.min = '1'; countInput.max = '500'; countInput.step = '1'; countInput.value = '5';
+        countWrap.appendChild(countInput);
+        const difficultyWrap = el('div'); difficultyWrap.appendChild(el('label', null, 'Difficulty'));
+        const difficulty = document.createElement('select');
+        difficulty.innerHTML = '<option value="mixed">Mixed (all available)</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="tough">Tough</option>';
+        difficultyWrap.appendChild(difficulty);
+        const timerWrap = el('div'); timerWrap.appendChild(el('label', null, 'Timer'));
+        const timerInput = document.createElement('input'); timerInput.type = 'number'; timerInput.min = '1'; timerInput.max = '180'; timerInput.value = '30'; timerInput.placeholder = 'Minutes';
+        timerWrap.appendChild(timerInput);
+        const noTimerWrap = el('label', 'test-chapter-choice');
+        const noTimer = document.createElement('input'); noTimer.type = 'checkbox'; noTimer.checked = false;
+        noTimerWrap.append(noTimer, el('span', null, 'No timer'));
+        const orderWrap = el('div'); orderWrap.appendChild(el('label', null, 'Question order'));
+        const order = document.createElement('select'); order.innerHTML = '<option value="random">Random</option><option value="sequential">Sequential</option>';
+        orderWrap.appendChild(order);
+        grid.append(countWrap, difficultyWrap, timerWrap, noTimerWrap, orderWrap);
+        settings.appendChild(grid); builder.appendChild(settings);
+        const availability = el('div', 'test-result');
+        const start = el('button', 'test-primary', 'Start test'); start.type = 'button';
+        const refreshAvailability = () => {
+          const selected = mode.value === 'direct'
+            ? [{ sub: S.sub.name, ch: S.ch }]
+            : [...chapterList.querySelectorAll('input:checked')].map(input => {
+                const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
+              });
+          const available = getAvailableTestQuestions(selected, difficulty.value);
+          const requested = Number(countInput.value);
+          availability.textContent = selected.length
+            ? available.length + ' matching questions available for ' + selected.length + ' selected chapter(s).'
+            : 'Select at least one chapter.';
+          const invalid = !selected.length || !Number.isInteger(requested) || requested < 1 || requested > available.length ||
+            (!noTimer.checked && (!Number.isInteger(Number(timerInput.value)) || Number(timerInput.value) < 1 || Number(timerInput.value) > 180));
+          start.disabled = invalid;
+          if (selected.length && requested > available.length) availability.textContent += ' You requested ' + requested + '; please reduce the count or choose chapters with more available questions.';
+        };
+        mode.addEventListener('change', () => {
+          chapterList.querySelectorAll('input').forEach(input => {
+            const isCurrent = input.value === S.sub.name + '::' + S.ch;
+            input.disabled = mode.value === 'direct' && !isCurrent;
+            input.checked = mode.value === 'direct' ? isCurrent : input.checked;
           });
+          refreshAvailability();
+        });
+        [chapterList, countInput, difficulty, timerInput, noTimer].forEach(node => node.addEventListener('change', refreshAvailability));
+        start.onclick = () => {
+          const selected = mode.value === 'direct'
+            ? [{ sub: S.sub.name, ch: S.ch }]
+            : [...chapterList.querySelectorAll('input:checked')].map(input => {
+                const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
+              });
+          let questions = getAvailableTestQuestions(selected, difficulty.value);
+          if (order.value === 'random') questions = questions.slice().sort(() => Math.random() - 0.5);
+          questions = questions.slice(0, Number(countInput.value));
+          S.activeTest = {
+            questions, selected, answers: {}, remainingSeconds: noTimer.checked ? null : Number(timerInput.value) * 60,
+            durationMinutes: noTimer.checked ? null : Number(timerInput.value), mode: mode.value,
+            difficulty: difficulty.value, completed: false, result: null
+          };
+          S.view = 'testSession'; render();
+        };
+        builder.append(availability, start);
+        main.appendChild(builder);
+        refreshAvailability();
+      } else if (S.view === 'testSession') {
+        const test = S.activeTest;
+        if (!test) { S.view = 'chaptertest'; render(); return; }
+        const chapterNames = test.selected.map(x => x.ch).join(', ');
+        main.appendChild(el('p', 'eyebrow', test.mode === 'direct' ? 'Direct chapter test' : 'Custom partial test'));
+        main.appendChild(el('h1', null, test.mode === 'direct' ? test.selected[0].ch + ' — Test' : 'Your selected-chapter test'));
+        main.appendChild(el('p', 'lead', test.selected.map(x => x.sub + ' · ' + x.ch).join('  |  ')));
+        const status = el('div', 'test-result');
+        const timerLabel = el('div', 'test-clock', test.remainingSeconds == null ? 'Timer off' : '30:00');
+        const answeredLabel = el('div', 'test-muted', Object.keys(test.answers).length + ' / ' + test.questions.length + ' answered');
+        status.append(timerLabel, answeredLabel); main.appendChild(status);
+        const finish = () => {
+          if (test.completed) return;
+          test.completed = true;
+          if (S.testTimer) { clearInterval(S.testTimer); S.testTimer = null; }
+          const attempted = Object.keys(test.answers).length;
+          const score = test.questions.reduce((sum, q, i) => sum + (test.answers[i] === q.ans ? 1 : 0), 0);
+          test.result = { score, attempted, total: test.questions.length };
+          S.prog.tests++; S.prog.totalQ += attempted; S.prog.correct += score;
+          const subjectNames = [...new Set(test.selected.map(x => x.sub))];
+          const attempt = {
+            exam: examScope(S.profile), subject: subjectNames.join(', ').slice(0, 100),
+            chapter: (test.mode === 'direct' ? test.selected[0].ch : 'Partial test (' + test.selected.length + ' chapters)').slice(0, 180),
+            score, total: attempted, at: new Date().toISOString()
+          };
+          S.prog.testHistory.push(attempt); saveProg();
+          const token = studentAuthToken();
+          if (token) fetch('/api/student/test-attempt', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ examScope: attempt.exam, subject: attempt.subject, chapter: attempt.chapter, score: attempt.score, total: attempt.total, attemptedAt: attempt.at })
+          }).catch(() => {});
+          render();
+        };
+        if (test.completed) {
+          const result = el('div', 'test-result');
+          result.append(el('h2', null, 'Test completed'), el('p', null, 'Score: ' + test.result.score + ' / ' + test.result.total),
+            el('p', 'test-muted', 'Attempted: ' + test.result.attempted + ' · Accuracy: ' + (test.result.attempted ? Math.round(test.result.score / test.result.attempted * 100) : 0) + '%'));
+          main.appendChild(result);
+          test.questions.forEach((q, i) => {
+            const card = el('div', 'q-box');
+            card.append(el('strong', null, (i + 1) + '. ' + q.q));
+            card.append(el('p', 'test-muted', 'Your answer: ' + (test.answers[i] == null ? 'Not answered' : q.opts[test.answers[i]]) + ' · Correct answer: ' + q.opts[q.ans]));
+            card.append(el('p', 'test-muted', 'Explanation: ' + q.exp));
+            main.appendChild(card);
+          });
+          const again = el('button', 'test-primary', 'Create another test'); again.type = 'button';
+          again.onclick = () => { S.activeTest = null; S.view = 'chaptertest'; render(); };
+          main.appendChild(again);
+        } else {
+          test.questions.forEach((q, i) => {
+            const card = el('div', 'q-box');
+            card.append(el('div', 'badge', q.tag + ' · ' + q.difficulty));
+            card.append(el('div', null, (i + 1) + '. ' + q.q));
+            q.opts.forEach((option, idx) => {
+              const button = el('button', 'opt-btn' + (test.answers[i] === idx ? ' selected' : ''), String.fromCharCode(65 + idx) + '. ' + option);
+              button.type = 'button'; button.setAttribute('aria-pressed', String(test.answers[i] === idx));
+              button.onclick = () => { test.answers[i] = idx; render(); };
+              card.appendChild(button);
+            });
+            main.appendChild(card);
+          });
+          const submit = el('button', 'test-primary', 'Submit test'); submit.type = 'button'; submit.onclick = finish; main.appendChild(submit);
+          if (test.remainingSeconds != null) {
+            const updateClock = () => {
+              const m = Math.floor(test.remainingSeconds / 60), s = test.remainingSeconds % 60;
+              timerLabel.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+              if (test.remainingSeconds <= 0) { finish(); return; }
+              test.remainingSeconds--;
+            };
+            updateClock();
+            S.testTimer = setInterval(updateClock, 1000);
+          }
+        }
       } else if (S.view === 'tests') {
         main.appendChild(el('p', 'eyebrow', 'Practice & Assessment'));
         main.appendChild(el('h1', null, 'Chapter-wise Tests'));
