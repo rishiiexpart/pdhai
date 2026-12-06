@@ -2643,18 +2643,42 @@
     // ---- Mimi AI teacher ----
     const mimiHistory = [];
     async function askMimi(messages, onText, file, signal, mode) {
-      const res = await fetch('/api/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ messages, lang: S.lang, mode: mode || 'chat', chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
-      });
-      if (!res.ok || !res.body) {
-        const t = await res.text().catch(() => '');
-        if (res.status === 402) throw new Error(t || 'OpenRouter free quota is unavailable right now. No paid model was used.');
-        if (res.status === 429) throw new Error('Too many questions at once. Try again in a minute.');
-        throw new Error(t || 'Mimi cannot respond right now. Please try again.');
+      let res;
+      try {
+        res = await fetch('/api/ask', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
+          body: JSON.stringify({ messages, lang: S.lang, mode: mode || 'chat', chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
+        });
+      } catch (error) {
+        if (error && error.name === 'AbortError') throw error;
+        throw new Error('Mimi ka AI server abhi connect nahi ho pa raha. Network ya server deployment check karke dobara try karo.');
       }
+
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      const isHtml = contentType.includes('text/html');
+      if (!res.ok || !res.body || isHtml) {
+        const t = await res.text().catch(() => '');
+        if (res.status === 402) throw new Error(t.slice(0, 500) || 'OpenRouter free quota is unavailable right now. No paid model was used.');
+        if (res.status === 429) throw new Error(t.slice(0, 500) || 'Too many questions at once. Try again in a minute.');
+        if (isHtml || /^\\s*<!doctype html|^\\s*<html[\\s>]/i.test(t)) {
+          throw new Error('Mimi API route se AI response ke badle website HTML aa raha hai. Preview/deployment mein /api/ask backend route check karo.');
+        }
+        throw new Error(t.slice(0, 500) || `Mimi server error (HTTP ${res.status}). Please try again.`);
+      }
+
       const reader = res.body.getReader(); const dec = new TextDecoder(); let full = '';
-      while (true) { const { done, value } = await reader.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); }
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          full += dec.decode(value, { stream: true });
+          onText(full);
+        }
+        full += dec.decode();
+      } catch (error) {
+        if (error && error.name === 'AbortError') throw error;
+        throw new Error('Mimi ka response stream beech mein ruk gaya. Dobara try karo.');
+      }
       if (!full.trim()) throw new Error('Mimi sent an empty reply. Please try again.');
       return full;
     }
