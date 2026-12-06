@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type App = {
@@ -5,10 +6,7 @@ type App = {
   render: () => void;
 };
 
-const html = await (async () => {
-  const { readFileSync } = await import("node:fs");
-  return readFileSync("public/padhai.html", "utf8");
-})();
+const html = readFileSync("public/padhai.html", "utf8");
 
 function boot(): App {
   const body = html.split("<body>")[1]?.split("<script>")[0];
