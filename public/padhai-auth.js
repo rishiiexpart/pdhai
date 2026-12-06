@@ -208,22 +208,29 @@ async function init() {
   if (header) new MutationObserver(updateAccountButton).observe(header, { childList: true, subtree: true });
   updateAccountButton();
 
-  const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
-  if (!configResponse.ok) { status("Guest mode is ready. Sign-in is temporarily unavailable."); window.PadhAIAuth = { open: openModal, sync: async () => {}, getUser: () => null }; return; }
-  const config = await configResponse.json();
-  const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
-  supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  const current = await supabase.auth.getSession();
-  session = current.data.session;
-  restoreAccountLocalData();
-  supabase.auth.onAuthStateChange((_event, nextSession) => {
-    session = nextSession;
-    if (nextSession) restoreAccountLocalData();
-    updateAccountButton();
-    if (nextSession) void syncCloudData();
-  });
-  updateAccountButton();
-  if (session) await syncCloudData();
+  try {
+    const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
+    const contentType = (configResponse.headers.get("content-type") || "").toLowerCase();
+    if (!configResponse.ok || !contentType.includes("application/json")) {
+      throw new Error("Auth config unavailable");
+    }
+    const config = await configResponse.json();
+    if (!config.url || !config.publishableKey) throw new Error("Incomplete config");
+    const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
+    supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const current = await supabase.auth.getSession();
+    session = current.data.session;
+    restoreAccountLocalData();
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      session = nextSession;
+      restoreAccountLocalData();
+      updateAccountButton();
+    });
+  } catch {
+    status("Guest mode is ready. Sign-in is temporarily unavailable.");
+    window.PadhAIAuth = { open: openModal, sync: async () => {}, getUser: () => null };
+    return;
+  }
 
   const params = new URL(location.href).searchParams;
   if (params.get("auth") === "login") openModal(params.get("returnTo") || "");
