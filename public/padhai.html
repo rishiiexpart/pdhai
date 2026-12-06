@@ -749,7 +749,7 @@
       cls: storedProfile?.cls || null, stream: storedProfile?.stream || null,
       sub: null, ch: null, topic: null, lang: 'english', theme: 'light',
       topContentSubject: null, topContentChapter: null, topContentCategory: 'lecture', manzilYear: null,
-      prog: loadExamProgress(storedProfile), testTimer: null, activeTest: null
+      prog: loadExamProgress(storedProfile), testTimer: null, activeTest: lsGet('padhai-active-test-v1', null)
     };
     try { const th = localStorage.getItem('padhai-theme'); if (th === 'light' || th === 'dark') S.theme = th; } catch (_) {}
     function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }
@@ -1348,7 +1348,7 @@
 
     function goBack() {
       if (S.view === 'profileBoard' || S.view === 'profileClass' || S.view === 'profileStream') S.view = S.view === 'profileBoard' ? 'profile' : S.view === 'profileClass' ? 'profileBoard' : 'profileClass';
-      else if (S.view === 'testSession') { S.activeTest = null; S.view = 'chaptertest'; }
+      else if (S.view === 'testSession') { S.view = 'chaptertest'; }
       else if (S.view === 'chaptertest') S.view = 'tests';
       else if (S.view === 'chapter') S.view = 'chapters';
       else if (S.view === 'chapters') S.view = 'subjects';
@@ -2247,13 +2247,22 @@
         main.appendChild(materials);
       } else if (S.view === 'chaptertest') {
         main.appendChild(el('p', 'eyebrow', S.sub.name));
+        if (S.activeTest && !S.activeTest.completed) {
+          const resumeCard = el('section', 'test-result');
+          resumeCard.append(el('h2', null, 'Resume your previous test'), el('p', 'test-muted', S.activeTest.selected.map(x => x.sub + ' · ' + x.ch).join('  |  ') + ' · ' + S.activeTest.questions.length + ' questions'));
+          const resumeButton = el('button', 'test-primary', 'Resume test'); resumeButton.type = 'button';
+          resumeButton.onclick = () => { S.view = 'testSession'; render(); };
+          resumeCard.appendChild(resumeButton);
+          main.appendChild(resumeCard);
+        }
         main.appendChild(el('h1', null, 'Customise your test'));
-        main.appendChild(el('p', 'lead', 'Choose a direct chapter test or combine selected chapters into one partial test.'));
+        main.appendChild(el('p', 'lead', 'Choose chapters, question count, difficulty and timer. Your test will use only the chapters you select.'));
         const builder = el('div', 'test-builder');
         const modeBox = el('section', 'test-setting');
         modeBox.appendChild(el('label', null, 'Test mode'));
         const mode = document.createElement('select');
-        mode.innerHTML = '<option value="direct">Direct chapter test</option><option value="partial">Custom / partial test</option>';
+        mode.innerHTML = S.sub && S.ch ? '<option value="direct">Direct chapter test</option><option value="partial">Custom / partial test</option>' : '<option value="partial">Custom / partial test</option>';
+        mode.disabled = !(S.sub && S.ch);
         modeBox.appendChild(mode);
         builder.appendChild(modeBox);
 
@@ -2266,8 +2275,8 @@
           const label = el('label', 'test-chapter-choice');
           const check = document.createElement('input');
           check.type = 'checkbox'; check.value = item.sub + '::' + item.ch;
-          check.checked = item.sub === S.sub.name && item.ch === S.ch;
-          check.disabled = mode.value === 'direct' && !(item.sub === S.sub.name && item.ch === S.ch);
+          check.checked = !!(S.sub && S.ch && item.sub === S.sub.name && item.ch === S.ch);
+          check.disabled = mode.value === 'direct' && !(S.sub && S.ch && item.sub === S.sub.name && item.ch === S.ch);
           const textNode = el('span', null, item.sub + ' · ' + item.ch);
           label.append(check, textNode); chapterList.appendChild(label);
         });
@@ -2298,7 +2307,7 @@
         const availability = el('div', 'test-result');
         const start = el('button', 'test-primary', 'Start test'); start.type = 'button';
         const refreshAvailability = () => {
-          const selected = mode.value === 'direct'
+          const selected = mode.value === 'direct' && S.sub && S.ch
             ? [{ sub: S.sub.name, ch: S.ch }]
             : [...chapterList.querySelectorAll('input:checked')].map(input => {
                 const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
@@ -2323,7 +2332,7 @@
         });
         [chapterList, countInput, difficulty, timerInput, noTimer].forEach(node => node.addEventListener('change', refreshAvailability));
         start.onclick = () => {
-          const selected = mode.value === 'direct'
+          const selected = mode.value === 'direct' && S.sub && S.ch
             ? [{ sub: S.sub.name, ch: S.ch }]
             : [...chapterList.querySelectorAll('input:checked')].map(input => {
                 const [sub, ...parts] = input.value.split('::'); return { sub, ch: parts.join('::') };
@@ -2336,6 +2345,7 @@
             durationMinutes: noTimer.checked ? null : Number(timerInput.value), mode: mode.value,
             difficulty: difficulty.value, completed: false, result: null
           };
+          lsSet('padhai-active-test-v1', S.activeTest);
           S.view = 'testSession'; render();
         };
         builder.append(availability, start);
@@ -2355,6 +2365,7 @@
         const finish = () => {
           if (test.completed) return;
           test.completed = true;
+          lsSet('padhai-active-test-v1', null);
           if (S.testTimer) { clearInterval(S.testTimer); S.testTimer = null; }
           const attempted = Object.keys(test.answers).length;
           const score = test.questions.reduce((sum, q, i) => sum + (test.answers[i] === q.ans ? 1 : 0), 0);
@@ -2399,6 +2410,7 @@
               button.type = 'button'; button.setAttribute('aria-pressed', String(test.answers[i] === idx));
               button.onclick = () => {
                 test.answers[i] = idx;
+                lsSet('padhai-active-test-v1', test);
                 card.querySelectorAll('.opt-btn').forEach((optionButton, optionIndex) => {
                   optionButton.classList.toggle('selected', optionIndex === idx);
                   optionButton.setAttribute('aria-pressed', String(optionIndex === idx));
@@ -2416,6 +2428,7 @@
               timerLabel.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
               if (test.remainingSeconds <= 0) { finish(); return; }
               test.remainingSeconds--;
+              lsSet('padhai-active-test-v1', test);
             };
             updateClock();
             S.testTimer = setInterval(updateClock, 1000);
@@ -2423,15 +2436,11 @@
         }
       } else if (S.view === 'tests') {
         main.appendChild(el('p', 'eyebrow', 'Practice & Assessment'));
-        main.appendChild(el('h1', null, 'Chapter-wise Tests'));
-        const sampleChapters = activeExamSubjects().flatMap(subject => subject.chapters.map(ch => ({ ch, sub: subject.name }))).slice(0, 8);
-        sampleChapters.forEach(x => {
-          const r = el('button', 'row');
-          r.type = 'button';
-          r.innerHTML = `<div><div class="row-title">${x.ch} Test</div><div class="row-sub">${x.sub} · Instant Score & Explanation</div></div><span>Start →</span>`;
-          r.onclick = () => { S.sub = { name: x.sub }; S.ch = x.ch; S.view = 'chaptertest'; render(); };
-          main.appendChild(r);
-        });
+        main.appendChild(el('h1', null, 'Custom Test Builder'));
+        main.appendChild(el('p', 'lead', 'Select one chapter or combine multiple chapters. Set your own question count and timer.'));
+        S.sub = null; S.ch = null;
+        S.view = 'chaptertest';
+        render();
       } else if (S.view === 'aitutor') {
         main.appendChild(el('p', 'eyebrow', 'Multimodal Doubt Solver'));
         main.appendChild(el('h1', null, 'Personal AI Teacher'));
