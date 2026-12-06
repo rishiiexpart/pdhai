@@ -14,8 +14,6 @@ type Theme = "system" | "light" | "dark";
 
 export function DppApp() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [authReady, setAuthReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [dpp, setDpp] = useState<StoredDpp | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -26,17 +24,6 @@ export function DppApp() {
   const [savedLoading, setSavedLoading] = useState(true);
   const [theme, setTheme] = useState<Theme>("system");
   const running = useRef(false);
-
-  useEffect(() => {
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) { setSignedIn(Boolean(data.session?.user)); setAuthReady(true); }
-    }).catch(() => { if (active) setAuthReady(true); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setSignedIn(Boolean(session?.user));
-    });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, []);
 
   useEffect(() => {
     try {
