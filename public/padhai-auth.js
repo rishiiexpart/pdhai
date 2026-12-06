@@ -204,9 +204,11 @@ function installAccessGuards() {
     if (!target) return;
     const nav = target.closest("#appNav button");
     const label = nav?.textContent?.trim();
-    const gatedNav = label === "Notes" || label === "Tests";
-    const gatedCard = target.closest(".prog-card, .rishi-feature, .material-card");
-    if (gatedNav || gatedCard) {
+    const gatedNav = label === "Notes";
+    const gatedCard = target.closest(".prog-card, .rishi-feature");
+    const notesCard = target.closest(".material-card");
+    const gatedNotes = Boolean(notesCard && notesCard.textContent?.includes("Chapter Notes"));
+    if (gatedNav || gatedCard || gatedNotes) {
       event.preventDefault();
       event.stopImmediatePropagation();
       openModal(target.closest(".rishi-feature") ? "/create-dpp" : "");
