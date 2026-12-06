@@ -31,6 +31,9 @@ describe("Chapter test builder", () => {
     app.render();
 
     expect(document.querySelector("#main")?.textContent).toContain("Direct chapter test");
+    const count = document.querySelector<HTMLInputElement>("#main input[type=number]");
+    if (count) count.value = "1";
+    count?.dispatchEvent(new Event("change"));
     const start = document.querySelector<HTMLButtonElement>("#main .test-primary");
     expect(start?.disabled).toBe(false);
     start?.click();
@@ -59,6 +62,9 @@ describe("Chapter test builder", () => {
       rotation.dispatchEvent(new Event("change"));
     }
 
+    const count = document.querySelector<HTMLInputElement>("#main input[type=number]");
+    if (count) count.value = "1";
+    count?.dispatchEvent(new Event("change"));
     document.querySelector<HTMLButtonElement>("#main .test-primary")?.click();
     expect(app.S.view).toBe("testSession");
     expect(app.S.activeTest.selected).toEqual(expect.arrayContaining([
@@ -68,7 +74,7 @@ describe("Chapter test builder", () => {
     expect(app.S.activeTest.questions.every((q: any) => ["Laws of Motion", "Rotational Motion"].includes(q.ch))).toBe(true);
   });
 
-  it("does not start when the requested question count exceeds matching questions", () => {
+  it("allows a requested count larger than the saved bank and offers extra practice", () => {
     const app = boot();
     app.S.sub = { name: "Physics" };
     app.S.ch = "Rotational Motion";
@@ -78,8 +84,20 @@ describe("Chapter test builder", () => {
     const count = document.querySelector<HTMLInputElement>("#main input[type=number]");
     if (count) count.value = "5";
     count?.dispatchEvent(new Event("change"));
-    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.disabled).toBe(true);
-    expect(document.querySelector("#main")?.textContent).toContain("matching questions available");
+    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.disabled).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.textContent).toContain("Generate extra practice");
+  });
+
+  it("shows the selected exam's official paper archive with a clear import-status note", () => {
+    const app = boot();
+    app.S.view = "chaptertest";
+    app.render();
+
+    const archive = document.querySelector("#main .test-result");
+    expect(archive?.textContent).toContain("Official question-paper archives");
+    expect(archive?.textContent).toContain("not yet imported into PadhAI");
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("#main a")];
+    expect(links.some(link => link.href.includes("jeemain.nta.nic.in"))).toBe(true);
   });
 
   it("opens the customizer directly instead of listing preset chapter tests", () => {
@@ -125,7 +143,8 @@ describe("Chapter test builder", () => {
     const selects = document.querySelectorAll<HTMLSelectElement>("#main select");
     selects[1].value = "easy";
     selects[1].dispatchEvent(new Event("change"));
-    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.disabled).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.disabled).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>("#main .test-primary")?.textContent).toContain("Generate extra practice");
     expect(document.querySelector("#main")?.textContent).not.toContain("What is the best way to solve a tough question");
   });
 });
