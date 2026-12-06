@@ -1,5 +1,10 @@
 # Roadmap
 
+## Visual-only refresh (2026-12-06)
+- [x] Inspect current student views, theme controls, installation assets and protected avatar/classroom code.
+- [x] Apply premium light tokens and existing-screen bottom shortcuts without replacing student sections.
+- [ ] Refresh app icons and favicon; verify themes, navigation, screenshots and existing tests without publishing.
+
 ## Phone installation (2026-12-06)
 - [x] Add manifest-only PadhAI installation, app icons and student install button without changing lessons.
 - [x] Verify browser installation paths and existing tests: 392×769, 915×412 and 1280×720 pass; native prompt simulated, menu help checked; 214 tests pass and preview build OK. Physical-phone installation waits for publication.

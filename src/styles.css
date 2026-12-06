@@ -77,40 +77,40 @@
 
 :root {
   --radius: 1rem;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.22 0.03 160);
-  --card: oklch(0.995 0.006 85);
-  --card-foreground: oklch(0.22 0.03 160);
-  --popover: oklch(0.995 0.006 85);
-  --popover-foreground: oklch(0.22 0.03 160);
-  --primary: oklch(0.38 0.08 165);
-  --primary-foreground: oklch(0.98 0.01 85);
-  --secondary: oklch(0.93 0.025 85);
-  --secondary-foreground: oklch(0.25 0.03 160);
-  --muted: oklch(0.94 0.015 85);
-  --muted-foreground: oklch(0.5 0.03 160);
-  --accent: oklch(0.72 0.15 50);
-  --accent-foreground: oklch(0.2 0.03 50);
+  --background: oklch(0.982 0.005 255);
+  --foreground: oklch(0.25 0.038 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.038 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.038 260);
+  --primary: oklch(0.53 0.21 260);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.963 0.014 255);
+  --secondary-foreground: oklch(0.25 0.038 260);
+  --muted: oklch(0.963 0.014 255);
+  --muted-foreground: oklch(0.49 0.032 260);
+  --accent: oklch(0.53 0.21 260);
+  --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0.02 85);
-  --input: oklch(0.88 0.02 85);
-  --ring: oklch(0.55 0.08 165);
+  --border: oklch(0.914 0.014 255);
+  --input: oklch(0.914 0.014 255);
+  --ring: oklch(0.53 0.21 260);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.975 0.012 85);
-  --sidebar-foreground: oklch(0.22 0.03 160);
-  --sidebar-primary: oklch(0.38 0.08 165);
-  --sidebar-primary-foreground: oklch(0.98 0.01 85);
-  --sidebar-accent: oklch(0.93 0.025 85);
-  --sidebar-accent-foreground: oklch(0.25 0.03 160);
-  --sidebar-border: oklch(0.88 0.02 85);
-  --sidebar-ring: oklch(0.55 0.08 165);
-  --gradient-glow: radial-gradient(60% 40% at 50% 0%, oklch(0.72 0.15 50 / 0.18), transparent 70%);
-  --shadow-soft: 0 10px 30px -12px oklch(0.38 0.08 165 / 0.25);
+  --sidebar: oklch(0.982 0.005 255);
+  --sidebar-foreground: oklch(0.25 0.038 260);
+  --sidebar-primary: oklch(0.53 0.21 260);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.963 0.014 255);
+  --sidebar-accent-foreground: oklch(0.25 0.038 260);
+  --sidebar-border: oklch(0.914 0.014 255);
+  --sidebar-ring: oklch(0.53 0.21 260);
+  --gradient-glow: none;
+  --shadow-soft: 0 8px 24px -12px oklch(0.25 0.04 260 / 0.12);
 }
 
 @layer base {

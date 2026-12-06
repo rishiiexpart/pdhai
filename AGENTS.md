@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Home-screen installation uses a shared manifest and same-origin parent install controller; do not add app-shell service workers without explicit offline scope. Why: the student UI is an iframe and preview/lesson responses must never be served from stale app caches.
+- Keep student refresh styling in a scoped presentation stylesheet and navigation shortcuts on existing student views/actions, excluding classroom and avatar selectors. Why: visual changes must not alter teaching geometry or feature behavior.
 
 - Mimi chat and topic lessons use the existing model router with server-only secret reads; lessons preserve their OpenRouter slide models first, then try the existing Gemini models key by key and validate complete slides before caching. Why: keeps credentials private, preserves free-only routing, and prevents incomplete master lessons.
 - The student app PadhAI is the user's own single-file HTML at `public/padhai.html`, shown full-screen at `/`; it asks Mimi through the plain-text streaming route `src/routes/api/ask.ts`. The standalone Mimi chat lives at `/mimi`. Why: keeps the user's HTML intact so they can keep requesting changes to it.

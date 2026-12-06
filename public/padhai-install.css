@@ -1,7 +1,7 @@
 .install-help {
-  --install-bg: var(--surface, #0F1626);
-  --install-fg: var(--fg, #F1F5FF);
-  --install-line: var(--line, #1E2A44);
+  --install-bg: var(--surface, var(--card, #FFFFFF));
+  --install-fg: var(--fg, var(--foreground, #0B1530));
+  --install-line: var(--line, var(--border, #DCE4F2));
   --install-backdrop: #070B16CC;
   width: min(420px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
