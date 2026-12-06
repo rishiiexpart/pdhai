@@ -155,11 +155,15 @@ function updateAccountButton() {
     button.id = "padhai-account";
     button.type = "button";
     button.className = "pill";
-    button.onclick = () => session?.user ? signOutPrompt() : openModal();
-    const controls = header.querySelector(".controls");
-    if (controls) controls.prepend(button);
+    button.onclick = () => {
+      const menu = el("padhai-more-menu"); if (menu) menu.hidden = true;
+      session?.user ? signOutPrompt() : openModal();
+    };
+    const moreMenu = header.querySelector("#padhai-more-menu");
+    if (moreMenu) moreMenu.appendChild(button);
   }
   const label = session?.user ? "My Account" : "Login";
+  button.className = "more-menu-item";
   if (button.textContent !== label) button.textContent = label;
 }
 function restoreAccountLocalData() {

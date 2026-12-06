@@ -155,3 +155,46 @@
   .home-feature-grid { max-width:640px; }
   .home-feature-card { min-height:190px; }
 }
+
+
+/* Dashboard hierarchy and compact header actions — no teaching engine changes. */
+.col .hd{position:sticky;align-items:center;gap:10px;padding:8px 2px 9px;min-height:54px}
+.col .hd-left{flex:1 1 auto;min-width:0}
+.col .controls.header-quick{flex:0 0 auto;display:flex;justify-content:flex-end;gap:6px}
+.col .controls.header-quick .pill{min-height:36px;padding:6px 10px;font-size:.76rem}
+.more-menu{position:absolute;right:2px;top:calc(100% + 6px);z-index:35;width:min(230px,calc(100vw - 28px));display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 14px 36px rgba(20,40,70,.16)}
+.more-menu[hidden]{display:none!important}
+.more-menu-title{padding:2px 7px 5px;color:var(--muted);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase}
+.more-menu-item{display:flex;align-items:center;width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--fg);text-align:left;font:600 .84rem var(--body)}
+.more-menu-item:hover{border-color:var(--accent);color:var(--accent)}
+.home-dashboard{padding-top:2px}
+.home-dashboard .top-content-feature{margin:12px 0;padding:17px;border-radius:20px;background:linear-gradient(125deg,#E8F4FF 0%,#F0FAF8 100%);border-color:#D8EAF4;box-shadow:0 8px 22px rgba(35,105,150,.07)}
+.home-dashboard .top-content-feature strong{color:#1D679D;font-size:1.18rem}
+.home-dashboard .top-content-feature b{color:#247FC3}
+.home-dashboard .home-feature-grid{margin:12px 0 8px}
+.home-progress-section{margin:14px 0 16px;padding:14px;border:1px solid #DDEAF3;border-radius:18px;background:linear-gradient(145deg,#FFF 0%,#F4F9FD 100%);box-shadow:0 5px 18px rgba(25,52,85,.045)}
+.home-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.home-progress-head>div{display:flex;flex-direction:column;gap:3px}
+.home-progress-kicker{color:#71859A;font-size:.64rem;font-weight:800;letter-spacing:.1em}
+.home-progress-head strong{color:#193A59;font:700 1rem var(--display)}
+.home-progress-value{color:#2487C7!important;font-size:1.45rem!important}
+.home-dashboard .home-progress-card{display:flex;flex-direction:column;gap:8px;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.home-dashboard .home-progress-card .prog-bar{width:100%;height:10px;margin:0;background:#E6EEF5}
+.home-dashboard .home-progress-card .prog-bar i{background:linear-gradient(90deg,#2584D8,#55C6B4)}
+.home-progress-card .row-sub{color:#718197;font-size:.76rem;line-height:1.45}
+.home-progress-link{align-self:flex-start;color:#247FC3;font-size:.78rem;font-weight:750}
+.manzil-section{margin:14px 0 18px;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)}
+.manzil-section-head{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;color:var(--accent);font-size:.76rem;font-weight:850;letter-spacing:.07em}
+.manzil-section-head small{color:var(--muted);font-size:.76rem;font-weight:500;letter-spacing:0}
+.manzil-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.manzil-year-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:11px 9px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--fg);text-align:left}
+.manzil-year-card strong{font-size:.82rem}
+.manzil-year-card small{color:var(--muted);font-size:.65rem;line-height:1.3}
+.manzil-year-card.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.manzil-playlist-heading{display:block;margin:14px 0 8px;font-size:.9rem}
+.manzil-playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.manzil-playlist-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--fg);text-decoration:none}
+.manzil-playlist-card>span,.manzil-playlist-card>b{color:var(--accent);font-size:.68rem;font-weight:800}
+.manzil-playlist-card>strong{font-size:.82rem;line-height:1.35}
+.manzil-playlist-card>small{color:var(--muted);font-size:.7rem}
+@media(max-width:520px){.col .hd{gap:6px}.col .controls.header-quick .pill{padding:6px 8px;font-size:.69rem}.manzil-year-grid{gap:6px}.manzil-year-card{padding:10px 7px}.manzil-playlist-grid{grid-template-columns:1fr}}
