@@ -49,8 +49,8 @@ describe("Build 1 topic lessons", () => {
     expect(app.parseSlides([slide(1), slide(2)].join("\n"))).toHaveLength(2);
     const parsed = app.parseSlides([slide(1), slide(2), slide(3)].join("\n"));
     expect(parsed).toHaveLength(3);
-    expect(parsed[0].visual).toBe("graph");
-    expect(parsed[0].points).toBe("F = ma");
+    expect(parsed[0]?.visual).toBe("graph");
+    expect(parsed[0]?.points).toBe("F = ma");
     expect(() => app.parseSlides(slide(1))).toThrow();
     expect(() => app.parseSlides([1, 2, 3, 4].map(slide).join("\n"))).toThrow();
     expect(() => app.parseSlides("SLIDE: One\nPOINTS: Incomplete\nSLIDE: Two\nPOINTS: Incomplete")).toThrow();

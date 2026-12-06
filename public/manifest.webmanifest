@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "PadhAI",
+  "short_name": "PadhAI",
+  "description": "Boards, JEE and NEET study with Mimi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070B16",
+  "theme_color": "#070B16",
+  "lang": "en",
+  "icons": [
+    { "src": "/icons/padhai-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/padhai-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/padhai-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

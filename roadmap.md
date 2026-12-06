@@ -1,5 +1,10 @@
 # Roadmap
 
+## Phone installation (2026-12-06)
+- [x] Add manifest-only PadhAI installation, app icons and student install button without changing lessons.
+- [x] Verify browser installation paths and existing tests: 392×769, 915×412 and 1280×720 pass; native prompt simulated, menu help checked; 214 tests pass and preview build OK. Physical-phone installation waits for publication.
+- [ ] Publish install support — waits for user publication approval.
+
 ## Scoped fixes (2026-12-03)
 - [x] Fix the two speech keywords and connect topic lessons to existing rotation with safe English errors; preserve cache and student UI.
 - [x] Repair existing ask/chat compile errors without changing validation behavior; 158 tests pass, preview build OK, real topic opens and repeat returns the same master lesson. Provider failover verified with controlled tests, not live quota exhaustion.

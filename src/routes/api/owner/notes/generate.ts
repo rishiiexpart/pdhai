@@ -3,8 +3,8 @@ import { ChapterNotesContentSchema, NotesChapterRequestSchema } from "@/lib/note
 import { isSameOriginRequest, readCookie, verifyNotesAdminSession } from "@/lib/owner/notes-session.server";
 import { planCandidates } from "@/lib/ai/providers";
 import type { EnvLike } from "@/lib/ai/providers";
+import type { z } from "zod";
 
-const env = process.env as unknown as EnvLike;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
 });
@@ -35,6 +35,7 @@ Requirements:
 export const Route = createFileRoute("/api/owner/notes/generate")({
   server: { handlers: {
     POST: async ({ request }) => {
+      const env = process.env as unknown as EnvLike;
       if (!isSameOriginRequest(request)) return json({ ok: false, error: "Same-origin request required." }, 403);
       if (!verifyNotesAdminSession(readCookie(request), env)) return json({ ok: false, error: "Owner session required." }, 401);
       let body: any;
@@ -53,7 +54,7 @@ Subject: ${q.subject}
 Chapter: ${q.chapter}
 Language: ${q.language}
 Make this a complete chapter resource, not a tiny revision card.`;
-      let parsedContent: unknown = null;
+      let parsedContent: z.infer<typeof ChapterNotesContentSchema> | null = null;
       let lastError = "All configured AI providers failed.";
       for (const candidate of candidates) {
         try {

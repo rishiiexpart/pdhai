@@ -9,7 +9,12 @@ const { evaluateExpression, parseExpression } = runInNewContext(parserSource + "
   parseExpression: (expression: string, names?: string[]) => unknown[];
 };
 
-const catalogue = JSON.parse(readFileSync("public/scenes/explorers.json", "utf8"));
+type Variable = { name: string; label: string; min: number; max: number; value: number };
+type Explorer = { reviewStatus: string } & (
+  | { scene: "formula"; spec: { type: string; variables: Variable[]; output: { expr: string }; graphVar: string } }
+  | { scene: "stages"; spec: { layout: string; stages: { label: string; caption: string }[] } }
+);
+const catalogue = JSON.parse(readFileSync("public/scenes/explorers.json", "utf8")) as Record<string, Explorer | null>;
 const appHtml = readFileSync("public/padhai.html", "utf8");
 
 function readTopics() {
@@ -29,7 +34,7 @@ function readTopics() {
     else if (c === "}" && --depth === 0) { end = i + 1; break; }
   }
   if (end < 0) throw new Error("TOPICS catalogue could not be parsed");
-  return JSON.parse(appHtml.slice(open, end));
+  return JSON.parse(appHtml.slice(open, end)) as Record<string, string[]>;
 }
 
 describe("Safe formula expression parser", () => {
@@ -43,7 +48,7 @@ describe("Safe formula expression parser", () => {
   it("supports the allow-listed functions and constants", () => {
     expect(evaluateExpression(parseExpression("sin(pi/2)"))).toBeCloseTo(1);
     expect(evaluateExpression(parseExpression("sqrt(9)+abs(-2)"))).toBe(5);
-    expect(evaluateExpression(parseExpression("ln(e)+log(100)+cos(0)+exp(0)"))).toBeCloseTo(4);
+    expect(evaluateExpression(parseExpression("ln(e)+log(100)+cos(0)+exp(0)"))).toBeCloseTo(5);
   });
 
   it("rejects unknown names, invalid syntax, unsupported characters and unsafe code", () => {
@@ -91,7 +96,9 @@ describe("Interactive explorer catalogue", () => {
           return;
         }
         const variable = spec.variables[index];
-        for (const value of points[index]) visit(index + 1, { ...values, [variable.name]: value });
+        const samples = points[index];
+        if (!variable || !samples) throw new Error("Missing variable samples: " + key);
+        for (const value of samples) visit(index + 1, { ...values, [variable.name]: value });
       };
       visit(0, {});
     }
@@ -99,7 +106,7 @@ describe("Interactive explorer catalogue", () => {
 
   it("validates all stage specifications and keeps null topics on fallback", () => {
     for (const [key, entry] of Object.entries(catalogue)) {
-      if (entry === null) continue;
+      if (!entry) continue;
       expect(entry.reviewStatus).toBe("draft");
       if (entry.scene === "stages") {
         expect(["flow", "timeline", "cycle"]).toContain(entry.spec.layout);

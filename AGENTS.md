@@ -29,6 +29,8 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+- Home-screen installation uses a shared manifest and same-origin parent install controller; do not add app-shell service workers without explicit offline scope. Why: the student UI is an iframe and preview/lesson responses must never be served from stale app caches.
+
 - Mimi chat and topic lessons use the existing model router with server-only secret reads; lessons preserve their OpenRouter slide models first, then try the existing Gemini models key by key and validate complete slides before caching. Why: keeps credentials private, preserves free-only routing, and prevents incomplete master lessons.
 - The student app PadhAI is the user's own single-file HTML at `public/padhai.html`, shown full-screen at `/`; it asks Mimi through the plain-text streaming route `src/routes/api/ask.ts`. The standalone Mimi chat lives at `/mimi`. Why: keeps the user's HTML intact so they can keep requesting changes to it.
 - Keep the chapter topic catalogue and plain-text lesson parser in the student HTML; test every catalogue chapter and reject incomplete lesson responses, so topic navigation never falls back to generic chapter slides.

@@ -1,0 +1,22 @@
+.install-help {
+  --install-bg: var(--surface, #0F1626);
+  --install-fg: var(--fg, #F1F5FF);
+  --install-line: var(--line, #1E2A44);
+  --install-backdrop: #070B16CC;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 1px solid var(--install-line);
+  border-radius: 8px;
+  background: var(--install-bg);
+  color: var(--install-fg);
+  padding: 22px;
+  font-family: inherit;
+}
+.install-help::backdrop { background: var(--install-backdrop); }
+.install-help h2 { font-family: var(--display, inherit); margin: 0 0 12px; font-size: 1.3rem; }
+.install-help p { line-height: 1.6; margin: 0 0 18px; }
+.install-help a { display: inline-block; color: inherit; text-decoration: none; margin-bottom: 14px; }
+.install-help form { display: flex; justify-content: flex-end; }
+[data-padhai-install] { min-width: 0; }
