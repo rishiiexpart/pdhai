@@ -11,7 +11,7 @@ function buildModal() {
   if (el("padhai-auth-root")) return;
   const root = document.createElement("div");
   root.id = "padhai-auth-root";
-  root.innerHTML = '<div class="padhai-auth-backdrop" id="padhai-auth-modal" hidden><section class="padhai-auth-card" role="dialog" aria-modal="true" aria-labelledby="padhai-auth-title"><div class="padhai-auth-head"><div><h2 id="padhai-auth-title">Welcome to PadhAI</h2><p class="padhai-auth-muted" id="padhai-auth-subtitle">Sign in to save your learning progress.</p></div><button class="padhai-auth-close" id="padhai-auth-close" type="button" aria-label="Close">×</button></div><form id="padhai-auth-form"><label class="padhai-auth-field">Email address<input id="padhai-auth-email" type="email" autocomplete="email" required maxlength="254"></label><label class="padhai-auth-field">Password<input id="padhai-auth-password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label><label class="padhai-auth-field" id="padhai-auth-confirm-wrap" hidden>Confirm password<input id="padhai-auth-confirm" type="password" autocomplete="new-password" minlength="6" maxlength="128"></label><button class="padhai-auth-primary" id="padhai-auth-submit" type="submit">Login</button></form><button class="padhai-auth-secondary" id="padhai-auth-google" type="button">Continue with Google</button><div class="padhai-auth-status" id="padhai-auth-status" role="status" aria-live="polite"></div><div><button class="padhai-auth-link" id="padhai-auth-toggle" type="button">Create account</button><button class="padhai-auth-link" id="padhai-auth-forgot" type="button">Forgot password?</button></div></section></div>';
+  root.innerHTML = '<div class="padhai-auth-backdrop" id="padhai-auth-modal" hidden><section class="padhai-auth-card" role="dialog" aria-modal="true" aria-labelledby="padhai-auth-title"><div class="padhai-auth-head"><div><h2 id="padhai-auth-title">Welcome to PadhAI</h2><p class="padhai-auth-muted" id="padhai-auth-subtitle">Optional sign-in to sync your learning across devices.</p></div><button class="padhai-auth-close" id="padhai-auth-close" type="button" aria-label="Close">×</button></div><form id="padhai-auth-form"><label class="padhai-auth-field">Email address<input id="padhai-auth-email" type="email" autocomplete="email" required maxlength="254"></label><label class="padhai-auth-field">Password<input id="padhai-auth-password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label><label class="padhai-auth-field" id="padhai-auth-confirm-wrap" hidden>Confirm password<input id="padhai-auth-confirm" type="password" autocomplete="new-password" minlength="6" maxlength="128"></label><button class="padhai-auth-primary" id="padhai-auth-submit" type="submit">Login</button></form><button class="padhai-auth-secondary" id="padhai-auth-google" type="button">Continue with Google</button><div class="padhai-auth-status" id="padhai-auth-status" role="status" aria-live="polite"></div><div><button class="padhai-auth-link" id="padhai-auth-toggle" type="button">Create account</button><button class="padhai-auth-link" id="padhai-auth-forgot" type="button">Forgot password?</button></div></section></div>';
   document.body.appendChild(root);
   el("padhai-auth-close").onclick = closeModal;
   el("padhai-auth-modal").addEventListener("click", (event) => { if (event.target === el("padhai-auth-modal")) closeModal(); });
@@ -201,34 +201,15 @@ function signOutPrompt() {
   })();
 }
 
-function installAccessGuards() {
-  document.addEventListener("click", (event) => {
-    if (session?.user) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    const nav = target.closest("#appNav button");
-    const label = nav?.textContent?.trim();
-    const gatedNav = label === "Notes";
-    const gatedCard = target.closest(".prog-card, .rishi-feature");
-    const notesCard = target.closest(".material-card");
-    const gatedNotes = Boolean(notesCard && notesCard.textContent?.includes("Chapter Notes"));
-    if (gatedNav || gatedCard || gatedNotes) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openModal(target.closest(".rishi-feature") ? "/create-dpp" : "");
-    }
-  }, true);
-}
-
+// All existing learning features are available to guests. Authentication is optional.
 async function init() {
   buildModal();
-  installAccessGuards();
   const header = el("hd");
   if (header) new MutationObserver(updateAccountButton).observe(header, { childList: true, subtree: true });
   updateAccountButton();
 
   const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
-  if (!configResponse.ok) { status("Student sign-in is not configured yet."); return; }
+  if (!configResponse.ok) { status("Guest mode is ready. Sign-in is temporarily unavailable."); window.PadhAIAuth = { open: openModal, sync: async () => {}, getUser: () => null }; return; }
   const config = await configResponse.json();
   const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
   supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });

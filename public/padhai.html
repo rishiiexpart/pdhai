@@ -324,6 +324,12 @@
     .hd-left { display:flex; gap:6px; align-items:center; }
     .streak { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:var(--accent); }
     .fab { touch-action:none; user-select:none; background:linear-gradient(135deg,var(--accent),var(--cyan)); box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 45%,transparent); }
+    .plan-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 22px rgba(30,60,100,.06)}
+    .plan-card h2{margin:8px 0;font-size:1.45rem;font-weight:800}
+    .plan-label{display:inline-flex;padding:5px 9px;border-radius:999px;background:#E8F5EE;color:#16734B;font-size:.65rem;font-weight:850;letter-spacing:.08em}
+    .plan-feature{margin:10px 0;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem;line-height:1.4}
+    .plan-card-pro{border-style:dashed;background:linear-gradient(145deg,var(--surface),var(--surface2))}
+    .plan-card-pro .plan-label{background:#EEF0FF;color:#5556A7}
     .manual-progress-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 16px}
     .manual-progress-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
     .manual-progress-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:42px;text-align:left;background:transparent;color:var(--fg)}
@@ -464,6 +470,37 @@
     @media(max-width:520px){.top-content-results{grid-template-columns:1fr}.top-content-channels{grid-template-columns:1fr}.top-content-fields{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="/padhai-refresh.css">
+  <style>
+    /* Dashboard polish: one Home destination, unmistakable exam context and discovery cards. */
+    .selected-exam-chip{display:flex;align-items:center;gap:7px;min-width:0;max-width:min(44vw,220px);padding:5px 10px;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+    .selected-exam-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));font-size:1.05rem}
+    .selected-exam-chip>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+    .selected-exam-chip small{font-size:.55rem;letter-spacing:.1em;font-weight:850;color:var(--muted)}
+    .selected-exam-chip b{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+    @media(max-width:390px){.selected-exam-chip{max-width:35vw;padding:4px 6px;gap:4px}.selected-exam-icon{width:26px;height:26px}.selected-exam-chip b{font-size:.62rem}.col .controls.header-quick .pill{font-size:.64rem;padding:5px 6px}}
+    .home-dashboard .top-content-feature{position:relative;isolation:isolate;overflow:hidden;gap:8px;min-height:196px;padding:18px 18px 16px;border:1px solid #CBE4F4;background:linear-gradient(118deg,#E4F3FF 0%,#F2FAFF 48%,#E8F8F4 100%);box-shadow:0 12px 28px rgba(34,112,160,.12);transition:transform .2s,box-shadow .2s}
+    .home-dashboard .top-content-feature:before{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-32px;top:12px;border-radius:50%;background:radial-gradient(circle,rgba(63,166,218,.22),rgba(63,166,218,0) 70%)}
+    .home-dashboard .top-content-feature:after{content:"▶";position:absolute;right:24px;top:44px;display:grid;place-items:center;width:66px;height:66px;padding-left:4px;border:1px solid rgba(54,142,192,.25);border-radius:22px;background:linear-gradient(145deg,#FFFFFF,#D8EFFB);color:#2389C7;font-size:1.65rem;box-shadow:0 10px 22px rgba(39,126,180,.14);transform:rotate(5deg)}
+    .home-dashboard .top-content-feature .top-content-kicker{max-width:70%;font-size:.62rem;color:#287EAD}
+    .home-dashboard .top-content-feature strong{max-width:72%;font-size:1.23rem;line-height:1.2;color:#155B88}
+    .home-dashboard .top-content-feature .top-content-feature-audience{font-size:.76rem;font-weight:800;color:#397A9D}
+    .home-dashboard .top-content-feature .top-content-feature-detail{max-width:75%;font-size:.75rem;line-height:1.45;color:#59788D}
+    .home-dashboard .top-content-feature b{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin-top:auto;padding:8px 12px;border-radius:10px;background:#247FC3;color:white;font-size:.76rem}
+    .home-dashboard .top-content-feature:active{transform:scale(.99);box-shadow:0 5px 14px rgba(34,112,160,.1)}
+    .app-nav button:nth-child(3){position:relative;color:#287FC3}
+    .app-nav button:nth-child(3) svg{width:25px;height:25px;stroke-width:2.1;filter:drop-shadow(0 2px 4px rgba(37,132,216,.24))}
+    .app-nav button:nth-child(3) span{font-weight:800}
+    .app-nav button:nth-child(3)[aria-current="page"]{background:linear-gradient(145deg,#E4F2FF,#D9F1F2);box-shadow:inset 0 0 0 1px #BBDFF2}
+    .fab{display:inline-flex;align-items:center;gap:8px;overflow:visible;isolation:isolate;padding:12px 17px;border:1px solid rgba(255,255,255,.65);background:linear-gradient(120deg,#237FE0,#4D9DF4 55%,#37B8C5);box-shadow:0 8px 24px rgba(35,127,224,.3);color:#fff}
+    .fab:before{content:"";position:absolute;z-index:-1;inset:-6px;border-radius:999px;padding:2px;background:conic-gradient(from 0deg,rgba(64,188,255,0),#71D7FF,#FFFFFF,#74F0D0,rgba(64,188,255,0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mimiOrbit 3.8s linear infinite;pointer-events:none}
+    .fab:after{content:"";position:absolute;z-index:-2;inset:-13px;border-radius:999px;background:radial-gradient(ellipse,rgba(64,165,255,.25),transparent 68%);filter:blur(5px);animation:mimiGlow 2.4s ease-in-out infinite alternate;pointer-events:none}
+    .fab-spark{font-size:1.05rem;text-shadow:0 0 10px rgba(255,255,255,.95);animation:mimiSpark 1.8s ease-in-out infinite}
+    @keyframes mimiOrbit{to{transform:rotate(360deg)}}
+    @keyframes mimiGlow{to{opacity:.45;transform:scale(1.12)}}
+    @keyframes mimiSpark{50%{transform:scale(1.2);filter:brightness(1.35)}}
+    @media(prefers-reduced-motion:reduce){.fab:before,.fab:after,.fab-spark{animation:none!important}}
+    @media(max-width:380px){.home-dashboard .top-content-feature{min-height:188px;padding:15px}.home-dashboard .top-content-feature:after{right:17px;top:44px;width:56px;height:56px}.home-dashboard .top-content-feature .top-content-feature-detail{max-width:78%}}
+  </style>
 </head>
 <body>
   <div class="col">
@@ -471,7 +508,7 @@
     <main id="main"></main>
   </div>
 
-  <button class="fab" id="fab" type="button">Ask Mimi</button>
+  <button class="fab" id="fab" type="button"><span class="fab-spark" aria-hidden="true">✦</span><span>Ask Mimi</span></button>
   <nav class="app-nav" id="appNav" aria-label="Main navigation"></nav>
 
   <section class="drawer" id="drawer" hidden aria-label="Ask Mimi chat">
@@ -1341,10 +1378,7 @@
         const b = el('button', 'back', '← Back');
         b.type = 'button';
         b.onclick = goBack;
-        const h = el('button', 'back', '🏠 Home');
-        h.type = 'button';
-        h.onclick = () => { S.view = S.profile ? 'home' : 'profile'; window.scrollTo(0, 0); render(); };
-        left.append(b, h);
+        left.appendChild(b);
       }
 
       const right = el('div', 'controls header-quick');
@@ -1358,18 +1392,32 @@
       moreMenu.appendChild(el('strong', 'more-menu-title', 'More options'));
       const install = el('button', 'more-menu-item', '↓ Install App');
       install.type = 'button'; install.setAttribute('data-padhai-install', ''); moreMenu.appendChild(install);
+      const plans = el('button', 'more-menu-item', '✦ Plans · Free & Pro');
+      plans.type = 'button'; plans.onclick = () => { moreMenu.hidden = true; S.view = 'plans'; render(); window.scrollTo(0, 0); };
+      moreMenu.appendChild(plans);
       if (S.profile) {
         const change = el('button', 'more-menu-item', '↗ Change exam');
         change.type = 'button'; change.onclick = () => { moreMenu.hidden = true; S.view = 'profile'; render(); window.scrollTo(0, 0); };
         moreMenu.appendChild(change);
       }
-      hd.appendChild(left); right.append(lBtn, tBtn); hd.append(right, moreMenu);
+      hd.appendChild(left);
+      if (S.profile && !S.view.startsWith('profile')) {
+        const examChip = el('div', 'selected-exam-chip');
+        const examIcon = S.exam === 'neet' ? '🧬' : S.exam === 'jee' ? '⚛️' : (S.stream === 'Arts' ? '📚' : S.stream === 'Commerce' ? '📊' : '🎓');
+        const examText = S.exam === 'board'
+          ? DB.boards[S.board].name.replace(' State Board', '') + ' · ' + S.stream
+          : DB.exams[S.exam].name;
+        examChip.innerHTML = '<span class="selected-exam-icon">' + examIcon + '</span><span><small>YOUR EXAM</small><b></b></span>';
+        examChip.querySelector('b').textContent = examText;
+        hd.appendChild(examChip);
+      }
+      right.append(lBtn, tBtn); hd.append(right, moreMenu);
       // Presentation shortcuts only: reuse the existing student views and note action.
       const nav = $('#appNav'); nav.textContent = '';
       const icons = [
         '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
         '<path d="M12 5v16M3 4c4-1 6 0 9 1 3-1 5-2 9-1v15c-4-1-6 0-9 1-3-1-5-2-9-1z"/>',
-        '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 3-5 3zM8 21h8M12 17v4"/>',
+        '<rect x="3" y="3" width="18" height="14" rx="3"/><path d="M7 8h4m-4 4h7M9 21h6m-3-4v4"/><path d="m16 6 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
         '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zM9 12h6M9 16h4"/>',
         '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
       ];
@@ -1807,6 +1855,24 @@
         main.appendChild(el('p', 'eyebrow', 'Student Profile · Class ' + S.cls));
         main.appendChild(el('h1', null, 'Stream chuno'));
         tiles(Object.keys(DB.boards[S.board].classes[S.cls]).map(stream => ({ t: stream, d: 'Board subjects aur chapters', fn: () => selectExam('board', S.board, S.cls, stream) })));
+      } else if (S.view === 'plans') {
+        main.appendChild(el('p', 'eyebrow', 'PadhAI Plans'));
+        main.appendChild(el('h1', null, 'Learn freely. Grow at your pace.'));
+        main.appendChild(el('p', 'lead', 'No compulsory login. Start learning immediately; sign in only if you want an account.'));
+        const plansGrid = el('div', 'home-feature-grid');
+        const freePlan = el('section', 'plan-card');
+        freePlan.append(el('span', 'plan-label', 'CURRENT PLAN'), el('h2', null, 'Free'), el('p', 'lead', 'Available to every student — no account required.'));
+        ['Mimi AI Teacher', 'SmartLearn lessons', 'Learn from Top Content', 'Chapter Notes and study materials', 'Chapter Tests and practice', 'Rishi DPP and saved DPPs on this device', 'Student-controlled chapter and topic progress'].forEach(item => {
+          const line = el('p', 'plan-feature'); line.textContent = '✓  ' + item; freePlan.appendChild(line);
+        });
+        const proPlan = el('section', 'plan-card plan-card-pro');
+        proPlan.append(el('span', 'plan-label', 'COMING SOON'), el('h2', null, 'Pro'), el('p', 'lead', 'Upcoming plan for selected future features.'));
+        proPlan.append(el('p', 'plan-feature', '✦ Pro features will be announced when they are ready.'));
+        proPlan.append(el('p', 'plan-feature', '✦ Only features explicitly announced for Pro will require an account.'));
+        proPlan.append(el('p', 'plan-feature', '✦ No existing free feature is being moved into Pro.'));
+        main.append(freePlan, proPlan);
+        const accountNote = el('p', 'profile-note', 'Login is optional today. When a future Pro feature is released, PadhAI will clearly explain its access requirements before asking you to sign in.');
+        main.appendChild(accountNote);
       } else if (S.view === 'home') {
         main.classList.add('home-dashboard');
         const selectedName = S.exam === 'board' ? DB.boards[S.board].name + ' · Class ' + S.cls + ' · ' + S.stream : DB.exams[S.exam].name;
@@ -1815,7 +1881,7 @@
         main.appendChild(el('p', 'lead', 'Your next step towards a brighter future starts here.'));
         const topContentCard = el('button', 'top-content-feature'); topContentCard.type = 'button';
         const topContentAudience = S.exam === 'board' ? `Class ${S.cls} · ${S.stream} · ${DB.boards[S.board].name}` : DB.exams[S.exam].name;
-        topContentCard.innerHTML = '<span class="top-content-kicker">🎬 CURATED YOUTUBE LEARNING</span><strong>Learn from Top Content</strong><span>' + topContentAudience + ' · Subject-wise lessons, revision & PYQs</span><b>Open learning hub <span aria-hidden="true">→</span></b>';
+        topContentCard.innerHTML = '<span class="top-content-kicker">✦ YOUR PERSONAL LEARNING DISCOVERY</span><strong>Learn from Top Content</strong><span class="top-content-feature-audience">' + topContentAudience + '</span><span class="top-content-feature-detail">Hand-picked playlists · Chapter-wise videos · Revision · PYQs</span><b>Explore your learning hub <span aria-hidden="true">→</span></b>';
         topContentCard.onclick = () => { S.view = 'topcontent'; S.topContentSubject = null; S.topContentChapter = null; S.topContentCategory = 'lecture'; S.manzilYear = null; render(); window.scrollTo(0, 0); };
         main.appendChild(topContentCard);
         const featureGrid = el('div', 'home-feature-grid');
