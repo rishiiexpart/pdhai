@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>PadhAI — Boards, JEE & NEET</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#F8FAFC">
-  <link rel="apple-touch-icon" href="/icons/padhai-180.png">
-  <link rel="icon" type="image/png" href="/icons/padhai-192.png">
+  <meta name="theme-color" content="#F7FBF9">
+  <link rel="apple-touch-icon" href="/icons/padhai-512.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/padhai-512.png">
   <link rel="stylesheet" href="/padhai-install.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
   <style>
@@ -1700,6 +1700,7 @@
     function render() {
       applyTheme();
       renderHeader();
+      main.classList.remove('home-dashboard');
       main.textContent = '';
 
       if (S.view === 'profile') {
@@ -1725,11 +1726,13 @@
         main.appendChild(el('h1', null, 'Stream chuno'));
         tiles(Object.keys(DB.boards[S.board].classes[S.cls]).map(stream => ({ t: stream, d: 'Board subjects aur chapters', fn: () => selectExam('board', S.board, S.cls, stream) })));
       } else if (S.view === 'home') {
+        main.classList.add('home-dashboard');
         const selectedName = S.exam === 'board' ? DB.boards[S.board].name + ' · Class ' + S.cls + ' · ' + S.stream : DB.exams[S.exam].name;
         main.appendChild(el('p', 'eyebrow', 'Student Dashboard · ' + selectedName));
-        main.appendChild(el('h1', null, 'PadhAI Learning Hub'));
-        main.appendChild(el('p', 'lead', 'Apne selected exam ke chapters, lessons aur tests ka progress ek jagah dekhein.'));
+        main.appendChild(el('h1', null, "Ready for today's learning?"));
+        main.appendChild(el('p', 'lead', 'Your next step towards a brighter future starts here.'));
 
+        main.appendChild(el('p', 'sec-t home-section-title', 'Your Progress'));
         const tot = allChapters().length;
         const pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
         const pc = el('button', 'prog-card'); pc.type = 'button';
@@ -1737,25 +1740,46 @@
         pc.onclick = openAnalysis; main.appendChild(pc);
 
         const last = lsGet(lastStudyKey(), null);
+        main.appendChild(el('p', 'sec-t home-section-title', 'Up Next'));
         if (last && last.topic) {
-          const r = el('button', 'resume'); r.type = 'button';
-          const t = el('div'); t.append(el('small', null, 'Continue studying'), el('b', null, last.topic), el('small', null, `${last.sub} · ${last.ch}`));
-          r.append(t, el('span', 'go', '▶ Continue')); r.onclick = () => resumeLast(last); main.appendChild(r);
+          const r = el('button', 'resume home-next-card'); r.type = 'button';
+          const t = el('div'); t.append(el('small', null, 'Continue Learning'), el('b', null, last.topic), el('small', null, `${last.sub} · ${last.ch}`));
+          r.append(t, el('span', 'go', 'Continue →')); r.onclick = () => resumeLast(last); main.appendChild(r);
+          const browse = el('button', 'home-browse-link', 'Browse all subjects →'); browse.type = 'button';
+          browse.onclick = () => { S.view = 'subjects'; render(); }; main.appendChild(browse);
+        } else {
+          const active = el('button', 'resume home-next-card'); active.type = 'button';
+          active.append(el('div', null, '📚 Continue Learning'), el('span', 'go', 'Explore →'));
+          active.onclick = () => { S.view = 'subjects'; render(); }; main.appendChild(active);
         }
 
-        const active = el('button', 'resume'); active.type = 'button'; active.append(el('div', null, '📚 ' + selectedName), el('span', 'go', 'Open →')); active.onclick = () => { S.view = 'subjects'; render(); }; main.appendChild(active);
+        const featureGrid = el('div', 'home-feature-grid');
+        const mimiCard = el('button', 'home-feature-card mimi-feature'); mimiCard.type = 'button';
+        const mimiCopy = el('div', 'home-feature-copy');
+        mimiCopy.append(el('b', null, 'Mimi AI Teacher'), el('small', null, 'Ask. Learn. Understand.'));
+        mimiCopy.append(el('span', 'home-feature-cta', 'Chat with Mimi →'));
+        const mimiArt = el('div', 'home-feature-art');
+        const mimiImg = el('img'); mimiImg.src = '/images/mimi-avatar.jpg'; mimiImg.alt = 'Mimi, AI teacher'; mimiImg.loading = 'eager'; mimiImg.decoding = 'async';
+        mimiArt.appendChild(mimiImg); mimiCard.append(mimiCopy, mimiArt);
+        mimiCard.onclick = () => { S.view = 'aitutor'; render(); };
 
-        main.appendChild(el('p', 'sec-t', 'Practice tools'));
+        const rishiCard = el('button', 'home-feature-card rishi-feature'); rishiCard.type = 'button';
+        const rishiCopy = el('div', 'home-feature-copy');
+        rishiCopy.append(el('b', null, 'Rishi DPP'), el('small', null, 'Practice. Improve. Get better.'));
+        rishiCopy.append(el('span', 'home-feature-cta', 'Start DPP →'));
+        const rishiArt = el('div', 'home-feature-art rishi-feature-art');
+        const rishiImg = el('img'); rishiImg.src = '/images/rishi-avatar.jpg'; rishiImg.alt = 'Rishi, DPP specialist'; rishiImg.loading = 'eager'; rishiImg.decoding = 'async';
+        rishiImg.className = 'rishi-original-avatar';
+        rishiArt.appendChild(rishiImg); rishiCard.append(rishiCopy, rishiArt);
+        rishiCard.onclick = () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; };
+        featureGrid.append(mimiCard, rishiCard); main.appendChild(featureGrid);
+
+        main.appendChild(el('p', 'sec-t home-section-title', 'Practice tools'));
         const g = el('div', 'tool-row');
-        [
-          { t: '📝 Chapter Tests', d: 'Instant score & explanations', fn: () => { S.view = 'tests'; render(); } },
-          { t: '📑 Create DPP with Rishi', d: 'Rishi se accurate questions & solutions', fn: () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; } }
-        ].forEach(c => { const b = el('button', 'tool-card'); b.type = 'button'; b.append(el('b', null, c.t), el('small', null, c.d)); b.onclick = c.fn; g.appendChild(b); });
+        const testsCard = el('button', 'tool-card'); testsCard.type = 'button';
+        testsCard.append(el('b', null, '📝 Chapter Tests'), el('small', null, 'Instant score & explanations'));
+        testsCard.onclick = () => { S.view = 'tests'; render(); }; g.appendChild(testsCard);
         main.appendChild(g);
-        const ai = el('button', 'ai-banner'); ai.type = 'button';
-        const at = el('div'); at.append(el('b', null, '🤖 Personal AI Teacher'), el('small', null, 'PDF notes, question images & doubt help with Mimi'));
-        ai.append(at, el('span', 'go', 'Open →')); ai.onclick = () => { S.view = 'aitutor'; render(); };
-        main.appendChild(ai);
       } else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
         main.appendChild(el('h1', null, 'Board chuno'));
