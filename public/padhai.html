@@ -2303,7 +2303,7 @@
         settings.appendChild(el('label', null, 'Test settings'));
         const grid = el('div', 'test-settings-grid');
         const countWrap = el('div'); countWrap.appendChild(el('label', null, 'Number of questions'));
-        const countInput = document.createElement('input'); countInput.type = 'number'; countInput.min = '1'; countInput.max = '500'; countInput.step = '1'; countInput.value = '5';
+        const countInput = document.createElement('input'); countInput.type = 'number'; countInput.min = '1'; countInput.max = '500'; countInput.step = '1'; countInput.value = '1';
         countWrap.appendChild(countInput);
         const difficultyWrap = el('div'); difficultyWrap.appendChild(el('label', null, 'Difficulty'));
         const difficulty = document.createElement('select');
@@ -2422,7 +2422,14 @@
             q.opts.forEach((option, idx) => {
               const button = el('button', 'opt-btn' + (test.answers[i] === idx ? ' selected' : ''), String.fromCharCode(65 + idx) + '. ' + option);
               button.type = 'button'; button.setAttribute('aria-pressed', String(test.answers[i] === idx));
-              button.onclick = () => { test.answers[i] = idx; render(); };
+              button.onclick = () => {
+                test.answers[i] = idx;
+                card.querySelectorAll('.opt-btn').forEach((optionButton, optionIndex) => {
+                  optionButton.classList.toggle('selected', optionIndex === idx);
+                  optionButton.setAttribute('aria-pressed', String(optionIndex === idx));
+                });
+                answeredLabel.textContent = Object.keys(test.answers).length + ' / ' + test.questions.length + ' answered';
+              };
               card.appendChild(button);
             });
             main.appendChild(card);
