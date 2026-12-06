@@ -1313,31 +1313,6 @@
       saveProg();
     }
 
-    function getChapterQuestions(chName, subName) {
-      const bank = PYQ_BANK.filter(x => x.ch.toLowerCase() === chName.toLowerCase() && x.sub.toLowerCase() === subName.toLowerCase());
-      if (bank.length >= 2) return bank;
-      return [
-        {
-          tag: 'Chapter Test',
-          sub: subName,
-          ch: chName,
-          q: `What is the most important step for ${chName} (${subName}) in the exam?`,
-          opts: ['Understand concepts and formulas, then practise', 'Memorise without understanding', 'Skip numericals', 'Skip revision'],
-          ans: 0,
-          exp: 'Understanding concepts and formulas plus regular practice improves both accuracy and marks.'
-        },
-        {
-          tag: 'Chapter Test',
-          sub: subName,
-          ch: chName,
-          q: `What is the best way to solve a tough question during the test?`,
-          opts: ['Write the given data and the rule/formula', 'Guess randomly', 'Do not read the full question', 'Waste time'],
-          ans: 0,
-          exp: 'Writing the given values and the relevant concept/formula makes the solution clear and fast.'
-        }
-      ];
-    }
-
     const $ = s => document.querySelector(s);
     const main = $('#main');
 
