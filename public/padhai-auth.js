@@ -115,7 +115,7 @@ function mergeData(local, cloud) {
 }
 
 async function syncCloudData() {
-  if (!session?.access_token) return;
+  if (!session?.access_token) return false;
   const profileKey = "padhai-student-profile-v1";
   const progressKey = "padhai-exam-progress-v1";
   const localProfile = getStored(profileKey);
@@ -123,17 +123,19 @@ async function syncCloudData() {
   const headers = { authorization: "Bearer " + session.access_token, "content-type": "application/json" };
   try {
     const response = await fetch("/api/student/sync", { headers });
-    if (!response.ok) return status("Signed in, but cloud sync is not ready yet. Your device data remains available.");
+    if (!response.ok) { status("Signed in, but cloud sync is not ready yet. Your device data remains available."); return false; }
     const cloud = await response.json();
     const profile = localProfile || cloud.profile;
     const progress = mergeData(localProgress, cloud.progress || {});
     if (profile) setStored(profileKey, profile);
     setStored(progressKey, progress);
     const saved = await fetch("/api/student/sync", { method: "PUT", headers, body: JSON.stringify({ profile, progress }) });
-    if (!saved.ok) status("Signed in. Cloud sync could not finish; your device data remains available.");
+    if (!saved.ok) { status("Signed in. Cloud sync could not finish; your device data remains available."); return false; }
     if (!localProfile && cloud.profile) location.reload();
+    return true;
   } catch {
     status("Signed in. Cloud sync is temporarily unavailable; your device data remains available.");
+    return false;
   }
 }
 
@@ -163,7 +165,16 @@ function updateAccountButton() {
 function signOutPrompt() {
   const email = session?.user?.email || "Student";
   if (!window.confirm("Signed in as " + email + ". Sign out of PadhAI?")) return;
-  void supabase.auth.signOut().then(() => { session = null; updateAccountButton(); location.reload(); });
+  void (async () => {
+    const synced = await syncCloudData();
+    if (synced) {
+      try { localStorage.removeItem("padhai-student-profile-v1"); localStorage.removeItem("padhai-exam-progress-v1"); } catch {}
+    }
+    await supabase.auth.signOut();
+    session = null;
+    updateAccountButton();
+    location.reload();
+  })();
 }
 
 function installAccessGuards() {
