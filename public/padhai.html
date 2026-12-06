@@ -2023,16 +2023,7 @@
         addVideoLink('Most viewed options', 'Search for highly viewed videos; compare views with teaching quality.', [queryBase, 'most viewed'].join(' '), 'POPULAR');
         main.appendChild(resultGrid);
 
-        const channelHeading = el('p', 'sec-t home-section-title', 'Educators for your selected stream');
-        main.appendChild(channelHeading);
-        const channelGrid = el('div', 'top-content-channels');
-        curatedChannels.forEach(item => {
-          const link = el('a', 'top-content-channel');
-          link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-          link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open channel ↗'));
-          channelGrid.appendChild(link);
-        });
-        main.appendChild(channelGrid);
+
         const disclaimer = el('p', 'top-content-disclaimer', 'Recommendations are filtered by your selected exam, board, class, stream and subject. YouTube search results can change, so check the latest syllabus and board pattern before following a video. PadhAI does not claim an official ranking.');
         main.appendChild(disclaimer);
       } else if (S.view === 'board') {
