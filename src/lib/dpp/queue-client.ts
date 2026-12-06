@@ -48,6 +48,18 @@ const TASKS_PATH = "/api/dpp/tasks";
 const DEFAULT_INTERVAL_MS = 1200;
 const MAX_ENQUEUE_RATE_LIMIT_RETRIES = 3;
 
+function studentAuthHeader(): Record<string, string> {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith("sb-") || !key.endsWith("-auth-token")) continue;
+      const value = JSON.parse(localStorage.getItem(key) || "null") as { access_token?: unknown } | null;
+      if (typeof value?.access_token === "string") return { authorization: `Bearer ${value.access_token}` };
+    }
+  } catch { /* browser storage may be unavailable */ }
+  return {};
+}
+
 /** Honour the server's Retry-After response; use bounded exponential backoff if absent. */
 function retryAfterMs(response: Response, attempt: number): number {
   const value = response.headers.get("retry-after")?.trim();
@@ -84,7 +96,7 @@ export async function enqueueDppTask(
     try {
       response = await doFetch(TASKS_PATH, {
         method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
+        headers: { "content-type": "application/json", accept: "application/json", ...studentAuthHeader() },
         body: JSON.stringify({ kind, images }),
         ...(options.signal ? { signal: options.signal } : {}),
       });
@@ -132,7 +144,7 @@ export async function pollDppTask<T>(id: string, options: QueueClientOptions = {
     let response: Response;
     try {
       response = await doFetch(url, {
-        headers: { accept: "application/json" },
+        headers: { accept: "application/json", ...studentAuthHeader() },
         ...(options.signal ? { signal: options.signal } : {}),
       });
     } catch {

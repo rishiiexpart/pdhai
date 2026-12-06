@@ -22,6 +22,10 @@ import { Route as ApiOwnerStatusRouteImport } from './routes/api/owner/status'
 import { Route as ApiPublicChapterNotesRouteImport } from './routes/api/public/chapter-notes'
 import { Route as ApiPublicLessonRouteImport } from './routes/api/public/lesson'
 import { Route as ApiDppTasksIdRouteImport } from './routes/api/dpp.tasks.$id'
+import { Route as ApiAuthConfigRouteImport } from './routes/api/auth.config'
+import { Route as ApiStudentSyncRouteImport } from './routes/api/student.sync'
+import { Route as ApiStudentDppRouteImport } from './routes/api/student.dpp'
+import { Route as ApiStudentTestAttemptRouteImport } from './routes/api/student.test-attempt'
 import { Route as ApiOwnerNotesGenerateRouteImport } from './routes/api/owner/notes/generate'
 import { Route as ApiOwnerNotesPublishRouteImport } from './routes/api/owner/notes/publish'
 import { Route as ApiOwnerNotesReviewQueueRouteImport } from './routes/api/owner/notes/review-queue'
@@ -92,6 +96,27 @@ const ApiDppTasksIdRoute = ApiDppTasksIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiDppTasksRoute,
 } as any)
+const ApiAuthConfigRoute = ApiAuthConfigRouteImport.update({
+  id: '/api/auth/config',
+  path: '/api/auth/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudentSyncRoute = ApiStudentSyncRouteImport.update({
+  id: '/api/student/sync',
+  path: '/api/student/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudentDppRoute = ApiStudentDppRouteImport.update({
+  id: '/api/student/dpp',
+  path: '/api/student/dpp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudentTestAttemptRoute = ApiStudentTestAttemptRouteImport.update({
+  id: '/api/student/test-attempt',
+  path: '/api/student/test-attempt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 const ApiOwnerNotesGenerateRoute = ApiOwnerNotesGenerateRouteImport.update({
   id: '/api/owner/notes/generate',
   path: '/api/owner/notes/generate',
@@ -123,6 +148,10 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/dpp': typeof ApiDppRouteWithChildren
   '/api/dpp/tasks': typeof ApiDppTasksRouteWithChildren
+  '/api/auth/config': typeof ApiAuthConfigRoute
+  '/api/student/sync': typeof ApiStudentSyncRoute
+  '/api/student/dpp': typeof ApiStudentDppRoute
+  '/api/student/test-attempt': typeof ApiStudentTestAttemptRoute
   '/api/owner/notes-session': typeof ApiOwnerNotesSessionRoute
   '/api/owner/status': typeof ApiOwnerStatusRoute
   '/api/public/chapter-notes': typeof ApiPublicChapterNotesRoute
@@ -134,6 +163,10 @@ export interface FileRoutesByFullPath {
   '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesByTo {
+  '/api/auth/config': typeof ApiAuthConfigRoute
+  '/api/student/sync': typeof ApiStudentSyncRoute
+  '/api/student/dpp': typeof ApiStudentDppRoute
+  '/api/student/test-attempt': typeof ApiStudentTestAttemptRoute
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
@@ -153,6 +186,10 @@ export interface FileRoutesByTo {
   '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesById {
+  '/api/auth/config': typeof ApiAuthConfigRoute
+  '/api/student/sync': typeof ApiStudentSyncRoute
+  '/api/student/dpp': typeof ApiStudentDppRoute
+  '/api/student/test-attempt': typeof ApiStudentTestAttemptRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
@@ -183,6 +220,14 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
@@ -202,6 +247,10 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
@@ -221,6 +270,10 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
@@ -240,6 +293,10 @@ export interface RootRouteChildren {
   ApiAskRoute: typeof ApiAskRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiDppRoute: typeof ApiDppRouteWithChildren
+  ApiAuthConfigRoute: typeof ApiAuthConfigRoute
+  ApiStudentSyncRoute: typeof ApiStudentSyncRoute
+  ApiStudentDppRoute: typeof ApiStudentDppRoute
+  ApiStudentTestAttemptRoute: typeof ApiStudentTestAttemptRoute
   ApiOwnerNotesSessionRoute: typeof ApiOwnerNotesSessionRoute
   ApiOwnerStatusRoute: typeof ApiOwnerStatusRoute
   ApiPublicChapterNotesRoute: typeof ApiPublicChapterNotesRoute
@@ -307,6 +364,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/dpp/tasks'
       preLoaderRoute: typeof ApiDppTasksRouteImport
       parentRoute: typeof ApiDppRoute
+    }
+    '/api/auth/config': {
+      id: '/api/auth/config'
+      path: '/api/auth/config'
+      fullPath: '/api/auth/config'
+      preLoaderRoute: typeof ApiAuthConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/student/sync': {
+      id: '/api/student/sync'
+      path: '/api/student/sync'
+      fullPath: '/api/student/sync'
+      preLoaderRoute: typeof ApiStudentSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/student/dpp': {
+      id: '/api/student/dpp'
+      path: '/api/student/dpp'
+      fullPath: '/api/student/dpp'
+      preLoaderRoute: typeof ApiStudentDppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/student/test-attempt': {
+      id: '/api/student/test-attempt'
+      path: '/api/student/test-attempt'
+      fullPath: '/api/student/test-attempt'
+      preLoaderRoute: typeof ApiStudentTestAttemptRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/owner/notes-session': {
       id: '/api/owner/notes-session'
@@ -405,6 +490,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAskRoute: ApiAskRoute,
   ApiChatRoute: ApiChatRoute,
   ApiDppRoute: ApiDppRouteWithChildren,
+  ApiAuthConfigRoute: ApiAuthConfigRoute,
+  ApiStudentSyncRoute: ApiStudentSyncRoute,
+  ApiStudentDppRoute: ApiStudentDppRoute,
+  ApiStudentTestAttemptRoute: ApiStudentTestAttemptRoute,
   ApiOwnerNotesSessionRoute: ApiOwnerNotesSessionRoute,
   ApiOwnerStatusRoute: ApiOwnerStatusRoute,
   ApiPublicChapterNotesRoute: ApiPublicChapterNotesRoute,

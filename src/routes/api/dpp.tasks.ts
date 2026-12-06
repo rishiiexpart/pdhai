@@ -5,6 +5,7 @@ import { readImages } from "@/lib/dpp/extract-guard";
 import { scheduleInlineWorker } from "@/worker/inline.server";
 import { readJsonObject } from "@/lib/http/request-validation";
 import { enforceRateLimit } from "@/lib/http/rate-limit.server";
+import { authenticateStudent } from "@/lib/auth/student-auth.server";
 
 /**
  * Guest-accessible enqueue endpoint for background DPP work.
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/api/dpp/tasks")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const identity = await authenticateStudent(request);
+        if (!identity) return json({ error: "Sign in is required to use Rishi DPP." }, 401);
         const limited = enforceRateLimit(request, { scope: "dpp-enqueue", limit: 12, windowMs: 60_000 });
         if (limited) return limited;
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);
@@ -44,7 +47,7 @@ export const Route = createFileRoute("/api/dpp/tasks")({
         if ("error" in images) return json({ error: images.error }, 400);
 
         const store = await resolveTaskStore();
-        const task = await store.create({ kind: body.kind, payload: { images: images.images } });
+        const task = await store.create({ kind: body.kind, payload: { images: images.images, ownerId: identity.userId } });
 
         // Single-container deployments have no separate worker: start draining in-process.
         scheduleInlineWorker();

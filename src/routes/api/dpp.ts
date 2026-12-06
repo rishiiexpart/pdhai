@@ -6,6 +6,7 @@ import { extractJson, normalizeAnalysis, normalizeBatch, normalizeSolutions } fr
 import { isIncomplete, rawQuestionCount } from "@/lib/dpp/extract-guard";
 import { readJsonObject } from "@/lib/http/request-validation";
 import { enforceRateLimit } from "@/lib/http/rate-limit.server";
+import { authenticateStudent } from "@/lib/auth/student-auth.server";
 
 const MAX_IMAGE_CHARS = 4_500_000;
 const MAX_BODY_BYTES = 20_000_000;
@@ -71,6 +72,7 @@ export const Route = createFileRoute("/api/dpp")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (!(await authenticateStudent(request))) return plain("Sign in is required to use Rishi DPP.", 401);
         const limited = enforceRateLimit(request, { scope: "dpp-direct", limit: 12, windowMs: 60_000 });
         if (limited) return plain("Too many DPP requests. Please wait a moment and try again.", 429);
         const parsed = await readJsonObject(request, MAX_BODY_BYTES);

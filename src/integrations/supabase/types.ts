@@ -126,53 +126,109 @@ export type Database = {
         }
         Relationships: []
       }
-      question_solutions: {
+      student_dpp_history: {
         Row: {
-          cache_key: string
           created_at: string
-          lease_token: string | null
-          lease_until: string | null
-          payload: Json | null
+          dpp_id: string
+          id: string
+          question_count: number
+          title: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
-          cache_key: string
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          dpp_id: string
+          id?: string
+          question_count?: number
+          title?: string
+          user_id: string
         }
         Update: {
-          cache_key?: string
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          dpp_id?: string
+          id?: string
+          question_count?: number
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
-      topic_lessons: {
+      student_profiles: {
         Row: {
-          cache_key: string
           created_at: string
-          lease_token: string | null
-          lease_until: string | null
-          payload: Json | null
+          exam_profile: NonNullable<Json>
+          updated_at: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
-          cache_key: string
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam_profile?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
         }
         Update: {
-          cache_key?: string
           created_at?: string
-          lease_token?: string | null
-          lease_until?: string | null
-          payload?: Json | null
+          exam_profile?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      student_progress: {
+        Row: {
+          exam_scope: string
+          progress: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          exam_scope: string
+          progress?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          exam_scope?: string
+          progress?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      student_test_attempts: {
+        Row: {
+          attempted_at: string
+          chapter: string
+          exam_scope: string
+          id: string
+          score: number
+          subject: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at: string
+          chapter?: string
+          exam_scope: string
+          id?: string
+          score?: number
+          subject?: string
+          total?: number
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          chapter?: string
+          exam_scope?: string
+          id?: string
+          score?: number
+          subject?: string
+          total?: number
+          user_id?: string
         }
         Relationships: []
       }
@@ -181,10 +237,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_learning_cache: {
-        Args: { p_key: string; p_kind: string; p_token: string }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never

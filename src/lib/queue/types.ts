@@ -13,7 +13,7 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export type TaskProgress = { step: number; total: number; message?: string };
 
-export type TaskPayload = { images: string[] };
+export type TaskPayload = { images: string[]; ownerId?: string };
 
 /** Which provider/key/model actually answered, so a stuck queue can be diagnosed. */
 export type ProviderInfo = { id: string; model: string; keyIndex: number; stub?: boolean };

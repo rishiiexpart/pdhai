@@ -138,7 +138,18 @@ export async function filesToPages(files: File[], onProgress: (p: Progress) => v
  * Synchronous call, kept as the fallback for when the background queue is unavailable.
  */
 async function postDppSync<T>(body: unknown): Promise<T> {
-  const res = await fetch("/api/dpp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let token = "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith("sb-") || !key.endsWith("-auth-token")) continue;
+      const value = JSON.parse(localStorage.getItem(key) || "null") as { access_token?: unknown } | null;
+      if (typeof value?.access_token === "string") { token = value.access_token; break; }
+    }
+  } catch { /* browser storage may be unavailable */ }
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch("/api/dpp", { method: "POST", headers, body: JSON.stringify(body) });
   if (!res.ok) {
     const text = (await res.text().catch(() => "")).slice(0, 300);
     throw new Error(text || "Mimi abhi jawab nahi de pa rahi.");
