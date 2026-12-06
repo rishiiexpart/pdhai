@@ -1281,13 +1281,13 @@
     ];
 
     function getPyqSourceArchives() {
-      if (S.exam === 'jee') return [{ label: 'NTA JEE Main official archive', url: 'https://jeemain.nta.nic.in/' }];
-      if (S.exam === 'neet') return [{ label: 'NTA NEET official archive', url: 'https://neet.nta.nic.in/documents/' }];
+      if (S.exam === 'jee') return [{ label: 'JEE Main · NTA question papers & archive', url: 'https://jeemain.nta.nic.in/document-category/archive/' }];
+      if (S.exam === 'neet') return [{ label: 'NEET UG · NTA question papers & archive', url: 'https://neet.nta.nic.in/document-category/archive/' }];
       if (S.board === 'asseb') return [
-        { label: 'ASSEB official downloads', url: 'https://site.sebaonline.org/downloads/' },
-        { label: 'AHSEC official portal', url: 'https://ahsec.assam.gov.in/' }
+        { label: 'ASSEB Division-I · HSLC papers & downloads', url: 'https://site.sebaonline.org/downloads/' },
+        { label: 'ASSEB Division-II · HS papers', url: 'https://ahsec.assam.gov.in/' }
       ];
-      return [{ label: 'CBSE official previous-year papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }];
+      return [{ label: 'CBSE · Previous-year question papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }];
     }
 
     function getCachedTestPracticeQuestions() {
@@ -2409,7 +2409,9 @@
         settings.appendChild(grid); builder.appendChild(settings);
         const availability = el('div', 'test-result');
         const start = el('button', 'test-primary', 'Generate practice & start'); start.type = 'button';
-        const archiveBox = el('div', 'test-muted');
+        const archiveBox = el('div', 'test-result');
+        archiveBox.appendChild(el('strong', null, 'Official question-paper archives'));
+        archiveBox.appendChild(el('p', 'test-muted', 'Year-wise official papers open from the exam boards. These PDFs are source links; they are not yet imported into PadhAI as verified chapter-wise questions.'));
         getPyqSourceArchives().forEach(source => {
           const link = el('a', null, source.label); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
           link.style.cssText = 'display:inline-block;margin:4px 10px 0 0;color:var(--accent);text-decoration:underline';
