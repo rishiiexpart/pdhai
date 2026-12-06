@@ -2637,8 +2637,14 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
         body: JSON.stringify({ messages, lang: S.lang, mode: mode || 'chat', chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
       });
-      if (!res.ok || !res.body) {
+      const responseType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || !res.body || responseType.includes('text/html')) {
         const t = await res.text().catch(() => '');
+        // A missing API route can fall through to the SPA and return index.html.
+        // Never show the website's HTML source as Mimi's answer.
+        if (responseType.includes('text/html') || /^\\s*(?:<!doctype\\s+html|<html[\\s>])/i.test(t)) {
+          throw new Error('Mimi ka AI server abhi connect nahi ho pa raha. Thodi der baad dobara try karo.');
+        }
         if (res.status === 402) throw new Error(t || 'OpenRouter free quota is unavailable right now. No paid model was used.');
         if (res.status === 429) throw new Error('Too many questions at once. Try again in a minute.');
         throw new Error(t || 'Mimi cannot respond right now. Please try again.');
