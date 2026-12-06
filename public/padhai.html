@@ -1338,6 +1338,7 @@
             typeof item.explanation !== 'string' || !item.explanation.trim()) return;
         result.push({
           tag: 'AI Practice · not a PYQ', sourceType: 'ai-practice', exam: S.exam, board: S.board || null,
+          classLevel: S.cls || null, stream: S.stream || null,
           difficulty: ['easy','moderate','tough'].includes(item.difficulty) ? item.difficulty : (difficulty === 'mixed' ? 'moderate' : difficulty),
           sub, ch, q: item.question.trim(), opts: item.options.map(x => x.trim()),
           ans: item.correctIndex, exp: item.explanation.trim()
