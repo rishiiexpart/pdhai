@@ -1842,38 +1842,40 @@
         const curatedChannels = [];
         if (S.exam === 'jee') {
           curatedChannels.push(
-            { name: 'JEE Wallah', detail: 'JEE Main/Advanced · Physics, Chemistry & Mathematics', url: 'https://www.youtube.com/@PW-JEEWallah' },
-            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision & problem solving', url: 'https://www.youtube.com/@edunitimg' },
-            { name: 'Physics Galaxy', detail: 'Physics concepts · JEE problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld' }
+            { name: 'JEE Wallah', detail: 'JEE Main/Advanced · Physics, Chemistry & Mathematics', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
+            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision & problem solving', url: 'https://www.youtube.com/@edunitimg/playlists' },
+            { name: 'Physics Galaxy', detail: 'Physics concepts · JEE problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld/playlists' }
           );
         } else if (S.exam === 'neet') {
           curatedChannels.push(
-            { name: 'Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany & Zoology', url: 'https://www.youtube.com/@PW-NEETWallah' },
-            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics & Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation' }
+            { name: 'Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany & Zoology', url: 'https://www.youtube.com/@PW-NEETWallah/playlists' },
+            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics & Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
         } else if (S.stream === 'Arts') {
           curatedChannels.push(
-            { name: 'Adda247 Humanities Class 12', detail: 'History, Political Science, Geography, Economics, Sociology & Psychology', url: 'https://www.youtube.com/@humanitiesadda247' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures, NCERT & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation' }
+            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures, NCERT & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
+          );
+          if (Number(S.cls) === 12) curatedChannels.unshift(
+            { name: 'Adda247 Humanities Class 12', detail: 'History, Political Science, Geography, Economics, Sociology & Psychology', url: 'https://www.youtube.com/@humanitiesadda247/playlists' }
           );
           if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Arts', detail: 'Assam HS Arts · regional board-focused classes', url: 'https://www.youtube.com/@AssamArtsPW' }
+            { name: 'PW Assam Arts', detail: 'Assam HS Arts · regional board-focused classes', url: 'https://www.youtube.com/@AssamArtsPW/playlists' }
           );
         } else if (S.stream === 'Commerce') {
           curatedChannels.push(
-            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics & Applied Maths', url: 'https://www.youtube.com/@commercewallahpw' },
-            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies & Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · complete subject courses', url: 'https://www.youtube.com/@MagnetBrainsEducation' }
+            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics & Applied Maths', url: 'https://www.youtube.com/@commercewallahpw/playlists' },
+            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies & Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial/playlists' },
+            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · complete subject courses', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
         } else {
           curatedChannels.push(
-            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation' }
+            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures & revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
           );
           if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Maths, Biology & English', url: 'https://www.youtube.com/@class12byunacademy' }
+            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Maths, Biology & English', url: 'https://www.youtube.com/@class12byunacademy/playlists' }
           );
           if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Science', detail: 'Assam HS Science · regional board-focused classes', url: 'https://www.youtube.com/@PWAssam-Science' }
+            { name: 'PW Assam Science', detail: 'Assam HS Science · regional board-focused classes', url: 'https://www.youtube.com/@PWAssam-Science/playlists' }
           );
         }
 
@@ -1910,6 +1912,19 @@
             manzilSection.appendChild(el('p', 'top-content-note', 'Manzil is a JEE series. Only JEE students see this section.'));
           }
           main.appendChild(manzilSection);
+          const jeeChannels = el('section', 'manzil-section');
+          const jeeChannelsHead = el('div', 'manzil-section-head');
+          jeeChannelsHead.append(el('div', null, '🎓 JEE EDUCATOR PLAYLISTS'), el('small', null, 'Subject-wise JEE learning channels'));
+          jeeChannels.appendChild(jeeChannelsHead);
+          const jeeChannelGrid = el('div', 'top-content-channels');
+          curatedChannels.forEach(item => {
+            const link = el('a', 'top-content-channel');
+            link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open playlists ↗'));
+            jeeChannelGrid.appendChild(link);
+          });
+          jeeChannels.appendChild(jeeChannelGrid);
+          main.appendChild(jeeChannels);
         } else {
           const curatedSection = el('section', 'manzil-section');
           const curatedHead = el('div', 'manzil-section-head');
@@ -1919,7 +1934,7 @@
           curatedChannels.forEach(item => {
             const link = el('a', 'top-content-channel');
             link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open channel ↗'));
+            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open playlists ↗'));
             curatedGrid.appendChild(link);
           });
           curatedSection.appendChild(curatedGrid);
