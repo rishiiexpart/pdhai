@@ -110,7 +110,9 @@ describe("SmartLearn board mode", () => {
   it("passes AI-selected visual metadata to the supplied classroom iframe", () => {
     expect(html).toContain("visual: ST.slides[ST.i]?.visual || 'auto'");
     expect(html).toContain("visualMatch?.[1] || 'auto'");
-    expect(html).toContain("const src = entry?.scene ? '/scenes/host.html' : '/mimi-classroom.html'");
+    expect(html).toContain("const src = '/mimi-classroom.html';");
+    expect(html).not.toContain("'/scenes/host.html'");
+    expect(html).not.toContain("fetch('/scenes/explorers.json')");
     const classroom = readFileSync("public/mimi-classroom.html", "utf8");
     expect(classroom).toContain('allowed.includes(data.visual) ? data.visual : "concept"');
   });

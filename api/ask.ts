@@ -45,36 +45,56 @@ async function readJsonObject(request: Request): Promise<Record<string, unknown>
   }
 }
 
+interface RawAskInput {
+  messages?: unknown;
+  lang?: unknown;
+  mode?: unknown;
+  chapter?: unknown;
+  file?: unknown;
+}
+
+interface RawFileInput {
+  dataUrl?: unknown;
+  mediaType?: unknown;
+  name?: unknown;
+}
+
 function parseAskBody(value: Record<string, unknown>): AskBody | null {
-  if (!Array.isArray(value.messages) || value.messages.length < 1 || value.messages.length > MAX_MESSAGES) return null;
+  const input = value as RawAskInput;
+  if (!Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > MAX_MESSAGES) return null;
   const messages: AskMessage[] = [];
-  for (const item of value.messages) {
-    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant")) return null;
-    if (typeof item.content !== "string" || item.content.length > 4000) return null;
-    messages.push({ role: item.role, content: item.content });
+  for (const item of input.messages) {
+    if (!isRecord(item)) return null;
+    const itemRecord = item as Record<string, unknown>;
+    const role = itemRecord["role"];
+    const content = itemRecord["content"];
+    if (role !== "user" && role !== "assistant") return null;
+    if (typeof content !== "string" || content.length > 4000) return null;
+    messages.push({ role, content });
   }
   if (messages.at(-1)?.role !== "user") return null;
-  if (value.lang !== undefined && (typeof value.lang !== "string" || value.lang.length > 30)) return null;
-  if (value.mode !== undefined && (typeof value.mode !== "string" || value.mode.length > 40)) return null;
-  if (value.chapter !== undefined && (typeof value.chapter !== "string" || value.chapter.length > 200)) return null;
+  if (input.lang !== undefined && (typeof input.lang !== "string" || input.lang.length > 30)) return null;
+  if (input.mode !== undefined && (typeof input.mode !== "string" || input.mode.length > 40)) return null;
+  if (input.chapter !== undefined && (typeof input.chapter !== "string" || input.chapter.length > 200)) return null;
 
   let file: AskBody["file"];
-  if (value.file === null || value.file === undefined) {
+  if (input.file === null || input.file === undefined) {
     file = null;
   } else {
-    if (!isRecord(value.file)) return null;
-    const { dataUrl, mediaType, name } = value.file;
+    if (!isRecord(input.file)) return null;
+    const rawFile = input.file as RawFileInput;
+    const { dataUrl, mediaType, name } = rawFile;
     if (typeof dataUrl !== "string" || dataUrl.length > MAX_FILE_CHARS) return null;
     if (typeof mediaType !== "string" || !ALLOWED_FILE_TYPES.test(mediaType)) return null;
     if (typeof name !== "string" || name.length > 255) return null;
-    if (!dataUrl.startsWith(`data:${mediaType};base64,`) || !/^data:[^,]+;base64,[A-Za-z0-9+/=\\r\\n]+$/.test(dataUrl)) return null;
+    if (!dataUrl.startsWith(`data:${mediaType};base64,`) || !/^data:[^,]+;base64,[A-Za-z0-9+/=\r\n]+$/.test(dataUrl)) return null;
     file = { dataUrl, mediaType, name };
   }
   return {
     messages,
-    ...(typeof value.lang === "string" ? { lang: value.lang } : {}),
-    ...(typeof value.chapter === "string" ? { chapter: value.chapter } : {}),
-    ...(typeof value.mode === "string" ? { mode: value.mode } : {}),
+    ...(typeof input.lang === "string" ? { lang: input.lang } : {}),
+    ...(typeof input.chapter === "string" ? { chapter: input.chapter } : {}),
+    ...(typeof input.mode === "string" ? { mode: input.mode } : {}),
     file,
   };
 }
