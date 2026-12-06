@@ -76,7 +76,7 @@
   --good: #39A96B;
 }
 .col .hd { padding: 14px 2px 12px; }
-.col .brand::before { background-image: url('/icons/padhai-512.png'); }
+.col .brand::before { background-image: url('/icons/padhai-192.png'); }
 .col .card,.col .row,.col .tile,.col .material-card,.col .tool-card {
   border-radius: 18px;
   box-shadow: 0 5px 18px rgba(25, 52, 85, .055);
