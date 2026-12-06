@@ -87,7 +87,7 @@ function parseAskBody(value: Record<string, unknown>): AskBody | null {
     if (typeof dataUrl !== "string" || dataUrl.length > MAX_FILE_CHARS) return null;
     if (typeof mediaType !== "string" || !ALLOWED_FILE_TYPES.test(mediaType)) return null;
     if (typeof name !== "string" || name.length > 255) return null;
-    if (!dataUrl.startsWith(`data:${mediaType};base64,`) || !/^data:[^,]+;base64,[A-Za-z0-9+/=\\r\\n]+$/.test(dataUrl)) return null;
+    if (!dataUrl.startsWith(`data:${mediaType};base64,`) || !/^data:[^,]+;base64,[A-Za-z0-9+/=\r\n]+$/.test(dataUrl)) return null;
     file = { dataUrl, mediaType, name };
   }
   return {
