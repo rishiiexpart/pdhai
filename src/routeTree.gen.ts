@@ -163,6 +163,10 @@ export interface FileRoutesByFullPath {
   '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesByTo {
+  '/api/auth/config': typeof ApiAuthConfigRoute
+  '/api/student/sync': typeof ApiStudentSyncRoute
+  '/api/student/dpp': typeof ApiStudentDppRoute
+  '/api/student/test-attempt': typeof ApiStudentTestAttemptRoute
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
   '/mimi': typeof MimiRoute
@@ -182,6 +186,10 @@ export interface FileRoutesByTo {
   '/api/owner/notes/save-draft': typeof ApiOwnerNotesSaveDraftRoute
 }
 export interface FileRoutesById {
+  '/api/auth/config': typeof ApiAuthConfigRoute
+  '/api/student/sync': typeof ApiStudentSyncRoute
+  '/api/student/dpp': typeof ApiStudentDppRoute
+  '/api/student/test-attempt': typeof ApiStudentTestAttemptRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/create-dpp': typeof CreateDppRoute
@@ -216,6 +224,10 @@ export interface FileRouteTypes {
     | '/api/student/sync'
     | '/api/student/dpp'
     | '/api/student/test-attempt'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
@@ -235,6 +247,10 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
@@ -254,6 +270,10 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/dpp'
     | '/api/dpp/tasks'
+    | '/api/auth/config'
+    | '/api/student/sync'
+    | '/api/student/dpp'
+    | '/api/student/test-attempt'
     | '/api/owner/notes-session'
     | '/api/owner/status'
     | '/api/public/chapter-notes'
