@@ -24,7 +24,9 @@ describe("PadhAI student authentication", () => {
   it("keeps public learning available while protecting personal progress, Notes, Tests and Rishi DPP", () => {
     const auth = read("public/padhai-auth.js");
     const dpp = read("src/components/dpp/DppApp.tsx");
-    expect(auth).toContain('label === "Notes" || label === "Tests"');
+    expect(auth).toContain('const gatedNav = label === "Notes"');
+    expect(auth).toContain('notesCard.textContent?.includes("Chapter Notes")');
+    expect(auth).not.toContain('label === "Tests"');
     expect(auth).toContain('target.closest(".prog-card, .rishi-feature, .material-card")');
     expect(dpp).toContain("if (!signedIn)");
     expect(dpp).toContain("Sign in to use Rishi DPP");
