@@ -162,14 +162,34 @@ function updateAccountButton() {
   const label = session?.user ? "My Account" : "Login";
   if (button.textContent !== label) button.textContent = label;
 }
+function restoreAccountLocalData() {
+  const userId = session?.user?.id;
+  if (!userId) return;
+  const profileKey = "padhai-student-profile-v1";
+  const progressKey = "padhai-exam-progress-v1";
+  if (!getStored(profileKey)) {
+    const saved = getStored("padhai-account-" + userId + "-profile");
+    if (saved) setStored(profileKey, saved);
+  }
+  if (!getStored(progressKey)) {
+    const saved = getStored("padhai-account-" + userId + "-progress");
+    if (saved) setStored(progressKey, saved);
+  }
+}
+
 function signOutPrompt() {
   const email = session?.user?.email || "Student";
   if (!window.confirm("Signed in as " + email + ". Sign out of PadhAI?")) return;
   void (async () => {
-    const synced = await syncCloudData();
-    if (synced) {
-      try { localStorage.removeItem("padhai-student-profile-v1"); localStorage.removeItem("padhai-exam-progress-v1"); } catch {}
+    const userId = session?.user?.id;
+    if (userId) {
+      const profile = getStored("padhai-student-profile-v1");
+      const progress = getStored("padhai-exam-progress-v1");
+      if (profile) setStored("padhai-account-" + userId + "-profile", profile);
+      if (progress) setStored("padhai-account-" + userId + "-progress", progress);
     }
+    await syncCloudData();
+    try { localStorage.removeItem("padhai-student-profile-v1"); localStorage.removeItem("padhai-exam-progress-v1"); } catch {}
     await supabase.auth.signOut();
     session = null;
     updateAccountButton();
@@ -208,8 +228,10 @@ async function init() {
   supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const current = await supabase.auth.getSession();
   session = current.data.session;
+  restoreAccountLocalData();
   supabase.auth.onAuthStateChange((_event, nextSession) => {
     session = nextSession;
+    if (nextSession) restoreAccountLocalData();
     updateAccountButton();
     if (nextSession) void syncCloudData();
   });
