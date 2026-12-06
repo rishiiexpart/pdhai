@@ -2660,7 +2660,7 @@
         const t = await res.text().catch(() => '');
         if (res.status === 402) throw new Error(t.slice(0, 500) || 'OpenRouter free quota is unavailable right now. No paid model was used.');
         if (res.status === 429) throw new Error(t.slice(0, 500) || 'Too many questions at once. Try again in a minute.');
-        if (isHtml || /^\\s*<!doctype html|^\\s*<html[\\s>]/i.test(t)) {
+        if (isHtml || /^\s*<!doctype html|^\s*<html[\s>]/i.test(t)) {
           throw new Error('Mimi API route se AI response ke badle website HTML aa raha hai. Preview/deployment mein /api/ask backend route check karo.');
         }
         throw new Error(t.slice(0, 500) || `Mimi server error (HTTP ${res.status}). Please try again.`);
