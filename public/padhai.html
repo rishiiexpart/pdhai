@@ -234,7 +234,7 @@
     .test-muted{color:var(--muted);font-size:.84rem}
     .test-option.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
     .test-clock{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--accent)}
-    .test-result{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2)}
+    .test-result,.test-availability{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2)}
     @media(max-width:420px){.test-settings-grid{grid-template-columns:1fr}}
     .opt-btn { display:block; width:100%; text-align:left; margin-top:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface2); }
     .opt-btn.ok { border-color:var(--good); background:color-mix(in srgb,var(--good) 18%,var(--surface)); }
@@ -1469,7 +1469,7 @@
       plans.type = 'button'; plans.onclick = () => { moreMenu.hidden = true; S.view = 'plans'; render(); window.scrollTo(0, 0); };
       moreMenu.appendChild(plans);
       if (S.profile) {
-        const change = el('button', 'more-menu-item', '↗ Change exam');
+        const change = el('button', 'more-menu-item', 'Change exam');
         change.type = 'button'; change.onclick = () => { moreMenu.hidden = true; S.view = 'profile'; render(); window.scrollTo(0, 0); };
         moreMenu.appendChild(change);
       }
@@ -1769,28 +1769,38 @@
         const local = lsGet(key, null);
         if (local?.text) { try { parseSlides(local.text); return local.text; } catch (_) {} }
       }
-      const deadline = Date.now() + 330000;
-      while (Date.now() < deadline) {
-        const res = await fetch('/api/public/lesson', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context, personal }), signal });
-        const data = await res.json();
-        if (res.status === 202 && data.pending) {
-          await new Promise((resolve, reject) => {
-            const cancel = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
-            const timer = setTimeout(() => { signal.removeEventListener('abort', cancel); resolve(); }, 2000);
-            signal.addEventListener('abort', cancel, { once: true });
-            if (signal.aborted) cancel();
-          });
-          continue;
+
+      // Prefer the public lesson endpoint when it returns a complete JSON lesson.
+      try {
+        const res = await fetch('/api/public/lesson', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ context, personal }),
+          signal
+        });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && contentType.includes('application/json')) {
+          const data = await res.json();
+          if (typeof data.text === 'string') {
+            parseSlides(data.text);
+            if (personal) {
+              try { localStorage.setItem(key, JSON.stringify({ text: data.text })); } catch (_) {}
+            }
+            return data.text;
+          }
         }
-        if (!res.ok || typeof data.text !== 'string') throw new Error(data.error || 'Mimi could not prepare the topic. Please try again.');
-        parseSlides(data.text);
-        if (personal) {
-          try { localStorage.setItem(key, JSON.stringify({ text: data.text })); }
-          catch (_) { $('#stSpeech').textContent = 'This personal lesson could not be saved in this browser.'; }
-        }
-        return data.text;
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
       }
-      throw new Error('The lesson is still being prepared. Please try again shortly.');
+
+      // Fall back to Mimi chat when the public lesson endpoint is absent or unavailable.
+      const prompt = topicPrompt(context.topic);
+      const full = await askMimi([{ role: 'user', content: prompt }], () => {}, null, signal, 'chat');
+      parseSlides(full);
+      if (personal) {
+        try { localStorage.setItem(key, JSON.stringify({ text: full })); } catch (_) {}
+      }
+      return full;
     }
     let stOwnFullscreen = false;
     function stEnterLandscape() {
@@ -2407,7 +2417,7 @@
         orderWrap.appendChild(order);
         grid.append(countWrap, difficultyWrap, timerWrap, noTimerWrap, orderWrap);
         settings.appendChild(grid); builder.appendChild(settings);
-        const availability = el('div', 'test-result');
+        const availability = el('div', 'test-availability');
         const start = el('button', 'test-primary', 'Generate practice & start'); start.type = 'button';
         const archiveBox = el('div', 'test-result');
         archiveBox.appendChild(el('strong', null, 'Official question-paper archives'));
