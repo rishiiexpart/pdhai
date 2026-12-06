@@ -134,12 +134,15 @@
   background:#2788D5; color:#fff; font-size:.68rem; font-weight:750; white-space:nowrap;
 }
 .rishi-feature .home-feature-cta { background:#42A96B; }
-.home-feature-art { position:absolute; right:0; bottom:0; width:56%; height:88%; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; }
+.home-feature-art { position:absolute; right:0; bottom:0; width:52%; height:86%; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; overflow:hidden; }
 .home-feature-art img {
   display:block; width:100%; height:100%; max-width:none; max-height:none;
   object-fit:contain; object-position:center bottom; border:0; box-shadow:none; border-radius:0;
 }
-.home-feature-art .rishi-original-avatar { transform:scale(1.08); transform-origin:center bottom; }
+.home-feature-art .rishi-original-avatar { width:100%; height:100%; object-fit:contain; object-position:center bottom; transform:none; transform-origin:center bottom; }
+.rishi-feature .home-feature-copy { width:54%; padding-bottom:34px; }
+.rishi-feature .home-feature-copy b,.rishi-feature .home-feature-copy small { max-width:100%; }
+.rishi-feature-art { right:3px; width:42%; height:82%; }
 .home-dashboard .tool-row { grid-template-columns:1fr; }
 .home-dashboard .tool-card { min-height:66px; padding:15px 16px; background:#fff; border-color:#E4EBF3; }
 .home-dashboard .tool-card b { color:#247FC3; }
@@ -198,3 +201,6 @@
 .manzil-playlist-card>strong{font-size:.82rem;line-height:1.35}
 .manzil-playlist-card>small{color:var(--muted);font-size:.7rem}
 @media(max-width:520px){.col .hd{gap:6px}.col .controls.header-quick .pill{padding:6px 8px;font-size:.69rem}.manzil-year-grid{gap:6px}.manzil-year-card{padding:10px 7px}.manzil-playlist-grid{grid-template-columns:1fr}}
+
+/* Keep Rishi fully inside his dashboard card on narrow Android screens. */
+@media(max-width:380px){.rishi-feature .home-feature-copy{width:56%}.rishi-feature-art{width:40%;height:78%;right:0}}
