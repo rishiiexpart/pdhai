@@ -689,7 +689,7 @@
       exam: storedProfile?.exam || null, board: storedProfile?.board || null,
       cls: storedProfile?.cls || null, stream: storedProfile?.stream || null,
       sub: null, ch: null, topic: null, lang: 'english', theme: 'light',
-      topContentSubject: null, topContentChapter: null, topContentCategory: 'lecture',
+      topContentSubject: null, topContentChapter: null, topContentCategory: 'lecture', manzilYear: null,
       prog: loadExamProgress(storedProfile)
     };
     try { const th = localStorage.getItem('padhai-theme'); if (th === 'light' || th === 'dark') S.theme = th; } catch (_) {}
@@ -1339,25 +1339,23 @@
         left.append(b, h);
       }
 
-      const right = el('div', 'controls');
-      const install = el('button', 'pill', '↓ Install App');
-      install.type = 'button'; install.setAttribute('data-padhai-install', '');
-      right.appendChild(install);
-      if (S.profile) { const change = el('button', 'pill', 'Change exam'); change.type = 'button'; change.onclick = () => { S.view = 'profile'; render(); }; right.appendChild(change); }
+      const right = el('div', 'controls header-quick');
       const lBtn = el('button', 'pill' + (S.lang === 'hinglish' ? ' on' : ''), S.lang === 'hinglish' ? 'Hinglish' : 'English');
-      lBtn.type = 'button';
+      lBtn.type = 'button'; lBtn.setAttribute('aria-label', 'Change language');
       lBtn.onclick = () => { S.lang = S.lang === 'english' ? 'hinglish' : 'english'; render(); };
-
-      const tBtn = el('button', 'pill', S.theme === 'dark' ? 'Light Mode' : 'Dark Mode');
-      tBtn.type = 'button';
+      const tBtn = el('button', 'pill', S.theme === 'dark' ? '☀️ Light' : '🌙 Appearance');
+      tBtn.type = 'button'; tBtn.setAttribute('aria-label', 'Change appearance');
       tBtn.onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('padhai-theme', S.theme); } catch (_) {} applyTheme(); render(); };
-
-      const sk = el('span', 'streak', '🔥 ' + streakCount()); sk.title = 'Daily study streak (din)';
-      right.appendChild(sk);
-      right.appendChild(lBtn);
-      right.appendChild(tBtn);
-      hd.appendChild(left);
-      hd.appendChild(right);
+      const moreMenu = el('div', 'more-menu'); moreMenu.id = 'padhai-more-menu'; moreMenu.hidden = true;
+      moreMenu.appendChild(el('strong', 'more-menu-title', 'More options'));
+      const install = el('button', 'more-menu-item', '↓ Install App');
+      install.type = 'button'; install.setAttribute('data-padhai-install', ''); moreMenu.appendChild(install);
+      if (S.profile) {
+        const change = el('button', 'more-menu-item', '↗ Change exam');
+        change.type = 'button'; change.onclick = () => { moreMenu.hidden = true; S.view = 'profile'; render(); window.scrollTo(0, 0); };
+        moreMenu.appendChild(change);
+      }
+      hd.appendChild(left); right.append(lBtn, tBtn); hd.append(right, moreMenu);
       // Presentation shortcuts only: reuse the existing student views and note action.
       const nav = $('#appNav'); nav.textContent = '';
       const icons = [
@@ -1371,12 +1369,17 @@
         const button = el('button', ''); button.type = 'button';
         button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg><span>${label}</span>`;
         if ((label === 'Home' && S.view === 'home') || (label === 'Tests' && ['tests', 'chaptertest'].includes(S.view))) button.setAttribute('aria-current', 'page');
+        button.setAttribute('aria-expanded', 'false');
         button.onclick = () => {
+          if (label === 'More') {
+            const menu = $('#padhai-more-menu');
+            if (menu) { menu.hidden = !menu.hidden; button.setAttribute('aria-expanded', String(!menu.hidden)); }
+            return;
+          }
+          const menu = $('#padhai-more-menu'); if (menu) menu.hidden = true;
           if (label === 'Notes' && S.view === 'chapter') { main.querySelector('.material-card')?.click(); return; }
           S.view = !S.profile ? 'profile' : label === 'Tests' ? 'tests' : ['Notes', 'SmartLearn'].includes(label) ? 'subjects' : 'home';
-          render();
-          if (label === 'More') main.querySelector('.tool-row')?.scrollIntoView({ block: 'center' });
-          else window.scrollTo(0, 0);
+          render(); window.scrollTo(0, 0);
         };
         nav.appendChild(button);
       });
@@ -1772,14 +1775,36 @@
         main.appendChild(el('p', 'eyebrow', 'Student Dashboard · ' + selectedName));
         main.appendChild(el('h1', null, "Ready for today's learning?"));
         main.appendChild(el('p', 'lead', 'Your next step towards a brighter future starts here.'));
-
-        main.appendChild(el('p', 'sec-t home-section-title', 'Your Progress'));
-        const tot = allChapters().length;
-        const pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
-        const pc = el('button', 'prog-card'); pc.type = 'button';
-        pc.innerHTML = `<div class="prog-top"><span>${S.exam.toUpperCase()} Progress · ${pct}%</span><span>📊 View Analysis →</span></div><div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests · ${S.prog.dppOpened} DPP opens</div>`;
-        pc.onclick = openAnalysis; main.appendChild(pc);
-
+        const topContentCard = el('button', 'top-content-feature'); topContentCard.type = 'button';
+        topContentCard.innerHTML = '<span class="top-content-kicker">🎬 CURATED YOUTUBE LEARNING</span><strong>Learn from Top Content</strong><span>Manzil series · Eduniti · Physics Galaxy · Revision · PYQs</span><b>Open curated playlists and lessons <span aria-hidden="true">→</span></b>';
+        topContentCard.onclick = () => { S.view = 'topcontent'; S.topContentSubject = null; S.topContentChapter = null; S.topContentCategory = 'lecture'; S.manzilYear = null; render(); window.scrollTo(0, 0); };
+        main.appendChild(topContentCard);
+        const featureGrid = el('div', 'home-feature-grid');
+        const mimiCard = el('button', 'home-feature-card mimi-feature'); mimiCard.type = 'button';
+        const mimiCopy = el('div', 'home-feature-copy');
+        mimiCopy.append(el('b', null, 'Mimi AI Teacher'), el('small', null, 'Ask. Learn. Understand.'));
+        mimiCopy.append(el('span', 'home-feature-cta', 'Chat with Mimi →'));
+        const mimiArt = el('div', 'home-feature-art');
+        const mimiImg = el('img'); mimiImg.src = '/images/mimi-avatar.jpg'; mimiImg.alt = 'Mimi, AI teacher'; mimiImg.loading = 'eager'; mimiImg.decoding = 'async';
+        mimiArt.appendChild(mimiImg); mimiCard.append(mimiCopy, mimiArt);
+        mimiCard.onclick = () => { S.view = 'aitutor'; render(); };
+        const rishiCard = el('button', 'home-feature-card rishi-feature'); rishiCard.type = 'button';
+        const rishiCopy = el('div', 'home-feature-copy');
+        rishiCopy.append(el('b', null, 'Rishi DPP'), el('small', null, 'Practice. Improve. Get better.'));
+        rishiCopy.append(el('span', 'home-feature-cta', 'Start DPP →'));
+        const rishiArt = el('div', 'home-feature-art rishi-feature-art');
+        const rishiImg = el('img'); rishiImg.src = '/images/rishi-avatar.jpg'; rishiImg.alt = 'Rishi, DPP specialist'; rishiImg.loading = 'eager'; rishiImg.decoding = 'async';
+        rishiImg.className = 'rishi-original-avatar'; rishiArt.appendChild(rishiImg); rishiCard.append(rishiCopy, rishiArt);
+        rishiCard.onclick = () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; };
+        featureGrid.append(mimiCard, rishiCard); main.appendChild(featureGrid);
+        const tot = allChapters().length, pct = tot ? Math.min(100, Math.round(S.prog.doneCh.length / tot * 100)) : 0;
+        const progressSection = el('section', 'home-progress-section');
+        const progressHead = el('div', 'home-progress-head'), progressTitle = el('div');
+        progressTitle.append(el('span', 'home-progress-kicker', 'YOUR LEARNING'), el('strong', null, 'Progress'));
+        progressHead.append(progressTitle, el('strong', 'home-progress-value', pct + '%'));
+        const pc = el('button', 'prog-card home-progress-card'); pc.type = 'button';
+        pc.innerHTML = `<div class="prog-bar"><i style="width:${pct}%"></i></div><div class="row-sub">${S.prog.doneCh.length}/${tot} chapters · ${S.prog.lessonsCompleted.length} lessons · ${S.prog.tests} tests · ${S.prog.dppOpened} DPP opens</div><span class="home-progress-link">📊 View detailed analysis →</span>`;
+        pc.onclick = openAnalysis; progressSection.append(progressHead, pc); main.appendChild(progressSection);
         const last = lsGet(lastStudyKey(), null);
         main.appendChild(el('p', 'sec-t home-section-title', 'Up Next'));
         if (last && last.topic) {
@@ -1793,39 +1818,10 @@
           active.append(el('div', null, '📚 Continue Learning'), el('span', 'go', 'Explore →'));
           active.onclick = () => { S.view = 'subjects'; render(); }; main.appendChild(active);
         }
-
-        const featureGrid = el('div', 'home-feature-grid');
-        const mimiCard = el('button', 'home-feature-card mimi-feature'); mimiCard.type = 'button';
-        const mimiCopy = el('div', 'home-feature-copy');
-        mimiCopy.append(el('b', null, 'Mimi AI Teacher'), el('small', null, 'Ask. Learn. Understand.'));
-        mimiCopy.append(el('span', 'home-feature-cta', 'Chat with Mimi →'));
-        const mimiArt = el('div', 'home-feature-art');
-        const mimiImg = el('img'); mimiImg.src = '/images/mimi-avatar.jpg'; mimiImg.alt = 'Mimi, AI teacher'; mimiImg.loading = 'eager'; mimiImg.decoding = 'async';
-        mimiArt.appendChild(mimiImg); mimiCard.append(mimiCopy, mimiArt);
-        mimiCard.onclick = () => { S.view = 'aitutor'; render(); };
-
-        const rishiCard = el('button', 'home-feature-card rishi-feature'); rishiCard.type = 'button';
-        const rishiCopy = el('div', 'home-feature-copy');
-        rishiCopy.append(el('b', null, 'Rishi DPP'), el('small', null, 'Practice. Improve. Get better.'));
-        rishiCopy.append(el('span', 'home-feature-cta', 'Start DPP →'));
-        const rishiArt = el('div', 'home-feature-art rishi-feature-art');
-        const rishiImg = el('img'); rishiImg.src = '/images/rishi-avatar.jpg'; rishiImg.alt = 'Rishi, DPP specialist'; rishiImg.loading = 'eager'; rishiImg.decoding = 'async';
-        rishiImg.className = 'rishi-original-avatar';
-        rishiArt.appendChild(rishiImg); rishiCard.append(rishiCopy, rishiArt);
-        rishiCard.onclick = () => { S.prog.dppOpened++; saveProg(); window.location.href = '/create-dpp'; };
-        featureGrid.append(mimiCard, rishiCard); main.appendChild(featureGrid);
-
-        const topContentCard = el('button', 'top-content-feature'); topContentCard.type = 'button';
-        topContentCard.innerHTML = '<span class="top-content-kicker">🎬 CURATED YOUTUBE LEARNING</span><strong>Learn from Top Content</strong><span>Manzil Batch · Eduniti · Physics Galaxy · Revision · PYQs</span><b>Explore best chapter-wise videos <span aria-hidden="true">→</span></b>';
-        topContentCard.onclick = () => { S.view = 'topcontent'; S.topContentSubject = null; S.topContentChapter = null; S.topContentCategory = 'lecture'; render(); window.scrollTo(0, 0); };
-        main.appendChild(topContentCard);
-
         main.appendChild(el('p', 'sec-t home-section-title', 'Practice tools'));
-        const g = el('div', 'tool-row');
-        const testsCard = el('button', 'tool-card'); testsCard.type = 'button';
+        const g = el('div', 'tool-row'), testsCard = el('button', 'tool-card'); testsCard.type = 'button';
         testsCard.append(el('b', null, '📝 Chapter Tests'), el('small', null, 'Instant score & explanations'));
-        testsCard.onclick = () => { S.view = 'tests'; render(); }; g.appendChild(testsCard);
-        main.appendChild(g);
+        testsCard.onclick = () => { S.view = 'tests'; render(); }; g.appendChild(testsCard); main.appendChild(g);
       } else if (S.view === 'topcontent') {
         const subjects = activeExamSubjects();
         const subjectNames = subjects.map(item => item.name);
@@ -1841,8 +1837,39 @@
 
         main.appendChild(el('p', 'eyebrow', 'PadhAI · YouTube Learning Hub'));
         main.appendChild(el('h1', null, 'Learn from Top Content'));
-        main.appendChild(el('p', 'lead', 'Best-matching YouTube lectures, quick revision, PYQ solutions and practice sessions — chapter-wise, in one place.'));
-
+        main.appendChild(el('p', 'lead', 'Choose a series or jump into chapter-wise learning from trusted educators.'));
+        const manzilSection = el('section', 'manzil-section');
+        const manzilHead = el('div', 'manzil-section-head');
+        manzilHead.append(el('div', null, '📚 MANZIL SERIES'), el('small', null, 'Choose a batch year to see its available playlists'));
+        manzilSection.appendChild(manzilHead);
+        const yearGrid = el('div', 'manzil-year-grid');
+        ['2027', '2026', '2025'].forEach(year => {
+          const yearButton = el('button', 'manzil-year-card' + (S.manzilYear === year ? ' active' : ''));
+          yearButton.type = 'button'; yearButton.setAttribute('aria-pressed', String(S.manzilYear === year));
+          yearButton.append(el('strong', null, 'Manzil ' + year), el('small', null, year === '2027' ? 'JEE Main 2027' : 'JEE Main + Advanced'));
+          yearButton.onclick = () => { S.manzilYear = year; render(); }; yearGrid.appendChild(yearButton);
+        });
+        manzilSection.appendChild(yearGrid);
+        if (S.manzilYear) {
+          const playlists = {
+            '2027': [{ title: 'Manzil 2027 · One-shot lecture playlist', detail: 'JEE Wallah · Series playlist', url: 'https://www.youtube.com/playlist?list=PLHTubqBOmExE' }],
+            '2026': [
+              { title: 'Complete Physics', detail: 'JEE Main + Advanced · 27 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gYPGsrnKx-XAi3yV6rocEx' },
+              { title: 'Physical Chemistry', detail: 'JEE Main + Advanced · 9 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3hVmPjmool3j3U78cTYxYq-' }
+            ],
+            '2025': [{ title: 'Complete Mathematics', detail: 'JEE Main + Advanced · 28 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gk_Li5kx4pJ7TSOYE2EQPQ' }]
+          }[S.manzilYear] || [];
+          manzilSection.appendChild(el('strong', 'manzil-playlist-heading', 'Manzil ' + S.manzilYear + ' playlists'));
+          const playlistGrid = el('div', 'manzil-playlist-grid');
+          playlists.forEach(item => {
+            const link = el('a', 'manzil-playlist-card'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+            link.append(el('span', null, '▶ YouTube Playlist'), el('strong', null, item.title), el('small', null, item.detail), el('b', null, 'Open playlist ↗'));
+            playlistGrid.appendChild(link);
+          });
+          manzilSection.appendChild(playlistGrid);
+          manzilSection.appendChild(el('p', 'top-content-note', 'Only playlists with a verified direct playlist link are shown. More subject playlists can be added after their exact links are confirmed.'));
+        }
+        main.appendChild(manzilSection);
         const picker = el('section', 'top-content-picker');
         const pickerTitle = el('strong', null, 'Choose your learning topic');
         picker.appendChild(pickerTitle);
