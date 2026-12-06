@@ -2246,7 +2246,7 @@
         materials.appendChild(materialGrid);
         main.appendChild(materials);
       } else if (S.view === 'chaptertest') {
-        main.appendChild(el('p', 'eyebrow', S.sub.name));
+        main.appendChild(el('p', 'eyebrow', S.sub?.name || 'Choose chapters'));
         if (S.activeTest && !S.activeTest.completed) {
           const resumeCard = el('section', 'test-result');
           resumeCard.append(el('h2', null, 'Resume your previous test'), el('p', 'test-muted', S.activeTest.selected.map(x => x.sub + ' · ' + x.ch).join('  |  ') + ' · ' + S.activeTest.questions.length + ' questions'));
