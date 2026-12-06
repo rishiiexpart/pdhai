@@ -1280,13 +1280,15 @@
       { tag: 'PadhAI Practice Sample', sourceType: 'practice', exam: 'board', difficulty: 'easy', sub: 'Chemistry', ch: 'Solutions', q: 'Colligative properties depend on:', opts: ['Nature of solute', 'Number of solute particles', 'Temperature only', 'Volume of solvent'], ans: 1, exp: 'Colligative properties depend on the number of non-volatile solute particles.' }
     ];
 
-    const PYQ_SOURCE_ARCHIVES = {
-      jee: [{ label: 'NTA JEE Main official archive', url: 'https://jeemain.nta.nic.in/' }],
-      neet: [{ label: 'NTA NEET official archive', url: 'https://neet.nta.nic.in/documents/' }],
-      board: S.board === 'asseb'
-        ? [{ label: 'ASSEB official downloads', url: 'https://site.sebaonline.org/downloads/' }, { label: 'AHSEC official portal', url: 'https://ahsec.assam.gov.in/' }]
-        : [{ label: 'CBSE official previous-year papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }]
-    };
+    function getPyqSourceArchives() {
+      if (S.exam === 'jee') return [{ label: 'NTA JEE Main official archive', url: 'https://jeemain.nta.nic.in/' }];
+      if (S.exam === 'neet') return [{ label: 'NTA NEET official archive', url: 'https://neet.nta.nic.in/documents/' }];
+      if (S.board === 'asseb') return [
+        { label: 'ASSEB official downloads', url: 'https://site.sebaonline.org/downloads/' },
+        { label: 'AHSEC official portal', url: 'https://ahsec.assam.gov.in/' }
+      ];
+      return [{ label: 'CBSE official previous-year papers', url: 'https://www.cbse.gov.in/cbsenew/question-paper.html' }];
+    }
 
     function getCachedTestPracticeQuestions() {
       const cached = lsGet('padhai-test-practice-bank-v1', []);
@@ -2408,7 +2410,7 @@
         const availability = el('div', 'test-result');
         const start = el('button', 'test-primary', 'Generate practice & start'); start.type = 'button';
         const archiveBox = el('div', 'test-muted');
-        (PYQ_SOURCE_ARCHIVES[S.exam] || []).forEach(source => {
+        getPyqSourceArchives().forEach(source => {
           const link = el('a', null, source.label); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
           link.style.cssText = 'display:inline-block;margin:4px 10px 0 0;color:var(--accent);text-decoration:underline';
           archiveBox.appendChild(link);
