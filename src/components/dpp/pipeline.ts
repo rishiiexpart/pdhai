@@ -148,7 +148,7 @@ async function postDppSync<T>(body: unknown): Promise<T> {
     }
   } catch { /* browser storage may be unavailable */ }
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   const res = await fetch("/api/dpp", { method: "POST", headers, body: JSON.stringify(body) });
   if (!res.ok) {
     const text = (await res.text().catch(() => "")).slice(0, 300);
