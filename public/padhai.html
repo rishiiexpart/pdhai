@@ -748,7 +748,7 @@
       exam: storedProfile?.exam || null, board: storedProfile?.board || null,
       cls: storedProfile?.cls || null, stream: storedProfile?.stream || null,
       sub: null, ch: null, topic: null, lang: 'english', theme: 'light',
-      topContentSubject: null, topContentChapter: null, topContentCategory: 'lecture', manzilYear: null,
+      topContentSubject: null, topContentChapter: '', topContentCategory: 'revision', topContentSubmitted: false, manzilYear: null,
       prog: loadExamProgress(storedProfile), testTimer: null, activeTest: lsGet('padhai-active-test-v1', null)
     };
     try { const th = localStorage.getItem('padhai-theme'); if (th === 'light' || th === 'dark') S.theme = th; } catch (_) {}
@@ -2029,7 +2029,9 @@
         if (!S.topContentSubject || !subjectNames.includes(S.topContentSubject)) S.topContentSubject = subjectNames[0] || '';
         const chosenSubject = subjects.find(item => item.name === S.topContentSubject) || subjects[0];
         const chapters = chosenSubject?.chapters || [];
-        if (!chapters.includes(S.topContentChapter)) S.topContentChapter = chapters[0] || '';
+        if (S.topContentChapter && !chapters.includes(S.topContentChapter)) S.topContentChapter = '';
+        if (!S.topContentCategory) S.topContentCategory = 'revision';
+
         const examLabel = S.exam === 'board'
           ? DB.boards[S.board].name + ' Class ' + S.cls + ' ' + S.stream
           : DB.exams[S.exam].name;
@@ -2038,213 +2040,215 @@
 
         main.appendChild(el('p', 'eyebrow', 'PadhAI · YouTube Learning Hub'));
         main.appendChild(el('h1', null, 'Learn from Top Content'));
-        main.appendChild(el('p', 'lead', 'Choose a series or jump into chapter-wise learning from trusted educators.'));
-        const curatedChannels = [];
-        if (S.exam === 'jee') {
-          curatedChannels.push(
-            { name: 'JEE Wallah', detail: 'JEE Main & Advanced · full Physics, Chemistry and Mathematics playlists', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
-            { name: 'Mohit Tyagi · Competishun', detail: 'In-depth JEE concepts and Advanced-level teaching', url: 'https://www.youtube.com/@MohitTyagi/playlists' },
-            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision and problem solving', url: 'https://www.youtube.com/@edunitimg/playlists' },
-            { name: 'Physics Galaxy', detail: 'JEE Physics concepts and advanced problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld/playlists' }
-          );
-        } else if (S.exam === 'neet') {
-          curatedChannels.push(
-            { name: 'PW NEET · Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany and Zoology', url: 'https://www.youtube.com/@PW-NEETWallah/playlists' },
-            { name: 'Dr. Anand Mani', detail: 'NEET Biology · NCERT line-by-line, concepts and PYQs', url: 'https://www.youtube.com/@dr.anandmani/playlists' },
-            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics and Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-        } else if (S.stream === 'Arts') {
-          curatedChannels.push(
-            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures and NCERT explanations', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-          if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Adda247 Humanities', detail: 'History, Political Science, Geography, Economics and other Humanities subjects', url: 'https://www.youtube.com/@humanitiesadda247/playlists' }
-          );
-          if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Arts', detail: 'Assam HS Arts · regional board-focused classes', url: 'https://www.youtube.com/@AssamArtsPW/playlists' }
-          );
-        } else if (S.stream === 'Commerce') {
-          curatedChannels.push(
-            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics and Applied Maths', url: 'https://www.youtube.com/@commercewallahpw/playlists' },
-            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies and Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial/playlists' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · subject-wise school courses', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-        } else {
-          curatedChannels.push(
-            { name: 'Physics Wallah', detail: 'Board Science · Physics, Chemistry, Mathematics and Biology', url: 'https://www.youtube.com/@PhysicsWallah/playlists' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures and revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' },
-            { name: 'LearnoHub', detail: 'Class 11–12 · chapter-wise Physics, Chemistry, Biology and Mathematics', url: 'https://www.youtube.com/@LearnoHubClass1112/playlists' }
-          );
-          if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Mathematics, Biology and English', url: 'https://www.youtube.com/@class12byunacademy/playlists' }
-          );
-          if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Science', detail: 'Assam HS Science · regional board-focused classes', url: 'https://www.youtube.com/@PWAssam-Science/playlists' }
-          );
-        }
+        main.appendChild(el('p', 'lead', 'Pehle apna subject, optional chapter aur learning goal select karo. Verified lesson PadhAI ke andar hi chalega.'));
 
-        if (S.exam === 'jee') {
-          const manzilSection = el('section', 'manzil-section');
-          const manzilHead = el('div', 'manzil-section-head');
-          manzilHead.append(el('div', null, '📚 JEE MANZIL SERIES'), el('small', null, 'Only shown to students whose selected exam is JEE'));
-          manzilSection.appendChild(manzilHead);
-          const yearGrid = el('div', 'manzil-year-grid');
-          ['2027', '2026', '2025'].forEach(year => {
-            const yearButton = el('button', 'manzil-year-card' + (S.manzilYear === year ? ' active' : ''));
-            yearButton.type = 'button'; yearButton.setAttribute('aria-pressed', String(S.manzilYear === year));
-            yearButton.append(el('strong', null, 'Manzil ' + year), el('small', null, 'JEE Main / Advanced'));
-            yearButton.onclick = () => { S.manzilYear = year; render(); }; yearGrid.appendChild(yearButton);
-          });
-          manzilSection.appendChild(yearGrid);
-          if (S.manzilYear) {
-            const playlists = {
-              '2027': [{ title: 'Manzil 2027 · JEE series', detail: 'JEE Wallah · series playlist', url: 'https://www.youtube.com/playlist?list=PLHTubqBOmExE' }],
-              '2026': [
-                { title: 'Complete Physics', detail: 'JEE Main + Advanced · 27 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gYPGsrnKx-XAi3yV6rocEx' },
-                { title: 'Physical Chemistry', detail: 'JEE Main + Advanced · 9 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3hVmPjmool3j3U78cTYxYq-' }
-              ],
-              '2025': [{ title: 'Complete Mathematics', detail: 'JEE Main + Advanced · 28 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gk_Li5kx4pJ7TSOYE2EQPQ' }]
-            }[S.manzilYear] || [];
-            manzilSection.appendChild(el('strong', 'manzil-playlist-heading', 'Manzil ' + S.manzilYear + ' playlists'));
-            const playlistGrid = el('div', 'manzil-playlist-grid');
-            playlists.forEach(item => {
-              const link = el('a', 'manzil-playlist-card'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-              link.append(el('span', null, '▶ YouTube Playlist'), el('strong', null, item.title), el('small', null, item.detail), el('b', null, 'Open playlist ↗'));
-              playlistGrid.appendChild(link);
-            });
-            manzilSection.appendChild(playlistGrid);
-            manzilSection.appendChild(el('p', 'top-content-note', 'Manzil is a JEE series. Only JEE students see this section.'));
-          }
-          main.appendChild(manzilSection);
-          const jeeChannels = el('section', 'manzil-section');
-          const jeeChannelsHead = el('div', 'manzil-section-head');
-          jeeChannelsHead.append(el('div', null, '🎓 JEE EDUCATOR PLAYLISTS'), el('small', null, 'Subject-wise JEE learning channels'));
-          jeeChannels.appendChild(jeeChannelsHead);
-          const jeeChannelGrid = el('div', 'top-content-channels');
-          curatedChannels.forEach(item => {
-            const link = el('a', 'top-content-channel');
-            link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open playlists ↗'));
-            jeeChannelGrid.appendChild(link);
-          });
-          jeeChannels.appendChild(jeeChannelGrid);
-          main.appendChild(jeeChannels);
-        } else {
-          const curatedSection = el('section', 'manzil-section');
-          const curatedHead = el('div', 'manzil-section-head');
-          curatedHead.append(el('div', null, '📚 RECOMMENDED FOR ' + (S.exam === 'board' ? S.stream.toUpperCase() + ' BOARD' : 'NEET')), el('small', null, 'Channels selected for your current exam and stream'));
-          curatedSection.appendChild(curatedHead);
-          const curatedGrid = el('div', 'top-content-channels');
-          curatedChannels.forEach(item => {
-            const link = el('a', 'top-content-channel');
-            link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open playlists ↗'));
-            curatedGrid.appendChild(link);
-          });
-          curatedSection.appendChild(curatedGrid);
-          main.appendChild(curatedSection);
-        }
+        // Student selections are deliberately the first and most prominent area.
         const picker = el('section', 'top-content-picker');
-        const pickerTitle = el('strong', null, 'Choose your learning topic');
-        picker.appendChild(pickerTitle);
+        picker.appendChild(el('strong', 'top-content-picker-title', '1. Select your learning content'));
         const fields = el('div', 'top-content-fields');
         const subjectWrap = el('label', 'top-content-field');
         subjectWrap.appendChild(el('span', null, 'Subject'));
         const subjectSelect = el('select');
         subjectSelect.setAttribute('aria-label', 'Choose subject');
         subjects.forEach(item => {
-          const option = el('option', null, item.name); option.value = item.name;
-          if (item.name === S.topContentSubject) option.selected = true;
+          const option = el('option', null, item.name);
+          option.value = item.name;
+          option.selected = item.name === S.topContentSubject;
           subjectSelect.appendChild(option);
         });
-        subjectSelect.onchange = () => { S.topContentSubject = subjectSelect.value; S.topContentChapter = null; render(); };
+        subjectSelect.value = S.topContentSubject;
+        subjectSelect.onchange = () => {
+          S.topContentSubject = subjectSelect.value;
+          S.topContentChapter = '';
+          S.topContentSubmitted = false;
+          render();
+        };
         subjectWrap.appendChild(subjectSelect);
+
         const chapterWrap = el('label', 'top-content-field');
-        chapterWrap.appendChild(el('span', null, 'Chapter'));
+        chapterWrap.appendChild(el('span', null, 'Chapter · Optional'));
         const chapterSelect = el('select');
-        chapterSelect.setAttribute('aria-label', 'Choose chapter');
+        chapterSelect.setAttribute('aria-label', 'Choose optional chapter');
+        const allOption = el('option', null, 'All chapters (subject-wide)');
+        allOption.value = '';
+        chapterSelect.appendChild(allOption);
         chapters.forEach(chapter => {
-          const option = el('option', null, chapter); option.value = chapter;
-          if (chapter === S.topContentChapter) option.selected = true;
+          const option = el('option', null, chapter);
+          option.value = chapter;
           chapterSelect.appendChild(option);
         });
-        chapterSelect.onchange = () => { S.topContentChapter = chapterSelect.value; render(); };
+        chapterSelect.value = S.topContentChapter || '';
+        chapterSelect.onchange = () => {
+          S.topContentChapter = chapterSelect.value;
+          S.topContentSubmitted = false;
+          render();
+        };
         chapterWrap.appendChild(chapterSelect);
         fields.append(subjectWrap, chapterWrap);
         picker.appendChild(fields);
+
+        const categoryTitle = el('p', 'top-content-select-label', '2. What do you want to study?');
+        picker.appendChild(categoryTitle);
+        const categories = [
+          { id: 'pyq', icon: '🎯', title: 'PYQs & Solutions', sub: 'Previous-year questions' },
+          { id: 'revision', icon: '🧠', title: 'Revision Lectures', sub: 'Revise important concepts' },
+          { id: 'oneShot', icon: '⚡', title: 'One-Shot Lectures', sub: 'Complete chapter in one session' },
+          { id: 'fullLecture', icon: '🎓', title: 'Full-Length Lectures', sub: 'Detailed topic-by-topic teaching' },
+          { id: 'practice', icon: '✍️', title: 'Question Practice', sub: 'Practice and problem solving' },
+          { id: 'concept', icon: '💡', title: 'Concept Clarity', sub: 'Understand difficult concepts' }
+        ];
+        const categoryGrid = el('div', 'top-content-categories');
+        categories.forEach(item => {
+          const card = el('button', 'top-content-category' + (S.topContentCategory === item.id ? ' active' : ''));
+          card.type = 'button';
+          card.setAttribute('aria-pressed', String(S.topContentCategory === item.id));
+          card.append(el('span', 'top-content-category-icon', item.icon), el('b', null, item.title), el('small', null, item.sub));
+          card.onclick = () => {
+            S.topContentCategory = item.id;
+            S.topContentSubmitted = false;
+            render();
+          };
+          categoryGrid.appendChild(card);
+        });
+        picker.appendChild(categoryGrid);
+
+        const submit = el('button', 'top-content-submit', 'Show my learning content  →');
+        submit.type = 'button';
+        submit.onclick = () => {
+          if (!S.topContentSubject) {
+            picker.querySelector('select')?.focus();
+            return;
+          }
+          S.topContentSubmitted = true;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        picker.appendChild(submit);
+        picker.appendChild(el('small', 'top-content-submit-note', 'Chapter select nahi karoge toh selected subject ke verified resources hi check honge.'));
         main.appendChild(picker);
 
-        const categoryTitle = el('p', 'sec-t home-section-title', 'Choose what you want to learn');
-        main.appendChild(categoryTitle);
-        const categories = S.exam === 'board' && S.stream === 'Arts' ? [
-          { id: 'lecture', icon: '📚', title: 'Detailed Lectures', sub: 'History, Pol. Science, Geography & more' },
-          { id: 'revision', icon: '🧠', title: 'Revision & Mind Maps', sub: 'Timelines, maps and chapter recaps' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '✍️', title: 'Answer Writing', sub: 'Long answers, short notes & practice' },
-          { id: 'concept', icon: '💡', title: 'Concept Clarity', sub: 'Definitions, examples & case studies' }
-        ] : S.exam === 'board' && S.stream === 'Commerce' ? [
-          { id: 'lecture', icon: '📚', title: 'Detailed Lectures', sub: 'Accounts, Business Studies & Economics' },
-          { id: 'revision', icon: '⚡', title: 'Quick Revision', sub: 'Chapter summaries and key formats' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '🧮', title: 'Numericals & Case Studies', sub: 'Accounts, Economics and BST practice' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Formats', sub: 'Journal entries, ratios and answer formats' }
-        ] : S.exam === 'board' ? [
-          { id: 'lecture', icon: '📚', title: 'Board Lectures', sub: 'Complete chapter teaching' },
-          { id: 'revision', icon: '⚡', title: 'Quick Revision', sub: 'One-shot and chapter recaps' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '🧮', title: 'Question Practice', sub: 'Numericals and written answers' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Diagrams', sub: 'Derivations, diagrams and clarity' }
-        ] : S.exam === 'neet' ? [
-          { id: 'lecture', icon: '📚', title: 'NEET Lectures', sub: 'Physics, Chemistry and Biology' },
-          { id: 'revision', icon: '⚡', title: 'NCERT Revision', sub: 'Fast chapter revision' },
-          { id: 'pyq', icon: '🎯', title: 'NEET PYQs', sub: 'Previous-year NEET questions' },
-          { id: 'practice', icon: '🧮', title: 'MCQ Practice', sub: 'Numericals and NCERT-based MCQs' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Diagrams', sub: 'Biology diagrams and core concepts' }
-        ] : [
-          { id: 'lecture', icon: '🎓', title: 'JEE Lectures', sub: 'Full chapter teaching' },
-          { id: 'revision', icon: '⚡', title: 'Quick Revision', sub: 'One-shot & revision' },
-          { id: 'pyq', icon: '🎯', title: 'JEE PYQs', sub: 'Previous-year questions' },
-          { id: 'practice', icon: '📝', title: 'Question Practice', sub: 'Numericals & problem solving' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Tricks', sub: 'Shortcuts and clarity' }
-        ];
-        main.appendChild(categoryGrid);
+        if (S.topContentSubmitted) {
+          const selectedLabel = [examLabel, subjectLabel, S.topContentChapter || 'All chapters', categories.find(item => item.id === S.topContentCategory)?.title || 'Learning'].join(' · ');
+          const resultsHeading = el('p', 'sec-t home-section-title', '3. Your selected learning content');
+          main.appendChild(resultsHeading);
+          main.appendChild(el('p', 'top-content-note', selectedLabel));
 
-        const categoryQuery = {
-          lecture: 'full detailed lecture',
-          revision: 'one shot quick revision',
-          pyq: 'previous year questions PYQ solutions',
-          practice: 'question practice numericals problem solving',
-          concept: 'concept explanation tricks'
-        }[S.topContentCategory] || 'full lecture';
-        const queryBase = [examLabel, subjectLabel, chapterLabel, categoryQuery].join(' ');
-        const resultsHeading = el('p', 'sec-t home-section-title', 'Recommended YouTube searches');
-        main.appendChild(resultsHeading);
-        const resultNote = el('p', 'top-content-note', 'Links open YouTube search results. Check the video’s exam relevance, explanation quality and upload date before studying.');
-        main.appendChild(resultNote);
-        const resultGrid = el('div', 'top-content-results');
-        const addVideoLink = (title, description, query, tag) => {
-          const link = el('a', 'top-content-result');
-          link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
-          link.target = '_blank'; link.rel = 'noopener noreferrer';
-          link.append(el('span', 'top-content-result-tag', tag), el('strong', null, title), el('small', null, description), el('b', null, 'Find videos on YouTube ↗'));
-          resultGrid.appendChild(link);
-        };
-        addVideoLink('Best matching lectures', 'Search across trusted educators for this exact chapter.', queryBase, 'TOP MATCH');
-        if (S.exam === 'jee') addVideoLink('Manzil Batch · JEE Wallah', 'JEE-focused Manzil lessons and chapter sessions.', ['JEE Wallah Manzil', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'JEE SERIES');
-        if (S.exam === 'board' && S.stream === 'Arts') addVideoLink('Humanities board lessons', 'Arts subjects with board-focused explanations and answer practice.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'HUMANITIES');
-        if (S.exam === 'board' && S.stream === 'Commerce') addVideoLink('Commerce board lessons', 'Accountancy, Business Studies and Economics for board exams.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'COMMERCE');
-        if (S.exam === 'board' && S.stream === 'Science') addVideoLink('Science board lessons', 'Board-focused science lessons, derivations and PYQs.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'BOARD SCIENCE');
-        if (S.exam === 'neet') addVideoLink('NEET chapter practice', 'NCERT-focused NEET lessons and question practice.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'NCERT'].join(' '), 'NEET');
-        if (/physics/i.test(subjectLabel)) {
-          addVideoLink('Eduniti', 'Physics revision, PYQs and problem-solving sessions.', ['Eduniti', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
-          addVideoLink('Physics Galaxy', 'Concept lessons and advanced problem-solving.', ['Physics Galaxy', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
+          // Curated entries are exact video IDs, never YouTube search-result URLs.
+          // Each entry is manually reviewed for chapter, exam, learning purpose and public view signal.
+          const curatedVideos = [
+            {
+              exam: 'jee', subject: 'Physics', chapter: 'Rotational Motion', category: 'pyq',
+              videoId: 'Y4E99To2NKI',
+              title: 'JEE 2027 · All 246 Rotational Motion Main PYQs (2002–2026)',
+              channel: 'Invisible Mechanics', views: '21K+ views',
+              published: '26 Aug 2026',
+              detail: 'Chapter-specific JEE Main PYQ session · 246 questions arranged by problem type',
+              source: 'https://www.youtube.com/watch?v=Y4E99To2NKI'
+            },
+            {
+              exam: 'jee', subject: 'Physics', chapter: 'Rotational Motion', category: 'revision',
+              videoId: 'cjoRcywyRv0',
+              title: 'Rotational Motion · One Shot Revision with Concepts & PYQs',
+              channel: 'JEE Wallah', views: '523K+ views',
+              published: '26 Dec 2025',
+              detail: 'JEE Main + Advanced · complete chapter recap and solved questions',
+              source: 'https://www.youtube.com/watch?v=cjoRcywyRv0'
+            },
+            {
+              exam: 'jee', subject: 'Physics', chapter: 'Rotational Motion', category: 'oneShot',
+              videoId: 'UsHUxG90f_4',
+              title: 'Rotational Motion in One Shot · All Concepts & PYQs',
+              channel: 'JEE Wallah', views: '4.8M+ views',
+              published: '7 Dec 2023',
+              detail: 'High-view complete one-shot · JEE Main + Advanced',
+              source: 'https://www.youtube.com/watch?v=UsHUxG90f_4'
+            }
+          ];
+          const matches = curatedVideos.filter(item =>
+            item.exam === S.exam &&
+            item.subject.toLowerCase() === subjectLabel.toLowerCase() &&
+            item.category === S.topContentCategory &&
+            (!S.topContentChapter || item.chapter.toLowerCase() === S.topContentChapter.toLowerCase())
+          );
+
+          if (matches.length) {
+            matches.forEach((item, index) => {
+              const card = el('article', 'top-content-video-card');
+              const meta = el('div', 'top-content-video-meta');
+              meta.append(el('span', 'top-content-result-tag', index === 0 ? 'VERIFIED MATCH' : 'ALSO MATCHES'));
+              meta.append(el('span', 'top-content-video-views', item.views));
+              card.appendChild(meta);
+              card.append(el('h2', null, item.title), el('p', 'top-content-video-detail', item.detail));
+              const playerWrap = el('div', 'top-content-player-wrap');
+              const frame = el('iframe', 'top-content-player');
+              frame.src = 'https://www.youtube-nocookie.com/embed/' + item.videoId + '?rel=0&playsinline=1';
+              frame.title = item.title;
+              frame.loading = 'lazy';
+              frame.referrerPolicy = 'strict-origin-when-cross-origin';
+              frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+              frame.allowFullscreen = true;
+              playerWrap.appendChild(frame);
+              card.appendChild(playerWrap);
+              card.append(el('small', 'top-content-video-source', item.channel + ' · ' + item.published + ' · Public views when checked'));
+              const directLink = el('a', 'top-content-video-fallback', 'Player not loading? Open this exact video in a new tab ↗');
+              directLink.href = item.source;
+              directLink.target = '_blank';
+              directLink.rel = 'noopener noreferrer';
+              card.appendChild(directLink);
+              main.appendChild(card);
+            });
+          } else {
+            const empty = el('section', 'top-content-empty');
+            empty.append(el('strong', null, 'Is selection ke liye verified direct video abhi available nahi hai.'), el('p', null, 'PadhAI aapko YouTube search page par nahi bhejega aur random playlist recommend nahi karega. Exact chapter aur learning goal ka content verify hone ke baad hi yahan add hoga.'));
+            main.appendChild(empty);
+          }
+        } else {
+          main.appendChild(el('p', 'top-content-before-submit', 'Apni choice select karke upar ka button dabao. Recommended channels neeche milenge.'));
         }
-        addVideoLink('Most viewed options', 'Search for highly viewed videos; compare views with teaching quality.', [queryBase, 'most viewed'].join(' '), 'POPULAR');
-        main.appendChild(resultGrid);
 
-
-        const disclaimer = el('p', 'top-content-disclaimer', 'Recommendations are filtered by your selected exam, board, class, stream and subject. YouTube search results can change, so check the latest syllabus and board pattern before following a video. PadhAI does not claim an official ranking.');
-        main.appendChild(disclaimer);
+        // Channel recommendations stay below the student's own learning choices.
+        const curatedChannels = [];
+        if (S.exam === 'jee') {
+          curatedChannels.push(
+            { name: 'JEE Wallah', detail: 'JEE Main & Advanced · full lectures, one-shots and PYQ sessions' },
+            { name: 'Invisible Mechanics', detail: 'Chapter-wise JEE Main PYQ problem-solving sessions' },
+            { name: 'Eduniti', detail: 'JEE Physics · concise revision and PYQ practice' },
+            { name: 'Physics Galaxy', detail: 'Physics concepts and advanced problem-solving' }
+          );
+        } else if (S.exam === 'neet') {
+          curatedChannels.push(
+            { name: 'PW NEET · Competition Wallah', detail: 'NEET Physics, Chemistry, Botany and Zoology' },
+            { name: 'Dr. Anand Mani', detail: 'NEET Biology · NCERT and PYQ explanations' },
+            { name: 'Magnet Brains', detail: 'NCERT chapter explanations' }
+          );
+        } else if (S.stream === 'Arts') {
+          curatedChannels.push({ name: 'Magnet Brains', detail: 'Humanities chapter lectures and NCERT explanations' });
+          if (Number(S.cls) === 12) curatedChannels.push({ name: 'Adda247 Humanities', detail: 'History, Political Science, Geography and Economics' });
+        } else if (S.stream === 'Commerce') {
+          curatedChannels.push(
+            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies and Economics' },
+            { name: 'Rajat Arora', detail: 'Class 11–12 Commerce concepts and revision' },
+            { name: 'Magnet Brains', detail: 'School-level Commerce lessons' }
+          );
+        } else {
+          curatedChannels.push(
+            { name: 'Physics Wallah', detail: 'Board Science · Physics, Chemistry, Maths and Biology' },
+            { name: 'Magnet Brains', detail: 'Class 11–12 NCERT chapter lectures' },
+            { name: 'LearnoHub', detail: 'Chapter-wise school science lessons' }
+          );
+        }
+        const channelsSection = el('section', 'manzil-section top-content-recommended');
+        const channelsHead = el('div', 'manzil-section-head');
+        channelsHead.append(el('div', null, '4. RECOMMENDED EDUCATORS & CHANNELS'), el('small', null, 'Explore after choosing your chapter and learning goal'));
+        channelsSection.appendChild(channelsHead);
+        const channelsGrid = el('div', 'top-content-channels');
+        curatedChannels.forEach(item => {
+          const channel = el('div', 'top-content-channel');
+          channel.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Curated educator'));
+          channelsGrid.appendChild(channel);
+        });
+        channelsSection.appendChild(channelsGrid);
+        main.appendChild(channelsSection);
       } else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
         main.appendChild(el('h1', null, 'Board chuno'));
