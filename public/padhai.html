@@ -2168,7 +2168,9 @@
             item.exam === S.exam &&
             item.subject.toLowerCase() === subjectLabel.toLowerCase() &&
             item.category === S.topContentCategory &&
-            (!S.topContentChapter || item.chapter.toLowerCase() === S.topContentChapter.toLowerCase())
+            (S.topContentChapter
+              ? item.chapter.toLowerCase() === S.topContentChapter.toLowerCase()
+              : item.chapter === '*')
           );
 
           if (matches.length) {
