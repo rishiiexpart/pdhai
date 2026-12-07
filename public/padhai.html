@@ -2677,13 +2677,9 @@
       });
       let res;
       try {
-        res = await fetch('https://zjkqbjgwqipettbvyxgp.supabase.co/functions/v1/ask', {
+        res = await fetch('/api/ask', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'text/plain',
-            'apikey': 'sb_publishable_1aIS4nej8X5NXHuH6KxuIA_D70iKlT_'
-          },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain' },
           body: payload,
           ...(signal ? { signal } : {})
         });
