@@ -2242,7 +2242,7 @@
             main.appendChild(empty);
           }
         }
-      }} else if (S.view === 'board') {
+      } else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
         main.appendChild(el('h1', null, 'Board chuno'));
         tiles(['asseb', 'cbse'].map(bId => ({ t: bId.toUpperCase(), d: DB.boards[bId].name, fn: () => { S.board = bId; S.view = 'class'; render(); } })));
