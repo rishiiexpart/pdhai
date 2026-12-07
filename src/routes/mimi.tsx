@@ -63,7 +63,7 @@ function Index() {
       if (!supabaseUrl || !publishableKey) {
         throw new Error("PadhAI ka Supabase connection missing hai. Lovable Cloud mein Supabase reconnect karo.");
       }
-      const response = await fetch(`${supabaseUrl.replace(/\\/+$/, "")}/functions/v1/ask`, {
+      const response = await fetch(`${supabaseUrl.replace(/\/+$/, "")}/functions/v1/ask`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
