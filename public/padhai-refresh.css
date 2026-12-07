@@ -204,3 +204,41 @@
 
 /* Keep Rishi fully inside his dashboard card on narrow Android screens. */
 @media(max-width:380px){.rishi-feature .home-feature-copy{width:56%}.rishi-feature-art{width:40%;height:78%;right:0}}
+
+
+/* Top Content: selection-first layout and in-app verified video player */
+.top-content-picker{gap:14px;padding:18px;border-radius:18px}
+.top-content-picker-title{font:700 1.08rem var(--display);color:var(--fg)}
+.top-content-select-label{margin:3px 0 -5px;font-size:.9rem;font-weight:800;color:var(--fg)}
+.top-content-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.top-content-field select{min-height:48px;font-weight:600}
+.top-content-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.top-content-category{min-height:100px;padding:13px;transition:border-color .16s,background .16s,transform .16s}
+.top-content-category:active{transform:scale(.985)}
+.top-content-category.active{border-width:2px}
+.top-content-submit{width:100%;min-height:54px;margin-top:3px;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(110deg,#2563EB,#0891B2);color:#fff;font:800 1rem var(--display);box-shadow:0 8px 20px rgba(37,99,235,.2)}
+.top-content-submit:focus-visible,.top-content-category:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.top-content-submit-note{color:var(--muted);font-size:.76rem;text-align:center}
+.top-content-before-submit{margin:16px 0;padding:14px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);text-align:center;font-size:.86rem}
+.top-content-video-card{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 22px rgba(15,35,65,.06)}
+.top-content-video-card h2{margin:10px 0 5px;font:700 1.05rem/1.35 var(--display);color:var(--fg)}
+.top-content-video-detail{margin:0 0 12px;color:var(--muted);font-size:.84rem}
+.top-content-video-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top-content-video-views{font-size:.76rem;font-weight:700;color:var(--good)}
+.top-content-player-wrap{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:13px;background:#05070C}
+.top-content-player{display:block;width:100%;height:100%;border:0}
+.top-content-video-source{display:block;margin-top:10px;color:var(--muted);font-size:.73rem}
+.top-content-video-fallback{display:inline-block;margin-top:8px;color:var(--accent);font-size:.8rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.top-content-empty{margin:14px 0;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.top-content-empty strong{display:block;margin-bottom:6px;color:var(--fg)}
+.top-content-empty p{margin:0;color:var(--muted);font-size:.85rem}
+.top-content-recommended{margin-top:34px}
+.top-content-recommended .manzil-section-head{margin-bottom:12px}
+.top-content-channel{cursor:default}
+@media(max-width:520px){
+ .top-content-fields{grid-template-columns:1fr}
+ .top-content-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top-content-picker{padding:14px}
+ .top-content-video-card{padding:11px}
+ .top-content-video-card h2{font-size:.98rem}
+}
