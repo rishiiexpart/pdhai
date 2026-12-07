@@ -2671,9 +2671,12 @@
     // ---- Mimi AI teacher ----
     const mimiHistory = [];
     async function askMimi(messages, onText, file, signal, mode) {
-      const res = await fetch('/api/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ messages, lang: S.lang, mode: mode || 'chat', chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
+      const payload = JSON.stringify({
+        messages,
+        lang: S.lang,
+        mode: mode || 'chat',
+        chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '',
+        file: file || null
       });
       const responseType = (res.headers.get('content-type') || '').toLowerCase();
       if (!res.ok || !res.body || responseType.includes('text/html')) {
