@@ -2257,36 +2257,36 @@
         }[S.topContentCategory] || 'full lecture';
         const queryBase = [examLabel, subjectLabel, chapterLabel, categoryQuery].join(' ');
         if (S.topContentSubmitted) {
-        const resultsHeading = el('p', 'sec-t home-section-title', 'Recommended YouTube searches');
-        main.appendChild(resultsHeading);
-        const resultNote = el('p', 'top-content-note', 'These links are tailored to your selected exam, subject, chapter and content type.');
-        main.appendChild(resultNote);
-        const resultGrid = el('div', 'top-content-results');
-        const addVideoLink = (title, description, query, tag) => {
-          const link = el('a', 'top-content-result');
-          link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
-          link.target = '_blank'; link.rel = 'noopener noreferrer';
-          link.append(el('span', 'top-content-result-tag', tag), el('strong', null, title), el('small', null, description), el('b', null, 'Find videos on YouTube ↗'));
-          resultGrid.appendChild(link);
-        };
-        addVideoLink('Best matching lectures', 'Search across trusted educators for this exact chapter.', queryBase, 'TOP MATCH');
-        if (S.exam === 'jee') addVideoLink('Manzil Batch · JEE Wallah', 'JEE-focused Manzil lessons and chapter sessions.', ['JEE Wallah Manzil', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'JEE SERIES');
-        if (S.exam === 'board' && S.stream === 'Arts') addVideoLink('Humanities board lessons', 'Arts subjects with board-focused explanations and answer practice.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'HUMANITIES');
-        if (S.exam === 'board' && S.stream === 'Commerce') addVideoLink('Commerce board lessons', 'Accountancy, Business Studies and Economics for board exams.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'COMMERCE');
-        if (S.exam === 'board' && S.stream === 'Science') addVideoLink('Science board lessons', 'Board-focused science lessons, derivations and PYQs.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'board exam'].join(' '), 'BOARD SCIENCE');
-        if (S.exam === 'neet') addVideoLink('NEET chapter practice', 'NCERT-focused NEET lessons and question practice.', [examLabel, subjectLabel, chapterLabel, categoryQuery, 'NCERT'].join(' '), 'NEET');
-        if (/physics/i.test(subjectLabel)) {
-          addVideoLink('Eduniti', 'Physics revision, PYQs and problem-solving sessions.', ['Eduniti', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
-          addVideoLink('Physics Galaxy', 'Concept lessons and advanced problem-solving.', ['Physics Galaxy', examLabel, subjectLabel, chapterLabel, categoryQuery].join(' '), 'PHYSICS');
-        }
-        addVideoLink('Most viewed options', 'Search for highly viewed videos; compare views with teaching quality.', [queryBase, 'most viewed'].join(' '), 'POPULAR');
-        curatedChannels.forEach(item => {
-          addVideoLink(item.name + ' · ' + (S.topContentCategory === 'pyq' ? 'PYQ' : S.topContentCategory === 'revision' ? 'Revision' : S.topContentCategory === 'oneshot' ? 'One-shot' : S.topContentCategory === 'lecture' ? 'Full lecture' : 'Practice'),
-            'Focused results from ' + item.name + ' for your selected content type.',
-            [item.name, queryBase].join(' '), 'CHANNEL MATCH');
-        });
-        main.appendChild(resultGrid);
-        } // Wait until the student submits before showing category-specific results.
+          const selectedType = ({
+            lecture: 'Full-length lectures', revision: 'Revision', oneshot: 'One-shot',
+            pyq: 'Previous-year questions', practice: 'Question practice', concept: 'Concept clarity'
+          })[S.topContentCategory] || 'Learning content';
+          const resultsHeading = el('p', 'sec-t home-section-title', 'Recommended educator playlists');
+          main.appendChild(resultsHeading);
+          const scopeLabel = S.topContentChapter ? subjectLabel + ' · ' + chapterLabel : subjectLabel + ' · Full subject';
+          const resultNote = el('p', 'top-content-note',
+            'Your selection: ' + examLabel + ' · ' + scopeLabel + ' · ' + selectedType +
+            '. These open the selected exam’s curated educator playlist pages. Exact chapter-wise matches are shown only when a verified playlist is available.');
+          main.appendChild(resultNote);
+          const resultGrid = el('div', 'top-content-results');
+          curatedChannels.forEach(item => {
+            const link = el('a', 'top-content-result');
+            link.href = item.url;
+            link.target = '_blank'; link.rel = 'noopener noreferrer';
+            link.append(
+              el('span', 'top-content-result-tag', 'EDUCATOR PLAYLISTS'),
+              el('strong', null, item.name),
+              el('small', null, item.detail),
+              el('b', null, 'Browse playlists ↗')
+            );
+            resultGrid.appendChild(link);
+          });
+          main.appendChild(resultGrid);
+          if (S.topContentChapter) {
+            main.appendChild(el('p', 'top-content-disclaimer',
+              'Chapter selected: ' + chapterLabel + '. The playlist pages above are educator sources, not a claim that every playlist is chapter-specific. Check the playlist title before starting.'));
+          }
+        } // Show curated playlist sources only after the student submits.
 
         const disclaimer = el('p', 'top-content-disclaimer', 'Recommendations are filtered by your selected exam, board, class, stream and subject. YouTube search results can change, so check the latest syllabus and board pattern before following a video. PadhAI does not claim an official ranking.');
         main.appendChild(disclaimer);
