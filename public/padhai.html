@@ -2146,11 +2146,9 @@
           curatedChannels.forEach(item => {
             const link = el('a', 'top-content-channel');
             const selectedType = ({ lecture: 'full length lecture', revision: 'revision', oneshot: 'one shot lecture', pyq: 'PYQ solutions', practice: 'question practice', concept: 'concepts and tricks' })[S.topContentCategory] || '';
-            link.href = S.topContentSubmitted
-              ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent([item.name, examLabel, subjectLabel, chapterLabel, selectedType].join(' '))
-              : item.url;
+            link.href = item.url;
             link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, S.topContentSubmitted ? 'Open matching videos ↗' : 'Open all playlists ↗'));
+            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, 'Open educator playlists ↗'));
             curatedGrid.appendChild(link);
           });
           curatedSection.appendChild(curatedGrid);
