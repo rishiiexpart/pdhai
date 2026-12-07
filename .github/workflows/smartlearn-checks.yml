@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/owner-pin-required
+      - chatgpt
   workflow_dispatch:
 
 permissions:

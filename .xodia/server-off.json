@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "strategy": "placeholder-signed-out",
+  "items": [
+    {
+      "name": "/api/ask",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/ask.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/auth/config",
+      "kind": "other",
+      "type": "route",
+      "file": "src/routes/api/auth.config.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/chat",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/chat.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/dpp/tasks/$id",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/dpp.tasks.$id.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/dpp/tasks",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/dpp.tasks.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/dpp",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/dpp.ts",
+      "calledFrom": [
+        "src/components/dpp/DppPlayer.tsx",
+        "src/components/dpp/pipeline.ts"
+      ],
+      "pages": [
+        "/create-dpp"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/notes-session",
+      "kind": "other",
+      "type": "route",
+      "file": "src/routes/api/owner/notes-session.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/notes/generate",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/owner/notes/generate.ts",
+      "calledFrom": [
+        "src/routes/owner.tsx"
+      ],
+      "pages": [
+        "/owner"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/notes/publish",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/owner/notes/publish.ts",
+      "calledFrom": [
+        "src/routes/owner.tsx"
+      ],
+      "pages": [
+        "/owner"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/notes/review-queue",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/owner/notes/review-queue.ts",
+      "calledFrom": [
+        "src/routes/owner.tsx"
+      ],
+      "pages": [
+        "/owner"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/notes/save-draft",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/owner/notes/save-draft.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/owner/status",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/owner/status.ts",
+      "calledFrom": [
+        "src/routes/owner.tsx"
+      ],
+      "pages": [
+        "/owner"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/public/chapter-notes",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/public/chapter-notes.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/public/lesson",
+      "kind": "ai",
+      "type": "route",
+      "file": "src/routes/api/public/lesson.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/student/dpp",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/student.dpp.ts",
+      "calledFrom": [
+        "src/components/dpp/DppApp.tsx"
+      ],
+      "pages": [
+        "/create-dpp"
+      ],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/student/sync",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/student.sync.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    },
+    {
+      "name": "/api/student/test-attempt",
+      "kind": "database",
+      "type": "route",
+      "file": "src/routes/api/student.test-attempt.ts",
+      "calledFrom": [],
+      "pages": [],
+      "handlerOnly": true
+    }
+  ],
+  "apiCalls": [
+    {
+      "file": "src/components/dpp/DppApp.tsx",
+      "path": "/api/student/dpp"
+    },
+    {
+      "file": "src/components/dpp/DppPlayer.tsx",
+      "path": "/api/dpp"
+    },
+    {
+      "file": "src/components/dpp/pipeline.ts",
+      "path": "/api/dpp"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/status"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/notes/review-queue"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/notes/review-queue"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/notes/generate"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/notes/review-queue"
+    },
+    {
+      "file": "src/routes/owner.tsx",
+      "path": "/api/owner/notes/publish"
+    }
+  ],
+  "warnings": []
+}

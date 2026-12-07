@@ -68,6 +68,8 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     baseUrl: "https://openrouter.ai/api/v1",
     keyEnv: "OPENROUTER_API_KEY",
     keysEnv: "OPENROUTER_API_KEYS",
+    keyAliases: ["OPENROUTER_KEY"],
+    numberedAliases: ["OPENROUTER_API_KEY1", "OPENROUTER_API_KEY2", "OPENROUTER_API_KEY3", "OPENROUTER_API_KEY_1", "OPENROUTER_API_KEY_2", "OPENROUTER_API_KEY_3"],
     vision: [...VISION_MODELS],
     text: [...TEXT_MODELS],
   },
@@ -140,8 +142,11 @@ export function providerKeySlots(env: EnvLike, spec: ProviderSpec): KeySlot[] {
   addName(spec.keyEnv);
   for (const alias of spec.keyAliases ?? []) addName(alias);
   for (const alias of spec.numberedAliases ?? []) addName(alias);
-  // Numbered extras: GROQ_API_KEY_2, GROQ_API_KEY_3, ...
-  for (let i = 2; i <= 8; i++) addName(`${spec.keyEnv}_${i}`);
+  // Accept numbered keys in both suffix styles, starting at 1.
+  for (let i = 1; i <= 8; i++) {
+    addName(`${spec.keyEnv}_${i}`);
+    addName(`${spec.keyEnv}${i}`);
+  }
 
   const slots: KeySlot[] = [];
   const seen = new Set<string>();

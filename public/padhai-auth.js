@@ -244,6 +244,25 @@ async function init() {
   });
   updateAccountButton();
   if (session) await syncCloudData();
+      throw new Error("Auth config unavailable");
+    }
+    const config = await configResponse.json();
+    if (!config.url || !config.publishableKey) throw new Error("Incomplete config");
+    const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
+    supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const current = await supabase.auth.getSession();
+    session = current.data.session;
+    restoreAccountLocalData();
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      session = nextSession;
+      restoreAccountLocalData();
+      updateAccountButton();
+    });
+  } catch {
+    status("Guest mode is ready. Sign-in is temporarily unavailable.");
+    window.PadhAIAuth = { open: openModal, sync: async () => {}, getUser: () => null };
+    return;
+  }
 
   const params = new URL(location.href).searchParams;
   if (params.get("auth") === "login") openModal(params.get("returnTo") || "");

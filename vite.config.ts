@@ -1,18 +1,92 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import type { NextHandleFunction } from "connect";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import tsconfigPaths from "vite-tsconfig-paths";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { fileURLToPath, URL } from "node:url";
+
+function createApiMiddleware(env: Record<string, string>): NextHandleFunction {
+  return async (req, res, next) => {
+    const pathname = (req.url || "").split("?")[0];
+    const isApiPath = pathname === "/api/ask" || pathname === "/api/auth/config";
+
+    if (req.method === "OPTIONS" && isApiPath) {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+
+    if (pathname === "/api/ask" && req.method === "POST") {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Vary", "Origin");
+      try {
+        const { default: handler } = await import("./api/ask.ts");
+        let body = "";
+        req.on("data", (chunk: Buffer | string) => { body += chunk.toString(); });
+        req.on("end", async () => {
+          try {
+            (req as typeof req & { body?: unknown }).body = body ? JSON.parse(body) : {};
+          } catch {
+            (req as typeof req & { body?: unknown }).body = {};
+          }
+          try {
+            await handler(req, res);
+          } catch (error) {
+            console.error("Mimi API handler error:", error);
+            if (!res.headersSent) res.statusCode = 500;
+            if (!res.writableEnded) res.end("Internal Server Error");
+          }
+        });
+        return;
+      } catch (error) {
+        console.error("Mimi API import error:", error);
+        res.statusCode = 500;
+        res.end("Internal Server Error");
+        return;
+      }
+    }
+
+    if (pathname === "/api/auth/config" && req.method === "GET") {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.end(JSON.stringify({
+        url: env["VITE_SUPABASE_URL"] || "",
+        publishableKey: env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "",
+      }));
+      return;
+    }
+
+    next();
+  };
+}
+
+function apiMiddleware(): Plugin {
+  return {
+    name: "padhai-api-middleware",
+    configureServer(server) {
+      const env = loadEnv(server.config.mode, process.cwd(), "");
+      server.middlewares.use(createApiMiddleware(env));
+    },
+    configurePreviewServer(server) {
+      const env = loadEnv(server.config.mode, process.cwd(), "");
+      server.middlewares.use(createApiMiddleware(env));
+    },
+  };
+}
 
 export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+  plugins: [
+    apiMiddleware(),
+    tanstackRouter({ target: "react", autoCodeSplitting: false }),
+    tsconfigPaths(),
+    react(),
+    tailwindcss(),
+  ],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
 });
