@@ -2675,6 +2675,18 @@
         chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '',
         file: file || null
       });
+      let res;
+      try {
+        res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain' },
+          body: payload,
+          ...(signal ? { signal } : {})
+        });
+      } catch (error) {
+        if (error && error.name === 'AbortError') throw error;
+        throw new Error('Mimi server se connection nahi ho pa raha. Internet check karke dobara try karo.');
+      }
       const responseType = (res.headers.get('content-type') || '').toLowerCase();
       if (!res.ok || !res.body || responseType.includes('text/html')) {
         const t = await res.text().catch(() => '');
