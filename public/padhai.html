@@ -2678,18 +2678,61 @@
     // ---- Mimi AI teacher ----
     const mimiHistory = [];
     async function askMimi(messages, onText, file, signal, mode) {
-      const res = await fetch('/api/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ messages, lang: S.lang, mode: mode || 'chat', chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '', file: file || null })
+      const payload = JSON.stringify({
+        messages,
+        lang: S.lang,
+        mode: mode || 'chat',
+        chapter: S.ch ? S.ch + (S.topic ? ' — Topic: ' + S.topic : '') : '',
+        file: file || null
       });
-      if (!res.ok || !res.body) {
-        const t = await res.text().catch(() => '');
-        if (res.status === 402) throw new Error(t || 'OpenRouter free quota is unavailable right now. No paid model was used.');
-        if (res.status === 429) throw new Error('Too many questions at once. Try again in a minute.');
+
+      // Keep the first-party app route as the primary path. On static/older deployments,
+      // its SPA fallback can return index.html with HTTP 200; detect that and use Edge.
+      let res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: payload
+      }).catch(() => null);
+
+      let responseType = (res?.headers?.get('content-type') || '').toLowerCase();
+      if (!res || !res.ok || responseType.includes('text/html')) {
+        const supabaseUrl = 'https://zjkqbjgwqipettbvyxgp.supabase.co';
+        const supabasePublishableKey = 'sb_publishable_1aIS4nej8X5NXHuH6KxuIA_D70iKlT_';
+        const supabaseAnonJwt = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpqa3Fiamd3cWlwZXR0YnZ5eGdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDUwMDAsImV4cCI6MjExMTcyMTAwMH0.bgKmNmKHpZZtg7HVZHwExxbwfIfdFNJVhGn1uX0mqrs';
+        res = await fetch(supabaseUrl + '/functions/v1/ask', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabasePublishableKey,
+            'Authorization': 'Bearer ' + supabaseAnonJwt
+          },
+          signal,
+          body: payload
+        }).catch(() => null);
+        responseType = (res?.headers?.get('content-type') || '').toLowerCase();
+      }
+
+      if (!res || !res.ok || !res.body || responseType.includes('text/html')) {
+        const t = await res?.text().catch(() => '') || '';
+        if (responseType.includes('text/html') || /^\\s*(?:<!doctype\\s+html|<html[\\s>])/i.test(t)) {
+          throw new Error('Mimi ka AI server abhi connect nahi ho pa raha. Thodi der baad dobara try karo.');
+        }
+        if (res?.status === 402) throw new Error(t || 'OpenRouter free quota is unavailable right now.');
+        if (res?.status === 429) throw new Error('Too many questions at once. Try again in a minute.');
         throw new Error(t || 'Mimi cannot respond right now. Please try again.');
       }
-      const reader = res.body.getReader(); const dec = new TextDecoder(); let full = '';
-      while (true) { const { done, value } = await reader.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        full += decoder.decode(value, { stream: true });
+        if (onText) onText(full);
+      }
+      full += decoder.decode();
       if (!full.trim()) throw new Error('Mimi sent an empty reply. Please try again.');
       return full;
     }
