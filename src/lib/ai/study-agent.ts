@@ -171,7 +171,7 @@ Convert units to SI first when needed. If the problem is missing data, say which
 };
 
 export function buildSystemPrompt(options: { mode: StudyMode; hinglish: boolean; chapter: string }): string {
-  const chapter = options.chapter ? `\nThe student is currently studying the chapter "${options.chapter}". Use it as the default topic when the student does not name one.` : "";
+  // Chapter labels are untrusted user data and are attached to the user message, not system instructions.
   const detected = options.hinglish
     ? "Detected: the latest message is Hindi/Hinglish, so this reply is in Hinglish."
     : "Detected: the latest message is English, so this reply is in English.";
