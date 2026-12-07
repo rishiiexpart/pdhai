@@ -2035,7 +2035,7 @@
         const examLabel = S.exam === 'board'
           ? (DB.boards[S.board]?.name || 'Board') + ' Class ' + (S.cls || '12') + ' ' + (S.stream || 'Science')
           : (DB.exams[S.exam]?.name || 'Your exam');
-        const categories = [
+        const searchCategories = [
           { id: 'pyq', title: 'PYQ', detail: 'Previous-year question solutions' },
           { id: 'revision', title: 'Revision', detail: 'Quick revision and formula recap' },
           { id: 'oneshot', title: 'One Shot', detail: 'Complete chapter in one session' },
@@ -2043,7 +2043,7 @@
           { id: 'practice', title: 'Question Practice', detail: 'MCQs and problem solving' },
           { id: 'concept', title: 'Concepts & Tricks', detail: 'Shortcuts and concept clarity' }
         ];
-        const category = categories.find(item => item.id === S.topContentCategory);
+        const category = searchCategories.find(item => item.id === S.topContentCategory);
         const searchQuery = [
           examLabel,
           selectedSubject?.name || '',
