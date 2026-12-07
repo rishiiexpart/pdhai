@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { CharacterAvatar } from "@/components/ai/CharacterAvatar";
+
+type ChatMessage = { id: string; role: "user" | "assistant"; text: string };
 
 export const Route = createFileRoute("/mimi")({
   head: () => ({
@@ -22,20 +22,83 @@ const SUGGESTIONS = ["What can you help me with?", "Write a welcome message for 
 
 function Index() {
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status, stop, error } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
-  });
-  const busy = status === "submitted" || status === "streaming";
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, status]);
+  const abortRef = useRef<AbortController | null>(null);
+  const sequenceRef = useRef(0);
 
-  const send = (text: string) => {
-    const t = text.trim();
-    if (!t || busy) return;
-    sendMessage({ text: t });
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, busy]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const stop = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setBusy(false);
+  };
+
+  const send = async (value: string) => {
+    const text = value.trim();
+    if (!text || busy) return;
+
+    const id = String(++sequenceRef.current);
+    const history = [...messages, { id, role: "user" as const, text }];
+    const assistantId = id + "-assistant";
+    setMessages([...history, { id: assistantId, role: "assistant", text: "" }]);
     setInput("");
+    setError("");
+    setBusy(true);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      // /api/ask is the existing server endpoint and returns a plain-text stream.
+      // The former /api/chat URL had no matching API route in this repository.
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/plain" },
+        body: JSON.stringify({
+          messages: history.map(({ role, text: content }) => ({ role, content })),
+          lang: "hinglish",
+          mode: "chat",
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const detail = (await response.text()).trim();
+        throw new Error(detail || "Mimi abhi reply nahi kar pa rahi. Thodi der baad try karo.");
+      }
+      if (!response.body) throw new Error("Mimi ka response stream nahi mila. Please try again.");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let answer = "";
+      for (;;) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(chunk, { stream: true });
+        setMessages(current => current.map(message =>
+          message.id === assistantId ? { ...message, text: answer } : message
+        ));
+      }
+      answer += decoder.decode();
+      setMessages(current => current.map(message =>
+        message.id === assistantId ? { ...message, text: answer || "Mimi ko is baar response nahi mila. Please try again." } : message
+      ));
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === "AbortError") return;
+      const message = cause instanceof Error ? cause.message : "Something went wrong. Please try again.";
+      setError(message);
+      setMessages(current => current.filter(item => item.id !== assistantId || item.text));
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setBusy(false);
+    }
   };
 
   return (
@@ -46,7 +109,7 @@ function Index() {
         </span>
         <div>
           <h1 className="font-display text-xl font-semibold leading-tight">Mimi</h1>
-          <p className="text-xs text-muted-foreground">AI assistant · powered by OpenRouter</p>
+          <p className="text-xs text-muted-foreground">AI assistant · powered by PadhAI</p>
         </div>
       </header>
 
@@ -56,12 +119,8 @@ function Index() {
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">How can I help today?</h2>
             <p className="mt-2 text-sm text-muted-foreground">Ask anything — answers stream in live.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-2">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => send(s)}
-                  className="rounded-full border border-border bg-card px-4 py-2 text-sm transition-colors hover:border-accent hover:bg-secondary"
-                >
+              {SUGGESTIONS.map(s => (
+                <button key={s} onClick={() => void send(s)} className="rounded-full border border-border bg-card px-4 py-2 text-sm transition-colors hover:border-accent hover:bg-secondary">
                   {s}
                 </button>
               ))}
@@ -69,49 +128,33 @@ function Index() {
           </div>
         )}
 
-        {messages.map((m) => {
-          const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-          const mine = m.role === "user";
-          return (
-            <div key={m.id} className={mine ? "flex justify-end" : "flex justify-start"}>
-              <div
-                className={
-                  mine
-                    ? "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-3 text-sm text-primary-foreground"
-                    : "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-sm leading-relaxed shadow-soft"
-                }
-              >
-                {text || <span className="mimi-live-thinking"><CharacterAvatar character="mimi" className="mimi-live-avatar" /><span><b>Mimi is thinking</b><i><em /><em /><em /></i></span></span>}
-              </div>
+        {messages.map(message => (
+          <div key={message.id} className={message.role === "user" ? "flex justify-end" : "flex justify-start"}>
+            <div className={message.role === "user"
+              ? "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-3 text-sm text-primary-foreground"
+              : "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-sm leading-relaxed shadow-soft"
+            }>
+              {message.text || (busy && message.role === "assistant"
+                ? <span className="mimi-live-thinking"><CharacterAvatar character="mimi" className="mimi-live-avatar" /><span><b>Mimi is thinking</b><i><em /><em /><em /></i></span></span>
+                : null)}
             </div>
-          );
-        })}
-        {status === "submitted" && messages.at(-1)?.role === "user" && (
-          <div className="mimi-live-thinking mimi-live-thinking-row"><CharacterAvatar character="mimi" className="mimi-live-avatar" /><span><b>Mimi is thinking</b><i><em /><em /><em /></i></span></div>
-        )}
+          </div>
+        ))}
         {error && (
-          <p className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive">
-            {error.message || "Something went wrong. Please try again."}
-          </p>
+          <p role="alert" className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive">{error}</p>
         )}
         <div ref={endRef} />
       </section>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-        className="sticky bottom-0 mx-auto w-full max-w-2xl px-5 pb-5"
-      >
+      <form onSubmit={event => { event.preventDefault(); void send(input); }} className="sticky bottom-0 mx-auto w-full max-w-2xl px-5 pb-5">
         <div className="flex items-end gap-2 rounded-2xl border border-border bg-card p-2 shadow-soft">
           <textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                send(input);
+            onChange={event => setInput(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void send(input);
               }
             }}
             rows={1}
@@ -120,17 +163,9 @@ function Index() {
             className="max-h-40 flex-1 resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
           />
           {busy ? (
-            <button type="button" onClick={stop} className="rounded-xl bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
-              Stop
-            </button>
+            <button type="button" onClick={stop} className="rounded-xl bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">Stop</button>
           ) : (
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity disabled:opacity-40"
-            >
-              Send
-            </button>
+            <button type="submit" disabled={!input.trim()} className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity disabled:opacity-40">Send</button>
           )}
         </div>
       </form>
