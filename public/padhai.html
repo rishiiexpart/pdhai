@@ -2057,15 +2057,6 @@
           category?.id === 'concept' ? 'concept tricks' : ''
         ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
-        main.appendChild(el('p', 'eyebrow', 'PadhAI · Learning Library'));
-        main.appendChild(el('h1', null, 'Learn From Top Content'));
-        main.appendChild(el('p', 'lead', 'Choose your subject, chapter and learning goal. PadhAI finds matching videos and complete series from educational creators.'));
-
-        const picker = el('section', 'top-content-picker');
-        picker.appendChild(el('strong', 'top-content-picker-title', '1. Select your subject'));
-        const subjectLabel = chosenSubject?.name || 'All subjects';
-        const chapterLabel = S.topContentChapter || 'All chapters';
-
         main.appendChild(el('p', 'eyebrow', 'PadhAI · YouTube Learning Hub'));
         main.appendChild(el('h1', null, 'Learn from Top Content'));
         main.appendChild(el('p', 'lead', 'Choose a series or jump into chapter-wise learning from trusted educators.'));
