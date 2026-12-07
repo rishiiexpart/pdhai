@@ -208,10 +208,42 @@ async function init() {
   if (header) new MutationObserver(updateAccountButton).observe(header, { childList: true, subtree: true });
   updateAccountButton();
 
+  // Auth is optional. Static SPA fallbacks may return index.html for this API route,
+  // so validate the response type and JSON shape before attempting to initialize Supabase.
+  let config;
   try {
     const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
     const contentType = (configResponse.headers.get("content-type") || "").toLowerCase();
     if (!configResponse.ok || !contentType.includes("application/json")) {
+      status("Guest mode is ready. Sign-in is temporarily unavailable.");
+      window.PadhAIAuth = { open: openModal, sync: async () => false, getUser: () => null };
+      return;
+    }
+    config = await configResponse.json();
+  } catch {
+    status("Guest mode is ready. Sign-in is temporarily unavailable.");
+    window.PadhAIAuth = { open: openModal, sync: async () => false, getUser: () => null };
+    return;
+  }
+  if (!config || typeof config.url !== "string" || typeof config.publishableKey !== "string" ||
+      !/^https:\\/\\//i.test(config.url) || !config.publishableKey.trim()) {
+    status("Guest mode is ready. Sign-in is temporarily unavailable.");
+    window.PadhAIAuth = { open: openModal, sync: async () => false, getUser: () => null };
+    return;
+  }
+  const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
+  supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const current = await supabase.auth.getSession();
+  session = current.data.session;
+  restoreAccountLocalData();
+  supabase.auth.onAuthStateChange((_event, nextSession) => {
+    session = nextSession;
+    if (nextSession) restoreAccountLocalData();
+    updateAccountButton();
+    if (nextSession) void syncCloudData();
+  });
+  updateAccountButton();
+  if (session) await syncCloudData();
       throw new Error("Auth config unavailable");
     }
     const config = await configResponse.json();

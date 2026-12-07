@@ -1,1 +1,4 @@
 project_id = "zjkqbjgwqipettbvyxgp"
+
+[functions.ask]
+verify_jwt = true
