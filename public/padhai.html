@@ -1974,7 +1974,7 @@
         const topContentCard = el('button', 'top-content-feature'); topContentCard.type = 'button';
         const topContentAudience = S.exam === 'board' ? `Class ${S.cls} · ${S.stream} · ${DB.boards[S.board].name}` : DB.exams[S.exam].name;
         topContentCard.innerHTML = '<span class="top-content-kicker">✦ YOUR PERSONAL LEARNING DISCOVERY</span><strong>Learn from Top Content</strong><span class="top-content-feature-audience">' + topContentAudience + '</span><span class="top-content-feature-detail">Hand-picked playlists · Chapter-wise videos · Revision · PYQs</span><b>Explore your learning hub <span aria-hidden="true">→</span></b>';
-        topContentCard.onclick = () => { S.view = 'topcontent'; S.topContentSubject = null; S.topContentChapter = null; S.topContentCategory = 'lecture'; S.manzilYear = null; render(); window.scrollTo(0, 0); };
+        topContentCard.onclick = () => { S.view = 'topcontent'; S.topContentSubject = null; S.topContentChapter = null; S.topContentCategory = 'revision'; S.topContentSubmitted = false; S.manzilYear = null; render(); window.scrollTo(0, 0); };
         main.appendChild(topContentCard);
         const featureGrid = el('div', 'home-feature-grid');
         const mimiCard = el('button', 'home-feature-card mimi-feature'); mimiCard.type = 'button';
