@@ -37,10 +37,20 @@ function setMode(next) {
 function status(message) { if (el("padhai-auth-status")) el("padhai-auth-status").textContent = message; }
 function openModal(returnTo = "") { pendingReturn = returnTo; buildModal(); el("padhai-auth-modal").hidden = false; el("padhai-auth-email").focus({ preventScroll: true }); }
 function closeModal() { if (el("padhai-auth-modal")) el("padhai-auth-modal").hidden = true; }
+function safeReturnPath(value) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "";
+  try {
+    const target = new URL(value, location.origin);
+    if (target.origin !== location.origin || target.username || target.password) return "";
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return "";
+  }
+}
 function goToReturn() {
   const params = new URL(location.href).searchParams;
-  const target = pendingReturn || params.get("returnTo") || "";
-  if (target.startsWith("/") && !target.startsWith("//")) {
+  const target = safeReturnPath(pendingReturn || params.get("returnTo") || "");
+  if (target) {
     try { window.top.location.assign(target); } catch { location.assign(target); }
   }
 }
@@ -82,9 +92,9 @@ async function submitAuth(event) {
 async function googleLogin() {
   if (!supabase) return status("Student sign-in is not configured yet.");
   const params = new URL(location.href).searchParams;
-  const target = pendingReturn || params.get("returnTo") || "";
+  const target = safeReturnPath(pendingReturn || params.get("returnTo") || "");
   const redirect = new URL("/padhai.html", location.origin);
-  if (target.startsWith("/") && !target.startsWith("//")) redirect.searchParams.set("returnTo", target);
+  if (target) redirect.searchParams.set("returnTo", target);
   status("Opening Google sign-in…");
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect.toString() } });
   if (error) status(error.message);
@@ -244,26 +254,6 @@ async function init() {
   });
   updateAccountButton();
   if (session) await syncCloudData();
-      throw new Error("Auth config unavailable");
-    }
-    const config = await configResponse.json();
-    if (!config.url || !config.publishableKey) throw new Error("Incomplete config");
-    const module = await import("https://esm.sh/@supabase/supabase-js@2.119.2");
-    supabase = module.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    const current = await supabase.auth.getSession();
-    session = current.data.session;
-    restoreAccountLocalData();
-    supabase.auth.onAuthStateChange((_event, nextSession) => {
-      session = nextSession;
-      restoreAccountLocalData();
-      updateAccountButton();
-    });
-  } catch {
-    status("Guest mode is ready. Sign-in is temporarily unavailable.");
-    window.PadhAIAuth = { open: openModal, sync: async () => {}, getUser: () => null };
-    return;
-  }
-
   const params = new URL(location.href).searchParams;
   if (params.get("auth") === "login") openModal(params.get("returnTo") || "");
   if (params.get("auth") === "recovery") {
