@@ -2776,9 +2776,17 @@
       });
       let res;
       try {
-        res = await fetch('/api/ask', {
+        // Production must call the existing Supabase Edge Function;
+        // /api/ask is only provided by Vite development/preview middleware.
+        const mimiEndpoint = 'https://zjkqbjgwqipettbvyxgp.supabase.co/functions/v1/ask';
+        const mimiPublishableKey = 'sb_publishable_1aIS4nej8X5NXHuH6KxuIA_D70iKlT_';
+        res = await fetch(mimiEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'text/plain' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'text/plain',
+            'apikey': mimiPublishableKey
+          },
           body: payload,
           ...(signal ? { signal } : {})
         });
