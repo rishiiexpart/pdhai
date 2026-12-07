@@ -2044,6 +2044,7 @@
         main.appendChild(el('h1', null, 'Learn from Top Content'));
         main.appendChild(el('p', 'lead', 'Choose a series or jump into chapter-wise learning from trusted educators.'));
         const curatedChannels = [];
+        let educatorSectionToRender = null;
         if (S.exam === 'jee') {
           curatedChannels.push(
             { name: 'JEE Wallah', detail: 'JEE Main & Advanced · full Physics, Chemistry and Mathematics playlists', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
@@ -2087,6 +2088,7 @@
           );
         }
 
+        let manzilSectionToRender = null;
         if (S.exam === 'jee') {
           const manzilSection = el('section', 'manzil-section');
           const manzilHead = el('div', 'manzil-section-head');
@@ -2119,7 +2121,7 @@
             manzilSection.appendChild(playlistGrid);
             manzilSection.appendChild(el('p', 'top-content-note', 'Manzil is a JEE series. Only JEE students see this section.'));
           }
-          main.appendChild(manzilSection);
+          manzilSectionToRender = manzilSection;
           const jeeChannels = el('section', 'manzil-section');
           const jeeChannelsHead = el('div', 'manzil-section-head');
           jeeChannelsHead.append(el('div', null, '🎓 JEE EDUCATOR PLAYLISTS'), el('small', null, 'Subject-wise JEE learning channels'));
@@ -2136,7 +2138,7 @@
             jeeChannelGrid.appendChild(link);
           });
           jeeChannels.appendChild(jeeChannelGrid);
-          main.appendChild(jeeChannels);
+          educatorSectionToRender = jeeChannels;
         } else {
           const curatedSection = el('section', 'manzil-section');
           const curatedHead = el('div', 'manzil-section-head');
@@ -2154,12 +2156,12 @@
             curatedGrid.appendChild(link);
           });
           curatedSection.appendChild(curatedGrid);
-          main.appendChild(curatedSection);
+          educatorSectionToRender = curatedSection;
         }
         const picker = el('section', 'top-content-picker');
         const pickerTitle = el('strong', null, 'Choose your learning content');
         picker.appendChild(pickerTitle);
-        picker.appendChild(el('p', 'top-content-note', 'Your exam is already selected in your PadhAI profile. Explore all recommended channels first, then choose a content type and submit for focused links.'));
+        picker.appendChild(el('p', 'top-content-note', 'First choose your subject, optional chapter and learning category. Then tap Show to see matching learning resources. Recommended educators appear below your choices.'));
         const fields = el('div', 'top-content-fields');
         const subjectWrap = el('label', 'top-content-field');
         subjectWrap.appendChild(el('span', null, 'Subject'));
@@ -2228,7 +2230,9 @@
           { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
           { id: 'pyq', icon: '🎯', title: 'JEE PYQs', sub: 'Previous-year questions' },
           { id: 'practice', icon: '📝', title: 'Question Practice', sub: 'Numericals & problem solving' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Tricks', sub: 'Shortcuts and clarity' }
+          { id: 'concept', icon: '💡', title: 'Concept Clarity', sub: 'Core concepts and explanations' },
+          { id: 'mcq', icon: '☑️', title: 'MCQ Practice', sub: 'Topic-wise multiple-choice questions' },
+          { id: 'tricks', icon: '✨', title: 'Tricks & Shortcuts', sub: 'Methods, mnemonics and quick solving' }
         ];
         const categoryGrid = el('div', 'top-content-categories');
         categories.forEach(item => {
@@ -2245,14 +2249,18 @@
         submitContent.disabled = !S.topContentCategory;
         submitContent.onclick = () => { S.topContentSubmitted = true; render(); };
         main.appendChild(submitContent);
-        if (!S.topContentSubmitted) main.appendChild(el('p', 'top-content-note', 'Choose PYQs, revision, one-shot, full-length lecture or another content type, then submit to load matching links.'));
+        if (!S.topContentSubmitted) main.appendChild(el('p', 'top-content-note', 'Choose your learning goal first. Recommended educators and available resources will appear below after you tap Show.'));
+        if (S.topContentSubmitted) {
+          if (manzilSectionToRender) main.appendChild(manzilSectionToRender);
+          if (educatorSectionToRender) main.appendChild(educatorSectionToRender);
+        }
 
         if (S.topContentSubmitted) {
           const selectedType = ({
             lecture: 'Full-length lectures', revision: 'Revision', oneshot: 'One-shot',
             pyq: 'Previous-year questions', practice: 'Question practice', concept: 'Concept clarity'
           })[S.topContentCategory] || 'Learning content';
-          const resultsHeading = el('p', 'sec-t home-section-title', 'Recommended educator playlists');
+          const resultsHeading = el('p', 'sec-t home-section-title', 'Available learning resources');
           main.appendChild(resultsHeading);
           const scopeLabel = S.topContentChapter ? subjectLabel + ' · ' + chapterLabel : subjectLabel + ' · Full subject';
           const resultNote = el('p', 'top-content-note',
@@ -2265,10 +2273,10 @@
             link.href = item.url;
             link.target = '_blank'; link.rel = 'noopener noreferrer';
             link.append(
-              el('span', 'top-content-result-tag', 'EDUCATOR PLAYLISTS'),
-              el('strong', null, item.name),
-              el('small', null, item.detail),
-              el('b', null, 'Browse playlists ↗')
+              el('span', 'top-content-result-tag', 'EDUCATOR PLAYLIST SOURCE'),
+              el('strong', null, item.name + ' · Playlists'),
+              el('small', null, item.detail + ' Available link: educator playlist collection. Chapter-specific video links are shown only after they are individually verified.'),
+              el('b', null, 'Open playlist collection ↗')
             );
             resultGrid.appendChild(link);
           });
@@ -2279,7 +2287,7 @@
           }
         } // Show curated playlist sources only after the student submits.
 
-        const disclaimer = el('p', 'top-content-disclaimer', 'Playlist links open the selected exam’s curated educator channels. Check each playlist title against your chosen subject, chapter and learning goal; PadhAI does not claim an official ranking.');
+        const disclaimer = el('p', 'top-content-disclaimer', 'Educator recommendations are shown after you choose your learning goal. A playlist collection is not presented as an exact chapter match; exact video and playlist links must be verified against the selected subject, chapter and category.');
         main.appendChild(disclaimer);
       } else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
