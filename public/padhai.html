@@ -1754,11 +1754,15 @@
       return slides;
     }
     function topicPrompt(topic) {
-      const level = S.exam === 'board' ? `${S.board.toUpperCase()} Class ${S.cls}, ${S.stream}` : (S.exam || 'board').toUpperCase();
-      return `Teach ONLY the topic "${topic}" from chapter "${S.ch}" in ${S.sub.name} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: concept and intuition, worked example or process, then misconception and exam takeaway. Give exactly 3 concise whiteboard lines and 3-5 natural spoken sentences per slide. Include correct formulas, symbol meanings and units when relevant. Add VISUAL with one of: projectile, graph, wave, circuit, atom, cell, timeline, geometry, concept; choose only a visual that genuinely fits the topic. Never invent facts or unsupported diagrams. Follow this exact format, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <3 short whiteboard lines>\nVISUAL: <visual type>\nSAY: <spoken explanation>`;
+      const level = S.exam === 'board'
+        ? `${(S.board || 'board').toUpperCase()} Class ${S.cls || '12'}, ${S.stream || 'Science'}`
+        : (S.exam || 'neet').toUpperCase();
+      const subName = S.sub?.name || 'Science';
+      const chName = S.ch || topic;
+      return `Teach ONLY the topic "${topic}" from chapter "${chName}" in ${subName} for ${level}. Do not cover the entire chapter or unrelated topics. Use ${S.lang === 'hinglish' ? 'Roman-script Hinglish' : 'simple English'}. Create exactly 3 focused slides: concept and intuition, worked example or process, then misconception and exam takeaway. Give exactly 3 concise whiteboard lines and 3-5 natural spoken sentences per slide. Include correct formulas, symbol meanings and units when relevant. Add VISUAL with one of: projectile, graph, wave, circuit, atom, cell, timeline, geometry, concept; choose only a visual that genuinely fits the topic. Never invent facts or unsupported diagrams. Follow this exact format, with no introduction or closing text:\nSLIDE: <title>\nPOINTS: <3 short whiteboard lines>\nVISUAL: <visual type>\nSAY: <spoken explanation>`;
     }
     function lessonContext(topic) {
-      return { exam: S.exam, board: S.board, cls: S.cls == null ? null : String(S.cls), stream: S.stream, subject: S.sub.name, chapter: S.ch, topic, lang: S.lang };
+      return { exam: S.exam, board: S.board, cls: S.cls == null ? null : String(S.cls), stream: S.stream, subject: S.sub?.name || 'Science', chapter: S.ch || topic, topic, lang: S.lang };
     }
     function personalLessonKey(context) {
       return 'padhai-personal-v1:' + JSON.stringify([context.exam, context.exam === 'board' ? context.board : null, context.exam === 'board' ? context.cls : null, context.exam === 'board' ? context.stream : null, context.subject, context.chapter, context.topic, context.lang]);
@@ -1812,7 +1816,7 @@
          topics, so otherwise its last rendered lesson remains visible while the
          newly selected topic is being prepared. */
       if (slActive()) slSend('render', { title: topic, lines: [], visual: 'concept' });
-      lsSet(lastStudyKey(), { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub.name, ch: S.ch, topic });
+      lsSet(lastStudyKey(), { exam: S.exam, board: S.board, cls: S.cls, stream: S.stream, sub: S.sub?.name || 'Science', ch: S.ch || topic, topic });
       bumpStreak();
       $('#stage').hidden = false; $('#stDoubt').hidden = true;
       $('#stCount').textContent = S.ch; $('#stTitle').textContent = topic;
