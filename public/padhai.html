@@ -2247,15 +2247,6 @@
         main.appendChild(submitContent);
         if (!S.topContentSubmitted) main.appendChild(el('p', 'top-content-note', 'Choose PYQs, revision, one-shot, full-length lecture or another content type, then submit to load matching links.'));
 
-        const categoryQuery = {
-          lecture: 'full detailed lecture',
-          revision: 'quick revision summary revision notes',
-          oneshot: 'complete chapter one shot lecture',
-          pyq: 'previous year questions PYQ solutions',
-          practice: 'question practice numericals problem solving',
-          concept: 'concept explanation tricks'
-        }[S.topContentCategory] || 'full lecture';
-        const queryBase = [examLabel, subjectLabel, chapterLabel, categoryQuery].join(' ');
         if (S.topContentSubmitted) {
           const selectedType = ({
             lecture: 'Full-length lectures', revision: 'Revision', oneshot: 'One-shot',
@@ -2288,7 +2279,7 @@
           }
         } // Show curated playlist sources only after the student submits.
 
-        const disclaimer = el('p', 'top-content-disclaimer', 'Recommendations are filtered by your selected exam, board, class, stream and subject. YouTube search results can change, so check the latest syllabus and board pattern before following a video. PadhAI does not claim an official ranking.');
+        const disclaimer = el('p', 'top-content-disclaimer', 'Playlist links open the selected exam’s curated educator channels. Check each playlist title against your chosen subject, chapter and learning goal; PadhAI does not claim an official ranking.');
         main.appendChild(disclaimer);
       } else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
