@@ -56,11 +56,20 @@ function Index() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      // /api/ask is the existing server endpoint and returns a plain-text stream.
-      // The former /api/chat URL had no matching API route in this repository.
-      const response = await fetch("/api/ask", {
+      // Mimi's provider keys are Supabase Edge Function secrets, not Vercel process.env.
+      // Call the deployed Supabase function directly so the request reaches those secrets.
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      if (!supabaseUrl || !publishableKey) {
+        throw new Error("PadhAI ka Supabase connection missing hai. Lovable Cloud mein Supabase reconnect karo.");
+      }
+      const response = await fetch(`${supabaseUrl.replace(/\\/+$/, "")}/functions/v1/ask`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "text/plain" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/plain",
+          apikey: publishableKey,
+        },
         body: JSON.stringify({
           messages: history.map(({ role, text: content }) => ({ role, content })),
           lang: "hinglish",
