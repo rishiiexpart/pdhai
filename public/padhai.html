@@ -2027,261 +2027,222 @@
         const g = el('div', 'tool-row'), testsCard = el('button', 'tool-card'); testsCard.type = 'button';
         testsCard.append(el('b', null, '📝 Chapter Tests'), el('small', null, 'Instant score & explanations'));
         testsCard.onclick = () => { S.view = 'tests'; render(); }; g.appendChild(testsCard); main.appendChild(g);
-      } else if (S.view === 'topcontent') {
+       } else if (S.view === 'topcontent') {
         const subjects = activeExamSubjects();
-        const subjectNames = subjects.map(item => item.name);
-        if (S.topContentSubject !== 'all' && !subjectNames.includes(S.topContentSubject)) S.topContentSubject = 'all';
-        const chosenSubject = subjects.find(item => item.name === S.topContentSubject) || null;
-        const chapters = chosenSubject?.chapters || [];
-        if (S.topContentChapter && !chapters.includes(S.topContentChapter)) S.topContentChapter = null;
+        const selectedSubject = subjects.find(item => item.name === S.topContentSubject) || null;
+        const chapters = selectedSubject?.chapters || [];
+        if (S.topContentChapter && !chapters.includes(S.topContentChapter)) S.topContentChapter = '';
         const examLabel = S.exam === 'board'
           ? (DB.boards[S.board]?.name || 'Board') + ' Class ' + (S.cls || '12') + ' ' + (S.stream || 'Science')
           : (DB.exams[S.exam]?.name || 'Your exam');
-        const subjectLabel = chosenSubject?.name || 'All subjects';
-        const chapterLabel = S.topContentChapter || 'All chapters';
+        const categories = [
+          { id: 'pyq', title: 'PYQ', detail: 'Previous-year question solutions' },
+          { id: 'revision', title: 'Revision', detail: 'Quick revision and formula recap' },
+          { id: 'oneshot', title: 'One Shot', detail: 'Complete chapter in one session' },
+          { id: 'lecture', title: 'Full Length Lecture', detail: 'Detailed concept teaching' },
+          { id: 'practice', title: 'Question Practice', detail: 'MCQs and problem solving' },
+          { id: 'concept', title: 'Concepts & Tricks', detail: 'Shortcuts and concept clarity' }
+        ];
+        const category = categories.find(item => item.id === S.topContentCategory);
+        const searchQuery = [
+          examLabel,
+          selectedSubject?.name || '',
+          S.topContentChapter || '',
+          category?.title || '',
+          category?.id === 'pyq' ? 'previous year questions solutions' : '',
+          category?.id === 'revision' ? 'revision important concepts' : '',
+          category?.id === 'oneshot' ? 'one shot complete chapter' : '',
+          category?.id === 'lecture' ? 'full length complete lecture' : '',
+          category?.id === 'practice' ? 'MCQ question practice' : '',
+          category?.id === 'concept' ? 'concept tricks' : ''
+        ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
-        main.appendChild(el('p', 'eyebrow', 'PadhAI · YouTube Learning Hub'));
-        main.appendChild(el('h1', null, 'Learn from Top Content'));
-        main.appendChild(el('p', 'lead', 'Choose a series or jump into chapter-wise learning from trusted educators.'));
-        const curatedChannels = [];
-        if (S.exam === 'jee') {
-          curatedChannels.push(
-            { name: 'JEE Wallah', detail: 'JEE Main & Advanced · full Physics, Chemistry and Mathematics playlists', url: 'https://www.youtube.com/@PW-JEEWallah/playlists' },
-            { name: 'Mohit Tyagi · Competishun', detail: 'In-depth JEE concepts and Advanced-level teaching', url: 'https://www.youtube.com/@MohitTyagi/playlists' },
-            { name: 'Eduniti', detail: 'JEE Physics · PYQs, revision and problem solving', url: 'https://www.youtube.com/@edunitimg/playlists' },
-            { name: 'Physics Galaxy', detail: 'JEE Physics concepts and advanced problem solving', url: 'https://www.youtube.com/@physicsgalaxyworld/playlists' }
-          );
-        } else if (S.exam === 'neet') {
-          curatedChannels.push(
-            { name: 'PW NEET · Competition Wallah', detail: 'NEET · Physics, Chemistry, Botany and Zoology', url: 'https://www.youtube.com/@PW-NEETWallah/playlists' },
-            { name: 'Dr. Anand Mani', detail: 'NEET Biology · NCERT line-by-line, concepts and PYQs', url: 'https://www.youtube.com/@dr.anandmani/playlists' },
-            { name: 'Magnet Brains', detail: 'NCERT school concepts · Biology, Physics and Chemistry', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-        } else if (S.stream === 'Arts') {
-          curatedChannels.push(
-            { name: 'Magnet Brains', detail: 'Class 11–12 Humanities · chapter lectures and NCERT explanations', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-          if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Adda247 Humanities', detail: 'History, Political Science, Geography, Economics and other Humanities subjects', url: 'https://www.youtube.com/@humanitiesadda247/playlists' }
-          );
-          if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Arts', detail: 'Assam HS Arts · regional board-focused classes', url: 'https://www.youtube.com/@AssamArtsPW/playlists' }
-          );
-        } else if (S.stream === 'Commerce') {
-          curatedChannels.push(
-            { name: 'Commerce Wallah by PW', detail: 'Accountancy, Business Studies, Economics and Applied Maths', url: 'https://www.youtube.com/@commercewallahpw/playlists' },
-            { name: 'Rajat Arora', detail: 'Accountancy, Business Studies and Economics · Class 11–12', url: 'https://www.youtube.com/@Rajataroraofficial/playlists' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Commerce · subject-wise school courses', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' }
-          );
-        } else {
-          curatedChannels.push(
-            { name: 'Physics Wallah', detail: 'Board Science · Physics, Chemistry, Mathematics and Biology', url: 'https://www.youtube.com/@PhysicsWallah/playlists' },
-            { name: 'Magnet Brains', detail: 'Class 11–12 Science · NCERT chapter lectures and revision', url: 'https://www.youtube.com/@MagnetBrainsEducation/playlists' },
-            { name: 'LearnoHub', detail: 'Class 11–12 · chapter-wise Physics, Chemistry, Biology and Mathematics', url: 'https://www.youtube.com/@LearnoHubClass1112/playlists' }
-          );
-          if (Number(S.cls) === 12) curatedChannels.unshift(
-            { name: 'Class 12 by Unacademy', detail: 'Board-focused Physics, Chemistry, Mathematics, Biology and English', url: 'https://www.youtube.com/@class12byunacademy/playlists' }
-          );
-          if (S.board === 'asseb') curatedChannels.unshift(
-            { name: 'PW Assam Science', detail: 'Assam HS Science · regional board-focused classes', url: 'https://www.youtube.com/@PWAssam-Science/playlists' }
-          );
-        }
+        main.appendChild(el('p', 'eyebrow', 'PadhAI · Learning Library'));
+        main.appendChild(el('h1', null, 'Learn From Top Content'));
+        main.appendChild(el('p', 'lead', 'Choose your subject, chapter and learning goal. PadhAI finds matching videos and complete series from educational creators.'));
 
-        if (S.exam === 'jee') {
-          const manzilSection = el('section', 'manzil-section');
-          const manzilHead = el('div', 'manzil-section-head');
-          manzilHead.append(el('div', null, '📚 JEE MANZIL SERIES'), el('small', null, 'Only shown to students whose selected exam is JEE'));
-          manzilSection.appendChild(manzilHead);
-          const yearGrid = el('div', 'manzil-year-grid');
-          ['2027', '2026', '2025'].forEach(year => {
-            const yearButton = el('button', 'manzil-year-card' + (S.manzilYear === year ? ' active' : ''));
-            yearButton.type = 'button'; yearButton.setAttribute('aria-pressed', String(S.manzilYear === year));
-            yearButton.append(el('strong', null, 'Manzil ' + year), el('small', null, 'JEE Main / Advanced'));
-            yearButton.onclick = () => { S.manzilYear = year; render(); }; yearGrid.appendChild(yearButton);
-          });
-          manzilSection.appendChild(yearGrid);
-          if (S.manzilYear) {
-            const playlists = {
-              '2027': [{ title: 'Manzil 2027 · JEE series', detail: 'JEE Wallah · series playlist', url: 'https://www.youtube.com/playlist?list=PLHTubqBOmExE' }],
-              '2026': [
-                { title: 'Complete Physics', detail: 'JEE Main + Advanced · 27 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gYPGsrnKx-XAi3yV6rocEx' },
-                { title: 'Physical Chemistry', detail: 'JEE Main + Advanced · 9 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3hVmPjmool3j3U78cTYxYq-' }
-              ],
-              '2025': [{ title: 'Complete Mathematics', detail: 'JEE Main + Advanced · 28 videos', url: 'https://www.youtube.com/playlist?list=PLxyGaR3hEy3gk_Li5kx4pJ7TSOYE2EQPQ' }]
-            }[S.manzilYear] || [];
-            manzilSection.appendChild(el('strong', 'manzil-playlist-heading', 'Manzil ' + S.manzilYear + ' playlists'));
-            const playlistGrid = el('div', 'manzil-playlist-grid');
-            playlists.forEach(item => {
-              const link = el('a', 'manzil-playlist-card'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-              link.append(el('span', null, '▶ YouTube Playlist'), el('strong', null, item.title), el('small', null, item.detail), el('b', null, 'Open playlist ↗'));
-              playlistGrid.appendChild(link);
-            });
-            manzilSection.appendChild(playlistGrid);
-            manzilSection.appendChild(el('p', 'top-content-note', 'Manzil is a JEE series. Only JEE students see this section.'));
-          }
-          main.appendChild(manzilSection);
-          const jeeChannels = el('section', 'manzil-section');
-          const jeeChannelsHead = el('div', 'manzil-section-head');
-          jeeChannelsHead.append(el('div', null, '🎓 JEE EDUCATOR PLAYLISTS'), el('small', null, 'Subject-wise JEE learning channels'));
-          jeeChannels.appendChild(jeeChannelsHead);
-          const jeeChannelGrid = el('div', 'top-content-channels');
-          curatedChannels.forEach(item => {
-            const link = el('a', 'top-content-channel');
-            const selectedType = ({ lecture: 'full length lecture', revision: 'revision', oneshot: 'one shot lecture', pyq: 'PYQ solutions', practice: 'question practice', concept: 'concepts and tricks' })[S.topContentCategory] || '';
-            link.href = S.topContentSubmitted
-              ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent([item.name, examLabel, subjectLabel, chapterLabel, selectedType].join(' '))
-              : item.url;
-            link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, S.topContentSubmitted ? 'Open matching videos ↗' : 'Open all playlists ↗'));
-            jeeChannelGrid.appendChild(link);
-          });
-          jeeChannels.appendChild(jeeChannelGrid);
-          main.appendChild(jeeChannels);
-        } else {
-          const curatedSection = el('section', 'manzil-section');
-          const curatedHead = el('div', 'manzil-section-head');
-          curatedHead.append(el('div', null, '📚 RECOMMENDED FOR ' + (S.exam === 'board' ? S.stream.toUpperCase() + ' BOARD' : 'NEET')), el('small', null, 'Channels selected for your current exam and stream'));
-          curatedSection.appendChild(curatedHead);
-          const curatedGrid = el('div', 'top-content-channels');
-          curatedChannels.forEach(item => {
-            const link = el('a', 'top-content-channel');
-            const selectedType = ({ lecture: 'full length lecture', revision: 'revision', oneshot: 'one shot lecture', pyq: 'PYQ solutions', practice: 'question practice', concept: 'concepts and tricks' })[S.topContentCategory] || '';
-            link.href = S.topContentSubmitted
-              ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent([item.name, examLabel, subjectLabel, chapterLabel, selectedType].join(' '))
-              : item.url;
-            link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(el('b', null, item.name), el('small', null, item.detail), el('span', null, S.topContentSubmitted ? 'Open matching videos ↗' : 'Open all playlists ↗'));
-            curatedGrid.appendChild(link);
-          });
-          curatedSection.appendChild(curatedGrid);
-          main.appendChild(curatedSection);
-        }
         const picker = el('section', 'top-content-picker');
-        const pickerTitle = el('strong', null, 'Choose your learning content');
-        picker.appendChild(pickerTitle);
-        picker.appendChild(el('p', 'top-content-note', 'Your exam is already selected in your PadhAI profile. Explore all recommended channels first, then choose a content type and submit for focused links.'));
+        picker.appendChild(el('strong', 'top-content-picker-title', '1. Select your subject'));
         const fields = el('div', 'top-content-fields');
         const subjectWrap = el('label', 'top-content-field');
         subjectWrap.appendChild(el('span', null, 'Subject'));
         const subjectSelect = el('select');
         subjectSelect.setAttribute('aria-label', 'Choose subject');
-        const allSubjectsOption = el('option', null, 'All subjects'); allSubjectsOption.value = 'all';
-        allSubjectsOption.selected = S.topContentSubject === 'all'; subjectSelect.appendChild(allSubjectsOption);
+        const subjectPlaceholder = el('option', null, 'Select a subject'); subjectPlaceholder.value = '';
+        subjectPlaceholder.selected = !selectedSubject; subjectSelect.appendChild(subjectPlaceholder);
         subjects.forEach(item => {
           const option = el('option', null, item.name); option.value = item.name;
-          if (item.name === S.topContentSubject) option.selected = true;
-          subjectSelect.appendChild(option);
+          option.selected = item.name === S.topContentSubject; subjectSelect.appendChild(option);
         });
-        subjectSelect.onchange = () => { S.topContentSubject = subjectSelect.value; S.topContentChapter = null; S.topContentSubmitted = false; render(); };
+        subjectSelect.onchange = () => {
+          S.topContentSubject = subjectSelect.value || 'all';
+          S.topContentChapter = '';
+          S.topContentSubmitted = false;
+          S.topContentResults = [];
+          render();
+        };
         subjectWrap.appendChild(subjectSelect);
         const chapterWrap = el('label', 'top-content-field');
         chapterWrap.appendChild(el('span', null, 'Chapter (optional)'));
         const chapterSelect = el('select');
         chapterSelect.setAttribute('aria-label', 'Choose chapter (optional)');
-        const allChaptersOption = el('option', null, 'All chapters'); allChaptersOption.value = '';
-        allChaptersOption.selected = !S.topContentChapter; chapterSelect.appendChild(allChaptersOption);
+        const allChapters = el('option', null, 'All chapters in this subject'); allChapters.value = '';
+        allChapters.selected = !S.topContentChapter; chapterSelect.appendChild(allChapters);
         chapters.forEach(chapter => {
           const option = el('option', null, chapter); option.value = chapter;
-          if (chapter === S.topContentChapter) option.selected = true;
-          chapterSelect.appendChild(option);
+          option.selected = chapter === S.topContentChapter; chapterSelect.appendChild(option);
         });
-        chapterSelect.disabled = !chosenSubject;
-        chapterSelect.onchange = () => { S.topContentChapter = chapterSelect.value || null; S.topContentSubmitted = false; render(); };
+        chapterSelect.disabled = !selectedSubject;
+        chapterSelect.onchange = () => {
+          S.topContentChapter = chapterSelect.value;
+          S.topContentSubmitted = false;
+          S.topContentResults = [];
+          render();
+        };
         chapterWrap.appendChild(chapterSelect);
         fields.append(subjectWrap, chapterWrap);
         picker.appendChild(fields);
         main.appendChild(picker);
 
-        const categoryTitle = el('p', 'sec-t home-section-title', 'Choose what you want to learn');
-        main.appendChild(categoryTitle);
-        const categories = S.exam === 'board' && S.stream === 'Arts' ? [
-          { id: 'lecture', icon: '📚', title: 'Detailed Lectures', sub: 'History, Pol. Science, Geography & more' },
-          { id: 'revision', icon: '🧠', title: 'Revision', sub: 'Quick recaps, mind maps and summaries' },
-          { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '✍️', title: 'Answer Writing', sub: 'Long answers, short notes & practice' },
-          { id: 'concept', icon: '💡', title: 'Concept Clarity', sub: 'Definitions, examples & case studies' }
-        ] : S.exam === 'board' && S.stream === 'Commerce' ? [
-          { id: 'lecture', icon: '📚', title: 'Detailed Lectures', sub: 'Accounts, Business Studies & Economics' },
-          { id: 'revision', icon: '⚡', title: 'Revision', sub: 'Chapter summaries and key formats' },
-          { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '🧮', title: 'Numericals & Case Studies', sub: 'Accounts, Economics and BST practice' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Formats', sub: 'Journal entries, ratios and answer formats' }
-        ] : S.exam === 'board' ? [
-          { id: 'lecture', icon: '📚', title: 'Board Lectures', sub: 'Complete chapter teaching' },
-          { id: 'revision', icon: '⚡', title: 'Revision', sub: 'Short chapter recap and key points' },
-          { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
-          { id: 'pyq', icon: '🎯', title: 'Board PYQs', sub: 'Previous-year board questions' },
-          { id: 'practice', icon: '🧮', title: 'Question Practice', sub: 'Numericals and written answers' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Diagrams', sub: 'Derivations, diagrams and clarity' }
-        ] : S.exam === 'neet' ? [
-          { id: 'lecture', icon: '📚', title: 'NEET Lectures', sub: 'Physics, Chemistry and Biology' },
-          { id: 'revision', icon: '⚡', title: 'Revision', sub: 'Fast NCERT chapter revision' },
-          { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
-          { id: 'pyq', icon: '🎯', title: 'NEET PYQs', sub: 'Previous-year NEET questions' },
-          { id: 'practice', icon: '🧮', title: 'MCQ Practice', sub: 'Numericals and NCERT-based MCQs' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Diagrams', sub: 'Biology diagrams and core concepts' }
-        ] : [
-          { id: 'lecture', icon: '🎓', title: 'JEE Lectures', sub: 'Full chapter teaching' },
-          { id: 'revision', icon: '⚡', title: 'Revision', sub: 'Short revision and key formulas' },
-          { id: 'oneshot', icon: '🎬', title: 'One-shot', sub: 'Complete chapter in one focused session' },
-          { id: 'pyq', icon: '🎯', title: 'JEE PYQs', sub: 'Previous-year questions' },
-          { id: 'practice', icon: '📝', title: 'Question Practice', sub: 'Numericals & problem solving' },
-          { id: 'concept', icon: '💡', title: 'Concepts & Tricks', sub: 'Shortcuts and clarity' }
-        ];
+        main.appendChild(el('p', 'sec-t home-section-title', '2. What do you want to learn?'));
         const categoryGrid = el('div', 'top-content-categories');
         categories.forEach(item => {
           const button = el('button', 'top-content-category' + (S.topContentCategory === item.id ? ' active' : ''));
           button.type = 'button';
           button.setAttribute('aria-pressed', String(S.topContentCategory === item.id));
-          button.append(el('span', 'top-content-category-icon', item.icon), el('b', null, item.title), el('small', null, item.sub));
-          button.onclick = () => { S.topContentCategory = item.id; S.topContentSubmitted = false; render(); };
+          button.append(el('span', 'top-content-category-icon', item.id === 'pyq' ? '🎯' : item.id === 'revision' ? '⚡' : item.id === 'oneshot' ? '🎬' : item.id === 'lecture' ? '📚' : item.id === 'practice' ? '✍️' : '💡'),
+            el('b', null, item.title), el('small', null, item.detail));
+          button.onclick = () => {
+            S.topContentCategory = item.id;
+            S.topContentSubmitted = false;
+            S.topContentResults = [];
+            render();
+          };
           categoryGrid.appendChild(button);
         });
         main.appendChild(categoryGrid);
-        const submitContent = el('button', 'primary-btn top-content-submit', 'Show matching videos and playlists');
+
+        main.appendChild(el('p', 'sec-t home-section-title', '3. Choose content format'));
+        const modeGrid = el('div', 'top-content-mode-grid');
+        [
+          { id: 'video', title: 'Individual Videos', detail: 'Best matching videos, playable here', icon: '▶' },
+          { id: 'playlist', title: 'Complete Series', detail: 'Full course and topic playlists', icon: '▤' }
+        ].forEach(item => {
+          const button = el('button', 'top-content-mode' + ((S.topContentMode || 'video') === item.id ? ' active' : ''));
+          button.type = 'button';
+          button.setAttribute('aria-pressed', String((S.topContentMode || 'video') === item.id));
+          button.append(el('span', 'top-content-mode-icon', item.icon), el('b', null, item.title), el('small', null, item.detail));
+          button.onclick = () => { S.topContentMode = item.id; S.topContentSubmitted = false; S.topContentResults = []; render(); };
+          modeGrid.appendChild(button);
+        });
+        main.appendChild(modeGrid);
+
+        const submitContent = el('button', 'primary-btn top-content-submit', S.topContentLoading ? 'Finding matching content…' : 'Show my learning content');
         submitContent.type = 'button';
-        submitContent.disabled = !S.topContentCategory;
-        submitContent.onclick = () => { S.topContentSubmitted = true; render(); };
+        submitContent.disabled = !selectedSubject || !category || !!S.topContentLoading;
+        submitContent.onclick = async () => {
+          S.topContentLoading = true;
+          S.topContentSubmitted = true;
+          S.topContentResults = [];
+          S.topContentError = '';
+          render();
+          const mode = S.topContentMode || 'video';
+          const query = searchQuery;
+          const instances = [
+            'https://inv.nadeko.net',
+            'https://invidious.nerdvpn.de',
+            'https://inv.tux.pizza',
+            'https://invidious.privacyredirect.com'
+          ];
+          let results = [];
+          let lastError = '';
+          for (const host of instances) {
+            try {
+              const controller = new AbortController();
+              const timeout = setTimeout(() => controller.abort(), 6500);
+              const endpoint = host + '/api/v1/search?q=' + encodeURIComponent(query) + '&type=' + (mode === 'playlist' ? 'playlist' : 'video');
+              const response = await fetch(endpoint, { signal: controller.signal, headers: { Accept: 'application/json' } });
+              clearTimeout(timeout);
+              if (!response.ok) throw new Error('Search provider returned ' + response.status);
+              const payload = await response.json();
+              if (!Array.isArray(payload)) throw new Error('Unexpected search response');
+              results = payload.filter(item => mode === 'playlist'
+                ? !!(item.playlistId || item.id) && !!item.title
+                : !!item.videoId && !!item.title
+              ).map(item => ({
+                id: mode === 'playlist' ? (item.playlistId || item.id) : item.videoId,
+                title: item.title || 'Untitled learning content',
+                author: item.author || item.authorName || 'Educational creator',
+                views: Number(item.viewCount || item.view_count || 0),
+                videoCount: Number(item.videoCount || item.video_count || 0),
+                length: Number(item.lengthSeconds || 0),
+                thumbnail: item.videoThumbnails?.find(image => image.quality === 'medium')?.url || item.videoThumbnails?.[0]?.url || '',
+                url: mode === 'playlist'
+                  ? 'https://www.youtube.com/playlist?list=' + encodeURIComponent(item.playlistId || item.id)
+                  : 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.videoId)
+              }));
+              if (results.length) break;
+            } catch (error) {
+              lastError = error?.message || 'Search provider unavailable';
+            }
+          }
+          if (mode === 'video') results.sort((a, b) => b.views - a.views);
+          S.topContentResults = results.slice(0, 18);
+          S.topContentError = results.length ? '' : lastError;
+          S.topContentLoading = false;
+          render();
+        };
         main.appendChild(submitContent);
-        if (!S.topContentSubmitted) main.appendChild(el('p', 'top-content-note', 'Choose PYQs, revision, one-shot, full-length lecture or another content type, then submit to load matching links.'));
+        main.appendChild(el('p', 'top-content-note', 'Results are matched to your selected exam, subject, chapter and category. Videos with higher public view counts are shown first when view data is available.'));
 
         if (S.topContentSubmitted) {
-          const selectedType = ({
-            lecture: 'Full-length lectures', revision: 'Revision', oneshot: 'One-shot',
-            pyq: 'Previous-year questions', practice: 'Question practice', concept: 'Concept clarity'
-          })[S.topContentCategory] || 'Learning content';
-          const resultsHeading = el('p', 'sec-t home-section-title', 'Recommended educator playlists');
-          main.appendChild(resultsHeading);
-          const scopeLabel = S.topContentChapter ? subjectLabel + ' · ' + chapterLabel : subjectLabel + ' · Full subject';
-          const resultNote = el('p', 'top-content-note',
-            'Your selection: ' + examLabel + ' · ' + scopeLabel + ' · ' + selectedType +
-            '. These open the selected exam’s curated educator playlist pages. Exact chapter-wise matches are shown only when a verified playlist is available.');
-          main.appendChild(resultNote);
-          const resultGrid = el('div', 'top-content-results');
-          curatedChannels.forEach(item => {
-            const link = el('a', 'top-content-result');
-            link.href = item.url;
-            link.target = '_blank'; link.rel = 'noopener noreferrer';
-            link.append(
-              el('span', 'top-content-result-tag', 'EDUCATOR PLAYLISTS'),
-              el('strong', null, item.name),
-              el('small', null, item.detail),
-              el('b', null, 'Browse playlists ↗')
-            );
-            resultGrid.appendChild(link);
-          });
-          main.appendChild(resultGrid);
-          if (S.topContentChapter) {
-            main.appendChild(el('p', 'top-content-disclaimer',
-              'Chapter selected: ' + chapterLabel + '. The playlist pages above are educator sources, not a claim that every playlist is chapter-specific. Check the playlist title before starting.'));
+          const resultHeading = el('p', 'sec-t home-section-title', (S.topContentMode || 'video') === 'playlist' ? 'Matching complete series' : 'Matching individual videos');
+          main.appendChild(resultHeading);
+          main.appendChild(el('p', 'top-content-note', examLabel + ' · ' + selectedSubject?.name + ' · ' + (S.topContentChapter || 'All chapters') + ' · ' + (category?.title || '') ));
+          if (S.topContentLoading) {
+            main.appendChild(el('div', 'top-content-empty', 'Searching educational content sources…'));
+          } else if (S.topContentResults?.length) {
+            const resultsGrid = el('div', 'top-content-results');
+            S.topContentResults.forEach(item => {
+              const card = el('article', 'top-content-video-card');
+              const meta = el('div', 'top-content-video-meta');
+              meta.append(el('span', 'top-content-result-tag', (S.topContentMode || 'video') === 'playlist' ? 'COMPLETE SERIES' : 'VIDEO'));
+              if ((S.topContentMode || 'video') === 'video' && item.views) {
+                const viewText = item.views >= 1000000 ? (item.views / 1000000).toFixed(1).replace(/\.0$/, '') + 'M views' : item.views >= 1000 ? (item.views / 1000).toFixed(1).replace(/\.0$/, '') + 'K views' : item.views + ' views';
+                meta.append(el('span', 'top-content-video-views', viewText + (item.views >= 1000000 ? ' · 1M+' : '')));
+              }
+              card.appendChild(meta);
+              if (item.thumbnail) {
+                const thumb = el('img', 'top-content-result-thumb');
+                thumb.src = item.thumbnail; thumb.alt = ''; thumb.loading = 'lazy'; card.appendChild(thumb);
+              }
+              card.appendChild(el('h2', null, item.title));
+              card.appendChild(el('p', 'top-content-video-detail', item.author + ((S.topContentMode || 'video') === 'playlist' && item.videoCount ? ' · ' + item.videoCount + ' videos' : '')));
+              if ((S.topContentMode || 'video') === 'video') {
+                const playerWrap = el('div', 'top-content-player-wrap');
+                const player = el('iframe', 'top-content-player');
+                player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.id);
+                player.title = item.title; player.loading = 'lazy';
+                player.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                player.setAttribute('allowfullscreen', '');
+                playerWrap.appendChild(player); card.appendChild(playerWrap);
+              }
+              const open = el('a', 'top-content-video-fallback', (S.topContentMode || 'video') === 'playlist' ? 'Open complete playlist ↗' : 'Open video on YouTube ↗');
+              open.href = item.url; open.target = '_blank'; open.rel = 'noopener noreferrer'; card.appendChild(open);
+              resultsGrid.appendChild(card);
+            });
+            main.appendChild(resultsGrid);
+          } else {
+            const empty = el('div', 'top-content-empty');
+            empty.appendChild(el('strong', null, 'Live search is unavailable right now'));
+            empty.appendChild(el('p', null, 'You can still open a direct search for the exact selection. PadhAI does not show made-up video titles or view counts.'));
+            const fallback = el('a', 'top-content-video-fallback', 'Search this topic on YouTube ↗');
+            fallback.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(searchQuery + ((S.topContentMode || 'video') === 'playlist' ? ' playlist' : ''));
+            fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; empty.appendChild(fallback);
+            main.appendChild(empty);
           }
-        } // Show curated playlist sources only after the student submits.
-
-        const disclaimer = el('p', 'top-content-disclaimer', 'Playlist links open the selected exam’s curated educator channels. Check each playlist title against your chosen subject, chapter and learning goal; PadhAI does not claim an official ranking.');
-        main.appendChild(disclaimer);
-      } else if (S.view === 'board') {
+        }
+      }} else if (S.view === 'board') {
         main.appendChild(el('p', 'eyebrow', 'Step 1'));
         main.appendChild(el('h1', null, 'Board chuno'));
         tiles(['asseb', 'cbse'].map(bId => ({ t: bId.toUpperCase(), d: DB.boards[bId].name, fn: () => { S.board = bId; S.view = 'class'; render(); } })));
