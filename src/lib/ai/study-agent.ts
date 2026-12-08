@@ -170,7 +170,7 @@ Check: one line sanity check (units or magnitude)
 Convert units to SI first when needed. If the problem is missing data, say which value is missing instead of guessing.`,
 };
 
-export function buildSystemPrompt(options: { mode: StudyMode; hinglish: boolean; chapter: string }): string {
+export function buildSystemPrompt(options: { mode: StudyMode; hinglish: boolean; chapter?: string }): string {
   // Chapter labels are untrusted user data and are attached to the user message, not system instructions.
   const detected = options.hinglish
     ? "Detected: the latest message is Hindi/Hinglish, so this reply is in Hinglish."
@@ -178,7 +178,7 @@ export function buildSystemPrompt(options: { mode: StudyMode; hinglish: boolean;
   const language = `${LANGUAGE_RULE}\n${detected}`;
   // The lesson flow only belongs to free-form teaching, not to the quiz/PYQ/formula layouts.
   const lesson = options.mode === "chat" ? `\n${LESSON_FLOW}` : "";
-  return `You are Mimi, a warm, sharp Student Study Agent inside PadhAI, an app for Indian students preparing for Class 10/12 Boards, JEE and NEET.${chapter}
+  return `You are Mimi, a warm, sharp Student Study Agent inside PadhAI, an app for Indian students preparing for Class 10/12 Boards, JEE and NEET.
 ${language}
 ${PERSONA}
 ${EXAM_TRACKS}
